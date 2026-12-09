@@ -1,0 +1,9 @@
+[
+  { "id": "KW-01", "name": "先進封裝 CoWoS", "aliases": ["CoWoS", "先進封裝", "advanced packaging", "HBM4"], "sector": "半導體", "threshold": 3, "impact": 90, "active": true },
+  { "id": "KW-02", "name": "液冷散熱", "aliases": ["液冷", "水冷散熱", "liquid cooling", "direct liquid cooling"], "sector": "電子零組件", "threshold": 3, "impact": 75, "active": true },
+  { "id": "KW-03", "name": "矽光子", "aliases": ["共同封裝光學", "co-packaged optics", "silicon photonics"], "sector": "半導體", "threshold": 2, "impact": 70, "active": true },
+  { "id": "KW-04", "name": "電動車關稅", "aliases": ["電動車關稅", "EV tariff", "EV tariffs", "battery tariff", "原產地規則"], "sector": "車輛", "threshold": 2, "impact": 80, "active": true },
+  { "id": "KW-05", "name": "AI Agent", "aliases": ["AI 代理", "AI agents", "agentic AI", "自主型 AI"], "sector": "資通訊", "threshold": 3, "impact": 65, "active": true },
+  { "id": "KW-06", "name": "出口管制", "aliases": ["export controls", "export control", "實體清單", "entity list"], "sector": "產經政策", "threshold": 3, "impact": 90, "active": true },
+  { "id": "KW-07", "name": "綠電與電價", "aliases": ["綠電", "RE100", "工業電價", "T-REC", "Taiwan power grid"], "sector": "能源電力", "threshold": 3, "impact": 80, "active": true }
+]
