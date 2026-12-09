@@ -1,0 +1,71 @@
+name: 抓取產業輿情並部署
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "config/**"
+      - "data/keywords.json"
+      - "scripts/**"
+      - ".github/workflows/update-intel.yml"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: intel-pipeline
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 安裝套件
+        run: pip install -r requirements.txt
+
+      - name: 抓取情資並計算議題指標
+        run: python scripts/fetch_intel.py
+
+      - name: 提交資料更新
+        run: |
+          git config user.name  "intel-bot"
+          git config user.email "intel-bot@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "資料無變動"
+          else
+            git commit -m "data: 情資更新 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+      - name: 組裝網站
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          cp data/intel_latest.json data/keywords.json _site/data/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
