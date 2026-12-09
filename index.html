@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>產業輿情研析與預警平台</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- 函式庫一律鎖定版本，避免 @latest 上游更新造成頁面失效 -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+  <style type="text/tailwindcss">
+    @theme {
+      --font-sans: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    @layer base {
+      *, ::before, ::after { border-color: #E2E8F0; }
+      button:not(:disabled), [role="button"] { cursor: pointer; }
+    }
+  </style>
+
+  <style>
+    /* 元件樣式置於 components layer：低於 Tailwind utilities，確保 hidden / lg:hidden 等工具類別可正確覆寫 */
+    @layer theme, base, components, utilities;
+    :root {
+      --ink: #0F172A; --body: #334155; --muted: #64748B; --faint: #94A3B8;
+      --line: #E2E8F0; --line-soft: #F1F5F9; --bg: #F5F7FA; --surface: #FFFFFF;
+      --brand: #1D4ED8; --brand-ink: #1E3A8A; --brand-soft: #EFF6FF;
+      --crit: #B91C1C; --crit-bg: #FEF2F2; --crit-line: #FECACA;
+      --high: #B45309; --high-bg: #FFFBEB; --high-line: #FDE68A;
+      --med: #1D4ED8;  --med-bg: #EFF6FF;  --med-line: #BFDBFE;
+      --low: #047857;  --low-bg: #ECFDF5;  --low-line: #A7F3D0;
+    }
+    html { scroll-behavior: smooth; }
+    @layer components {
+    body { font-size: 15px; line-height: 1.6; background: var(--bg); color: var(--body); font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    /* ---------- Surfaces ---------- */
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .card-hover { transition: box-shadow .15s, border-color .15s; }
+    .card-hover:hover { box-shadow: 0 6px 16px rgba(15,23,42,.06); border-color: #CBD5E1; }
+    .card-title { font-size: 17px; font-weight: 600; color: var(--ink); letter-spacing: -.005em; }
+    .card-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+    .eyebrow { font-size: 13px; font-weight: 600; color: var(--faint); letter-spacing: .08em; }
+    .inset { background: #F8FAFC; border: 1px solid var(--line); border-radius: 10px; }
+
+    /* ---------- Controls ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: background .15s, border-color .15s, color .15s; }
+    .btn:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn:focus-visible, .field:focus-visible, .nav-btn:focus-visible, .link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-primary:hover { background: #1E40AF; border-color: #1E40AF; }
+    .btn-danger { background: #DC2626; border-color: #DC2626; color: #fff; }
+    .btn-danger:hover { background: var(--crit); border-color: var(--crit); }
+    .btn-quiet { border-color: transparent; background: transparent; color: var(--muted); }
+    .btn-quiet:hover { background: var(--line-soft); color: var(--ink); border-color: transparent; }
+    .btn-icon { width: 36px; padding: 0; }
+    .btn-sm { height: 30px; padding: 0 10px; font-size: 13px; border-radius: 6px; }
+    .link { color: var(--brand); font-weight: 500; }
+    .link:hover { text-decoration: underline; }
+    .field { height: 38px; width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 10px; font-size: 15px; color: var(--ink); transition: border-color .15s, box-shadow .15s; }
+    .field:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29,78,216,.12); }
+    .field::placeholder { color: var(--faint); }
+    textarea.field { height: auto; padding: 8px 10px; line-height: 1.6; resize: vertical; }
+    .field-label { display: block; font-size: 14px; font-weight: 500; color: var(--body); margin-bottom: 6px; }
+
+    /* ---------- Badges ---------- */
+    .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; line-height: 1.5; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid transparent; }
+    .b-crit { background: var(--crit-bg); color: var(--crit); border-color: var(--crit-line); }
+    .b-high { background: var(--high-bg); color: var(--high); border-color: var(--high-line); }
+    .b-med  { background: var(--med-bg);  color: var(--med);  border-color: var(--med-line); }
+    .b-low  { background: var(--low-bg);  color: var(--low);  border-color: var(--low-line); }
+    .b-mute { background: #F1F5F9; color: #475569; border-color: var(--line); }
+    .dot { width: 6px; height: 6px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+    .tag { display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; padding: 1px 6px; border-radius: 4px; background: #F1F5F9; color: #334155; white-space: nowrap; }
+
+    /* ---------- Navigation ---------- */
+    .nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; color: #475569; text-align: left; transition: background .15s, color .15s; position: relative; }
+    .nav-btn:hover { background: #F1F5F9; color: var(--ink); }
+    .nav-btn.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+    .nav-btn.active::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--brand); }
+
+    /* ---------- KPI ---------- */
+    .kpi { text-align: left; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .kpi-label { font-size: 14px; font-weight: 500; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .kpi-value { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -.02em; }
+    .kpi-foot { font-size: 13px; color: var(--muted); }
+
+    /* ---------- Alerts ---------- */
+    .alert-row { display: grid; grid-template-columns: 4px 1fr auto; gap: 0 14px; align-items: stretch; padding: 12px 16px 12px 0; border-top: 1px solid var(--line-soft); }
+    .alert-row:first-child { border-top: 0; }
+    .alert-row .stripe { border-radius: 0 3px 3px 0; }
+    .alert-row.acked { opacity: .55; }
+    .sev-critical .stripe { background: #DC2626; } .sev-high .stripe { background: #D97706; } .sev-medium .stripe { background: #2563EB; }
+
+    .data-notice { border: 1px solid var(--high-line); background: linear-gradient(0deg, #FFFBEB, #FFFBEB); border-radius: 12px; }
+
+    /* ---------- Modals & popovers ---------- */
+    .modal { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(15,23,42,.42); backdrop-filter: blur(2px); }
+    .modal.open { display: flex; }
+    .modal-panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 48px rgba(15,23,42,.18); width: 100%; overflow: hidden; display: flex; flex-direction: column; max-height: 88vh; }
+    .popover { position: absolute; right: 0; top: calc(100% + 8px); width: min(420px, calc(100vw - 24px)); z-index: 40; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 40px rgba(15,23,42,.14); display: none; }
+    .popover.open { display: block; }
+    .count-pip { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px; background: #DC2626; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,.45); } 70% { box-shadow: 0 0 0 7px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }
+    .pulse { animation: pulse-ring 1.8s ease-out infinite; }
+
+    /* ---------- Tables ---------- */
+    .tbl { width: 100%; border-collapse: collapse; text-align: left; }
+    .tbl thead th { font-size: 13px; font-weight: 600; color: var(--muted); background: #F8FAFC; padding: 10px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; letter-spacing: .02em; }
+    .tbl tbody td { padding: 12px 16px; border-top: 1px solid var(--line-soft); vertical-align: top; font-size: 15px; }
+    .tbl tbody tr:hover { background: #FAFBFD; }
+
+    .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    mark.hl { background: #FEF08A; color: inherit; padding: 0 1px; border-radius: 2px; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; border: 2px solid var(--bg); }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    }
+
+    @media print {
+      #sidebar, header, .no-print { display: none !important; }
+      body { font-size: 15px; line-height: 1.6; background: #fff; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body class="min-h-screen flex antialiased overflow-x-hidden selection:bg-blue-100 selection:text-blue-900">
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+  <div id="sidebar-backdrop" data-action="sidebar-close" class="fixed inset-0 bg-slate-900/30 z-30 hidden lg:hidden"></div>
+
+  <!-- ============================ Sidebar ============================ -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-[252px] bg-white border-r flex flex-col transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0">
+    <div class="h-16 px-5 flex items-center justify-between border-b">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[#0F172A] flex items-center justify-center text-white shrink-0">
+          <i data-lucide="radar" class="w-4 h-4"></i>
+        </div>
+        <div class="leading-tight">
+          <div class="font-bold text-[15px] text-[#0F172A] tracking-tight">產業輿情研析</div>
+          <div class="text-[12px] text-[#64748B] font-medium">預警與情資平台</div>
+        </div>
+      </div>
+      <button data-action="sidebar-close" class="lg:hidden btn btn-quiet btn-icon" aria-label="關閉選單"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="主要功能">
+      <div class="eyebrow px-2.5 pb-1.5">研析功能</div>
+      <button data-action="nav" data-view="overview" id="nav-overview" class="nav-btn"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="flex-1">總覽與即時預警</span><span id="nav-alert-count" class="badge b-crit hidden tnum">0</span></button>
+      <button data-action="nav" data-view="compare" id="nav-compare" class="nav-btn"><i data-lucide="columns-3" class="w-4 h-4 shrink-0"></i><span>內外輿情對照</span></button>
+      <button data-action="nav" data-view="feed" id="nav-feed" class="nav-btn"><i data-lucide="search" class="w-4 h-4 shrink-0"></i><span class="flex-1">全產業情資檢索</span><span id="nav-new-count" class="badge b-med hidden tnum">0</span></button>
+      <button data-action="nav" data-view="keywords" id="nav-keywords" class="nav-btn"><i data-lucide="bookmark-check" class="w-4 h-4 shrink-0"></i><span class="flex-1">追蹤關鍵字設定</span><span id="sidebar-kw-count" class="text-[13px] tnum px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span></button>
+      <button data-action="nav" data-view="playbook" id="nav-playbook" class="nav-btn"><i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i><span class="flex-1">預警因應與簡報</span><span id="nav-pending-count" class="text-[13px] tnum px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span></button>
+    </nav>
+
+    <!-- Data pipeline status -->
+    <div class="p-4 border-t bg-slate-50/60 space-y-3 text-[13px] text-[#64748B]">
+      <div class="flex items-center justify-between">
+        <span class="font-semibold text-[#475569]">資料狀態</span>
+        <span id="sb-fresh" class="badge b-mute">—</span>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex justify-between"><span>資料基準時間</span><span id="sb-sync" class="tnum text-[#0F172A] font-medium">—</span></div>
+        <div class="flex justify-between"><span>最後檢查</span><span id="sb-checked" class="tnum text-[#0F172A] font-medium">—</span></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="auto-refresh" class="shrink-0">自動更新</label>
+        <select id="auto-refresh" class="field !h-8 !text-[13px] !px-2" onchange="setAutoRefresh(this.value)">
+          <option value="0">關閉</option>
+          <option value="5">每 5 分鐘</option>
+          <option value="15">每 15 分鐘</option>
+          <option value="30">每 30 分鐘</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button data-action="refresh" class="btn btn-sm"><i data-lucide="refresh-cw" class="w-3 h-3"></i>立即更新</button>
+        <button id="notify-btn" data-action="notify-enable" class="btn btn-sm"><i data-lucide="bell-ring" class="w-3 h-3"></i><span>桌面通知</span></button>
+      </div>
+      <div class="pt-2 border-t space-y-1.5" id="sb-coverage"></div>
+      <button data-action="open-spec" class="link text-[13px] inline-flex items-center gap-1"><i data-lucide="file-json" class="w-3 h-3"></i>資料串接規格</button>
+    </div>
+  </aside>
+
+  <!-- ============================ Main ============================ -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b px-4 lg:px-8 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button data-action="sidebar-open" class="lg:hidden btn btn-icon" aria-label="開啟選單"><i data-lucide="menu" class="w-4 h-4"></i></button>
+        <h1 id="page-header-title" class="text-[17px] font-semibold text-[#0F172A] truncate">總覽與即時預警</h1>
+        <span class="hidden md:inline-block h-4 w-px bg-[#E2E8F0]"></span>
+        <span id="data-mode-badge" class="hidden md:inline-flex badge b-mute"><span class="dot bg-slate-400"></span>載入中</span>
+        <span class="hidden xl:inline-flex items-center gap-1 text-[14px] text-[#64748B] tnum">基準時間 <span id="last-sync-time" class="text-[#334155] font-medium">—</span></span>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="relative">
+          <button id="bell-btn" data-action="toggle-bell" class="btn btn-icon relative" aria-label="預警通知" aria-haspopup="true" aria-expanded="false">
+            <i data-lucide="bell" class="w-4 h-4"></i>
+            <span id="bell-count" class="count-pip hidden tnum">0</span>
+          </button>
+          <div id="bell-popover" class="popover" role="dialog" aria-label="預警通知">
+            <div class="px-4 py-3 border-b flex items-center justify-between">
+              <div>
+                <div class="text-[15px] font-semibold text-[#0F172A]">預警通知</div>
+                <div class="text-[13px] text-[#64748B]" id="bell-sub">—</div>
+              </div>
+              <button data-action="alerts-ack-all" class="btn btn-sm btn-quiet">全部標為已讀</button>
+            </div>
+            <div id="bell-list" class="max-h-[60vh] overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
+        <button data-action="import" class="btn"><i data-lucide="upload" class="w-3.5 h-3.5 text-[#64748B]"></i><span class="hidden sm:inline">匯入 JSON</span></button>
+        <button data-action="open-export" class="btn btn-primary"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">產出研析簡報</span></button>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 lg:px-8 py-6 space-y-6">
+
+      <!-- Data status notice (NODATA / IMPORT / stale) -->
+      <div id="data-notice" class="data-notice px-4 py-3 hidden"></div>
+
+      <!-- ======================= VIEW 1: Overview ======================= -->
+      <section id="view-overview" class="view-section space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4" id="kpi-grid"></div>
+
+        <!-- Live alert board -->
+        <div class="card overflow-hidden">
+          <div class="px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="card-title flex items-center gap-2"><span id="alert-live-dot" class="dot bg-red-600"></span>即時預警判讀</h2>
+              <p class="card-sub">依規則自動判定：高風險等級、熱度已破或 72H 內將破警戒門檻、內外觀點分歧、追蹤關鍵字當日達門檻、更新後新進高風險情資</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[14px] text-[#64748B]"><input type="checkbox" id="show-acked" onchange="renderAlertsBoard()" class="accent-[#1D4ED8]"> 顯示已讀</label>
+              <button data-action="alerts-ack-all" class="btn btn-sm">全部標為已讀</button>
+            </div>
+          </div>
+          <div id="alerts-board"></div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <div class="xl:col-span-5 card p-5 flex flex-col">
+            <div class="mb-4">
+              <h2 class="card-title">議題風險評估矩陣</h2>
+              <p class="card-sub">橫軸為聲量增速、縱軸為產業影響；點擊節點可連動右側熱度預估</p>
+            </div>
+            <div class="relative h-[340px] w-full flex-1"><canvas id="quadrantScatterChart" aria-label="議題風險評估矩陣"></canvas></div>
+            <div class="mt-4 pt-3 border-t border-[#F1F5F9] grid grid-cols-2 gap-2 text-[13px] text-[#64748B]">
+              <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#DC2626]"></span>右上：立即因應</div>
+              <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#D97706]"></span>左上：潛在擴散（高衝擊低聲量）</div>
+              <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#2563EB]"></span>右下：例行追蹤</div>
+              <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#059669]"></span>左下：長尾觀察</div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-7 card p-5 flex flex-col" id="forecast-card">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h2 class="card-title">72 小時議題熱度預估</h2>
+                <p class="card-sub">過去 7 日熱度指數（實線）與未來 72 小時預估區間（虛線與色帶）</p>
+              </div>
+              <select id="overview-event-select" onchange="selectEvent(this.value)" class="field !w-auto max-w-full sm:max-w-[280px] !text-[14px]" aria-label="選擇議題"></select>
+            </div>
+            <div class="inset px-3.5 py-2.5 mb-4 text-[14px] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="forecast-sector-tag" class="tag !bg-white border">—</span>
+                <span id="forecast-stage-tag" class="badge b-mute">—</span>
+                <span id="forecast-title-text" class="font-semibold text-[#0F172A] truncate">載入中…</span>
+              </div>
+              <div class="flex items-center gap-3 tnum shrink-0">
+                <span class="text-[#64748B]">目前 <b id="forecast-cur-val" class="text-[#0F172A]">—</b></span>
+                <span class="text-[#64748B]">72H 峰值 <b id="forecast-peak-val" class="text-[#0F172A]">—</b></span>
+                <span id="forecast-cross" class="badge b-mute">—</span>
+              </div>
+            </div>
+            <div class="relative h-[290px] w-full flex-1"><canvas id="heatForecastChart" aria-label="72 小時熱度預估"></canvas></div>
+            <p class="mt-3 text-[13px] text-[#94A3B8]">熱度指數依每日報導篇數換算（0–100）；72H 預估為近 4 日趨勢之阻尼外推，區間依波動擴張。屬統計推估，請搭配原文研判。</p>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="px-5 py-4 border-b flex items-center justify-between gap-3">
+            <div>
+              <h2 class="card-title">重點預警事件清單</h2>
+              <p class="card-sub">依風險等級與 72H 峰值排序，並同步顯示內部處理進度</p>
+            </div>
+            <button data-action="nav" data-view="compare" class="link text-[14px] shrink-0">內外輿情對照 →</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr>
+                <th>風險</th><th>產業</th><th>議題與代表來源</th>
+                <th class="text-right">聲量增速</th><th class="text-right">目前 / 72H 峰值</th><th>門檻判定</th><th>處理進度</th><th class="text-right">操作</th>
+              </tr></thead>
+              <tbody id="overview-events-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= VIEW 2: Compare ======================= -->
+      <section id="view-compare" class="view-section hidden space-y-6">
+        <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-[18px] font-semibold text-[#0F172A]">內外媒體報導立場對照</h2>
+            <p class="card-sub">並列國際外媒、國內財經媒體與社群論壇之報導角度，研判資訊落差與盲點</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="compare-event-select" class="text-[14px] font-medium text-[#64748B] shrink-0">研析議題</label>
+            <select id="compare-event-select" onchange="selectEvent(this.value)" class="field max-w-[340px]"></select>
+          </div>
+        </div>
+        <div id="compare-content" class="space-y-6"></div>
+      </section>
+
+      <!-- ======================= VIEW 3: Feed ======================= -->
+      <section id="view-feed" class="view-section hidden space-y-5">
+        <div class="card p-5 space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div class="md:col-span-2 relative">
+              <i data-lucide="search" class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="search" id="feed-search" oninput="debouncedFeed()" placeholder="搜尋標題、摘要、來源或產業…" class="field !pl-9" aria-label="搜尋情資" />
+            </div>
+            <select id="feed-period" onchange="renderFeedView()" class="field" aria-label="期間">
+              <option value="ALL">全部期間</option>
+              <option value="1">僅基準日（今日）</option>
+              <option value="3">近 3 日</option>
+              <option value="7">近 7 日</option>
+            </select>
+            <select id="feed-sort" onchange="renderFeedView()" class="field" aria-label="排序">
+              <option value="date">最新優先</option>
+              <option value="risk">風險優先</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <select id="feed-sector" onchange="renderFeedView()" class="field" aria-label="產業"><option value="ALL">全部產業</option></select>
+            <select id="feed-region" onchange="renderFeedView()" class="field" aria-label="來源類型">
+              <option value="ALL">全部來源類型</option>
+              <option value="intl">國際外媒</option>
+              <option value="domestic">國內財經媒體</option>
+              <option value="social">社群論壇（未經查證）</option>
+            </select>
+            <select id="feed-stance" onchange="renderFeedView()" class="field" aria-label="立場">
+              <option value="ALL">全部立場</option>
+              <option value="bearish">偏空／警訊</option>
+              <option value="neutral">中性</option>
+              <option value="bullish">偏多／正向</option>
+            </select>
+            <select id="feed-risk" onchange="renderFeedView()" class="field" aria-label="風險">
+              <option value="ALL">全部風險等級</option>
+              <option value="critical">高風險</option>
+              <option value="high">警戒</option>
+              <option value="medium">觀察</option>
+              <option value="low">一般動態</option>
+            </select>
+          </div>
+          <div class="pt-3 border-t border-[#F1F5F9] flex flex-wrap items-center gap-2">
+            <span class="text-[14px] font-medium text-[#64748B] mr-1">追蹤關鍵字快篩</span>
+            <div id="feed-keyword-pills" class="flex flex-wrap items-center gap-1.5"></div>
+            <button data-action="kw-new" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-[#CBD5E1] hover:border-[#1D4ED8] text-[14px] font-medium text-[#1D4ED8] bg-white"><i data-lucide="plus" class="w-3 h-3"></i>新增追蹤詞</button>
+          </div>
+          <div class="flex items-center justify-between text-[14px] text-[#64748B] pt-3 border-t border-[#F1F5F9]">
+            <span>共 <strong id="feed-count" class="text-[#0F172A] tnum">0</strong> 則情資<span id="feed-count-sub"></span></span>
+            <button data-action="reset-feed" class="btn btn-sm btn-quiet"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>重設篩選</button>
+          </div>
+        </div>
+        <div id="feed-results" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ======================= VIEW 4: Keywords ======================= -->
+      <section id="view-keywords" class="view-section hidden space-y-6">
+        <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-[18px] font-semibold text-[#0F172A]">追蹤關鍵字與詞典管理</h2>
+            <p class="card-sub">比對標題與摘要（不分大小寫；英文詞以完整單字比對，避免「EV」誤中「revenue」）。門檻以「基準日當日命中篇數」判定，近 7 日動能由情資庫日期即時計算；變更儲存於本機瀏覽器。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button data-action="kw-new" class="btn btn-primary"><i data-lucide="plus" class="w-3.5 h-3.5"></i>新增追蹤關鍵字</button>
+            <button data-action="copy-kw" class="btn"><i data-lucide="copy" class="w-3.5 h-3.5 text-[#64748B]"></i>複製設定</button>
+            <button data-action="export-kw" class="btn"><i data-lucide="download" class="w-3.5 h-3.5 text-[#64748B]"></i>匯出 keywords.json</button>
+            <button data-action="reset-kw" class="btn hover:!text-[#B91C1C] hover:!border-red-200"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>還原網站詞庫</button>
+          </div>
+        </div>
+        <div id="kw-sync" class="hidden"></div>
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="tbl">
+              <thead><tr>
+                <th>狀態</th><th>關鍵字與別名</th><th>產業</th><th class="text-center">當日命中 / 門檻</th><th class="text-center">累計</th><th>近 7 日動能</th><th>最新命中報導</th><th class="text-right">管理</th>
+              </tr></thead>
+              <tbody id="keywords-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= VIEW 5: Playbook ======================= -->
+      <section id="view-playbook" class="view-section hidden space-y-6">
+        <div class="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-[18px] font-semibold text-[#0F172A]">預警因應對策與內部研判紀錄</h2>
+            <p class="card-sub">依優先序列出議題，記錄處置進度與研判備註（自動儲存於本機），並同步納入研析簡報</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2" id="playbook-summary"></div>
+        </div>
+        <div id="playbook-list" class="space-y-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================= MODAL: Keyword ======================= -->
+  <div id="keyword-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="keyword-modal-title">
+    <div class="modal-panel max-w-lg">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h3 id="keyword-modal-title" class="font-semibold text-[#0F172A] text-[18px]">新增追蹤關鍵字</h3>
+        <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="keyword-form" onsubmit="handleSaveKeyword(event)" class="p-5 space-y-4">
+        <input type="hidden" id="kw-edit-id" />
+        <div>
+          <label class="field-label" for="kw-name">關鍵字名稱 <span class="text-red-500">*</span></label>
+          <input type="text" id="kw-name" required maxlength="40" placeholder="例如：先進封裝 CoWoS、矽光子" class="field" />
+        </div>
+        <div>
+          <label class="field-label" for="kw-aliases">同義詞／英文別名（逗號分隔，選填）</label>
+          <input type="text" id="kw-aliases" placeholder="例如：CoWoS, advanced packaging, HBM4" class="field" />
+          <p class="text-[13px] text-[#64748B] mt-1.5 leading-relaxed">中文詞以字串包含比對；英文詞以完整單字比對（可含複數 s）。過短或泛用的詞（如 AI、EV）易產生雜訊，建議搭配專有名詞。</p>
+          <p id="kw-preview" class="text-[13px] mt-1.5 text-[#1D4ED8]"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="field-label" for="kw-sector">所屬產業</label>
+            <select id="kw-sector" class="field"></select>
+          </div>
+          <div>
+            <label class="field-label" for="kw-threshold">當日預警門檻（篇）</label>
+            <input type="number" id="kw-threshold" min="1" max="100" value="2" required class="field tnum" />
+          </div>
+        </div>
+        <div class="pt-3 border-t border-[#F1F5F9] flex items-center justify-end gap-2">
+          <button type="button" data-action="close-modal" class="btn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存關鍵字</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: Export ======================= -->
+  <div id="export-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-panel max-w-3xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <div class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-[#1D4ED8]"></i><h3 id="export-title" class="font-semibold text-[#0F172A] text-[18px]">每日產業輿情研析簡報（Markdown）</h3></div>
+        <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 flex-1 overflow-y-auto">
+        <p class="text-[14px] text-[#64748B] mb-3">簡報以「重點摘要（BLUF）」開頭，依優先序彙整預警議題、內外觀點差異、因應對策、內部備註、關鍵字預警與原文索引。</p>
+        <textarea id="markdown-output" readonly class="field !h-[26rem] font-mono !text-[14px] !bg-[#F8FAFC]"></textarea>
+      </div>
+      <div class="px-5 py-4 border-t flex items-center justify-end gap-2 bg-[#F8FAFC]">
+        <button data-action="copy-md" class="btn"><i data-lucide="copy" class="w-3.5 h-3.5 text-[#1D4ED8]"></i>複製內容</button>
+        <button data-action="download-md" class="btn btn-primary"><i data-lucide="download" class="w-3.5 h-3.5"></i>下載 .md</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: Confirm ======================= -->
+  <div id="confirm-modal" class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-panel max-w-sm p-5 gap-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>
+        <div>
+          <h3 id="confirm-title" class="text-[15px] font-semibold text-[#0F172A]">確認動作</h3>
+          <p id="confirm-message" class="text-[14px] text-[#64748B] mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button data-action="close-modal" class="btn">取消</button>
+        <button id="confirm-ok-btn" class="btn btn-danger">確認執行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= MODAL: Data spec ======================= -->
+  <div id="spec-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="spec-title">
+    <div class="modal-panel max-w-3xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h3 id="spec-title" class="font-semibold text-[#0F172A] text-[18px]">資料串接規格</h3>
+        <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto text-[14px] text-[#334155] leading-relaxed space-y-3">
+        <p>本頁由儲存庫內的 GitHub Actions 排程（.github/workflows/update-intel.yml，每 30 分鐘）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁「自動更新」時會重新讀取並對新進情資與新觸發預警示警。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code class="tag">data/intel_latest.json</code>：情資與議題（必要）</li>
+          <li><code class="tag">data/keywords.json</code>：追蹤詞庫；每個啟用的關鍵字即為一個監測議題，並自動向 Google News 查詢中英文報導</li>
+        </ul>
+        <p class="font-semibold text-[#0F172A] pt-1">intel_latest.json 欄位</p>
+        <pre class="inset p-3 overflow-x-auto font-mono text-[13px] leading-relaxed">{
+  "meta": { "lastSync": "2026-12-09T14:00:00+08:00", "sourceNote": "選填：資料來源說明" },
+  "articles": [{
+    "id": "ART-001", "title": "…", "url": "https://（原始報導網址）",
+    "source": "CNBC", "region": "intl | domestic | social",
+    "sector": "半導體", "date": "2026-12-09",
+    "riskLevel": "critical | high | medium | low",
+    "stance": "bearish | neutral | bullish", "summary": "…"
+  }],
+  "events": [{
+    "id": "EVT-01", "title": "…", "sector": "半導體", "riskLevel": "critical",
+    "stageLabel": "快速升溫", "velocity": 68, "impactScore": 94, "narrativeGapScore": 86,
+    "history7d": [24,31,38,49,62,77,89], "forecast72h": [95,92,84],
+    "forecastUpper": [99,98,92], "forecastLower": [89,85,76], "threshold": 70,
+    "perspectives": {
+      "intl":     { "stance": "bearish", "summary": "…", "articles": [{ "title","source","date","url" }] },
+      "domestic": { "stance": "neutral", "summary": "…", "articles": [ … ] },
+      "social":   { "sentimentTemp": "分歧偏空 (64%)", "riskNote": "…", "articles": [ … ] }
+    },
+    "narrativeGap": { "diagnosis": "…", "blindSpot": "…", "strategicImplication": "…" },
+    "playbook": { "triggers": ["…"], "actions": [{ "phase": "24 小時內", "owner": "…", "task": "…" }] }
+  }]
+}</pre>
+        <p class="text-[#64748B]">缺漏欄位會以預設值補齊；網址僅接受 http／https，其他協定一律不建立連結。lastSync 請附時區（未附時區者視為台北時間）。</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+"use strict";
+
+/* ==================================================================
+ * 0. 設定
+ * ================================================================== */
+const CONFIG = {
+  dataUrl: "./data/intel_latest.json",
+  keywordsUrl: "./data/keywords.json",
+  quadrantX: 40,          // 聲量增速分界（%）
+  quadrantY: 70,          // 產業影響分界
+  gapAlert: 65,           // 觀點分歧警示門檻
+  freshWarnHours: 2,      // 超過即標示「注意」
+  freshStaleHours: 6,     // 超過即標示「逾時」
+  tz: "Asia/Taipei"
+};
+
+const SECTORS = [
+  "總體經濟", "半導體", "資通訊", "電子零組件", "顯示器",
+  "機械金屬", "化學民生", "生技醫療", "石化材料", "車輛",
+  "物聯網", "能源電力", "電商", "兩岸產經", "產經政策"
+];
+const SECTOR_MIGRATE = { "能源與石化": "能源電力" };
+
+const RISK = {
+  critical: { label: "高風險", cls: "b-crit", rank: 4 },
+  high:     { label: "警戒",   cls: "b-high", rank: 3 },
+  medium:   { label: "觀察",   cls: "b-med",  rank: 2 },
+  low:      { label: "一般動態", cls: "b-low", rank: 1 }
+};
+const STANCE = {
+  bearish: { label: "偏空／警訊", cls: "b-crit", color: "text-[#B91C1C]" },
+  neutral: { label: "中性",       cls: "b-mute", color: "text-[#475569]" },
+  bullish: { label: "偏多／正向", cls: "b-low",  color: "text-[#047857]" }
+};
+const REGION = {
+  intl:     { label: "國際外媒" },
+  domestic: { label: "國內媒體" },
+  social:   { label: "社群・未查證" }
+};
+const STATUSES = ["待研判", "持續監控", "已啟動因應", "已結案"];
+
+const DEFAULT_KEYWORDS = [
+  { id: "KW-01", name: "先進封裝 CoWoS", aliases: ["CoWoS", "先進封裝", "advanced packaging", "HBM4"], sector: "半導體", threshold: 2, active: true },
+  { id: "KW-02", name: "液冷散熱", aliases: ["液冷", "水冷", "liquid cooling", "DLC", "thermal management"], sector: "資通訊", threshold: 2, active: true },
+  { id: "KW-03", name: "矽光子", aliases: ["CPO", "co-packaged optics", "光通訊"], sector: "半導體", threshold: 2, active: true },
+  { id: "KW-04", name: "電動車關稅", aliases: ["EV", "電動車", "tariff", "原產地", "電池關稅"], sector: "車輛", threshold: 2, active: true },
+  { id: "KW-05", name: "AI Agent", aliases: ["AI 代理", "AI agents", "自主型 AI"], sector: "資通訊", threshold: 2, active: true },
+  { id: "KW-06", name: "AI 治理", aliases: ["資安治理", "零信任", "shadow IT", "AI security"], sector: "資通訊", threshold: 2, active: true },
+  { id: "KW-07", name: "綠電採購", aliases: ["綠電", "RE100", "電價", "power grid", "T-REC"], sector: "能源電力", threshold: 2, active: true }
+];
+
+/* ==================================================================
+ * 1. 狀態
+ * ================================================================== */
+const LS = {
+  playbook: "intel_platform_playbook_v3",
+  playbookOld: "intel_platform_playbook_v2",
+  keywords: "intel_platform_keywords_v3",
+  keywordsOld: "intel_platform_keywords_v2",
+  acks: "intel_platform_alert_acks_v1",
+  prefs: "intel_platform_prefs_v1"
+};
+
+let appData = null;
+let dataMode = "NODATA";           // LIVE | IMPORT | NODATA
+let dataLabel = "";
+let syncDate = null;               // Date — 資料基準時間
+let lastCheckedAt = null;          // Date — 最後一次嘗試抓取
+let keywordsList = [];
+let selectedEventId = null;
+let activeFeedKeywordId = null;
+let newArticleIds = new Set();     // 本次更新新進的情資
+let newAlertIds = new Set();
+let heatChartInstance = null;
+let scatterChartInstance = null;
+let confirmCallback = null;
+let refreshTimer = null;
+let currentView = "overview";
+let lastFocus = null;
+let alertsCache = [];
+let loadError = "";
+let serverKeywords = null;
+
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
+  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; } }
+};
+let prefs = store.get(LS.prefs, { autoRefresh: 5, notify: false });
+
+/* ==================================================================
+ * 2. 共用工具（含輸出跳脫，防止匯入 JSON 夾帶惡意 HTML）
+ * ================================================================== */
+const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+function esc(v) { return String(v ?? "").replace(/[&<>"']/g, c => ESC_MAP[c]); }
+function safeUrl(u) {
+  try { const url = new URL(String(u), location.href); return /^https?:$/.test(url.protocol) ? url.href : null; }
+  catch { return null; }
+}
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+function icons() { if (window.lucide) lucide.createIcons(); }
+function fmtTPE(d, withTime = true) {
+  if (!d) return "—";
+  const opt = { timeZone: CONFIG.tz, year: "numeric", month: "2-digit", day: "2-digit", hourCycle: "h23" };
+  if (withTime) Object.assign(opt, { hour: "2-digit", minute: "2-digit" });
+  return new Intl.DateTimeFormat("sv-SE", opt).format(d);
+}
+function ymdTPE(d) { return fmtTPE(d, false); }
+function addDays(ymd, n) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return t.toISOString().slice(0, 10);
+}
+function parseSync(s) {
+  if (!s) return null;
+  let t = String(s).trim().replace(/\s*(CST|TST|Asia\/Taipei)$/i, "+08:00");
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(t)) t = t.replace(" ", "T");
+  if (/T\d{2}:\d{2}(:\d{2})?$/.test(t)) t += "+08:00";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(t)) t += "T00:00:00+08:00";
+  const d = new Date(t);
+  return isNaN(d) ? null : d;
+}
+function relTime(d) {
+  if (!d) return "—";
+  const min = Math.round((Date.now() - d.getTime()) / 60000);
+  if (min < 1) return "剛剛";
+  if (min < 60) return `${min} 分鐘前`;
+  const h = Math.floor(min / 60);
+  if (h < 48) return `${h} 小時前`;
+  return `${Math.floor(h / 24)} 天前`;
+}
+function signed(n) { return `${n >= 0 ? "+" : ""}${n}%`; }
+function riskBadge(level) { const r = RISK[level] || RISK.medium; return `<span class="badge ${r.cls}">${r.label}</span>`; }
+function stanceBadge(stance) { const s = STANCE[stance] || STANCE.neutral; return `<span class="badge ${s.cls}">${s.label}</span>`; }
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function linkAttrs(url) {
+  const u = safeUrl(url);
+  return u ? `href="${esc(u)}" target="_blank" rel="noopener noreferrer"` : `aria-disabled="true"`;
+}
+function noData() { return dataMode === "NODATA"; }
+
+/* ==================================================================
+ * 3. 資料正規化（容錯匯入）
+ * ================================================================== */
+function normalizeData(raw) {
+  if (!raw || !Array.isArray(raw.events) || !Array.isArray(raw.articles)) {
+    throw new Error("JSON 須包含 events 與 articles 陣列");
+  }
+  const arr = v => Array.isArray(v) ? v : [];
+  const num = (v, d) => (v !== null && v !== "" && Number.isFinite(+v)) ? +v : d;
+  const nums = v => arr(v).map(Number).filter(Number.isFinite);
+  const str = (v, d = "") => (v == null ? d : String(v));
+  const sector = s => SECTOR_MIGRATE[s] || str(s, "未分類");
+  const link = a => ({ title: str(a?.title, "(無標題)"), source: str(a?.source, "未知來源"), date: str(a?.date).slice(0, 10), url: str(a?.url) });
+  const persp = p => ({ stance: STANCE[p?.stance] ? p.stance : "neutral", summary: str(p?.summary), articles: arr(p?.articles).map(link) });
+
+  const events = raw.events.map((e, i) => ({
+    id: str(e?.id, `EVT-${i + 1}`),
+    title: str(e?.title, "(未命名議題)"),
+    sector: sector(e?.sector),
+    riskLevel: RISK[e?.riskLevel] ? e.riskLevel : "medium",
+    stageLabel: str(e?.stageLabel),
+    velocity: num(e?.velocity, 0),
+    impactScore: num(e?.impactScore, 50),
+    narrativeGapScore: num(e?.narrativeGapScore, 0),
+    history7d: nums(e?.history7d),
+    dailyCounts: nums(e?.dailyCounts),
+    forecast72h: nums(e?.forecast72h),
+    forecastUpper: nums(e?.forecastUpper),
+    forecastLower: nums(e?.forecastLower),
+    threshold: num(e?.threshold, 70),
+    perspectives: {
+      intl: persp(e?.perspectives?.intl),
+      domestic: persp(e?.perspectives?.domestic),
+      social: {
+        sentimentTemp: str(e?.perspectives?.social?.sentimentTemp, "—"),
+        riskNote: str(e?.perspectives?.social?.riskNote),
+        articles: arr(e?.perspectives?.social?.articles).map(link)
+      }
+    },
+    narrativeGap: {
+      diagnosis: str(e?.narrativeGap?.diagnosis),
+      blindSpot: str(e?.narrativeGap?.blindSpot),
+      strategicImplication: str(e?.narrativeGap?.strategicImplication)
+    },
+    playbook: {
+      triggers: arr(e?.playbook?.triggers).map(t => str(t)),
+      actions: arr(e?.playbook?.actions).map(a => ({ phase: str(a?.phase), owner: str(a?.owner), task: str(a?.task) }))
+    }
+  }));
+
+  const seen = new Set();
+  const articles = raw.articles.map((a, i) => {
+    let id = str(a?.id, `ART-${i + 1}`);
+    if (seen.has(id)) id = `${id}-${i}`;
+    seen.add(id);
+    return {
+      id, title: str(a?.title, "(無標題)"), url: str(a?.url), source: str(a?.source, "未知來源"),
+      region: REGION[a?.region] ? a.region : "domestic", sector: sector(a?.sector),
+      date: str(a?.date).slice(0, 10), riskLevel: RISK[a?.riskLevel] ? a.riskLevel : "medium",
+      stance: STANCE[a?.stance] ? a.stance : "neutral", summary: str(a?.summary)
+    };
+  });
+
+  return { meta: { lastSync: raw.meta?.lastSync ?? null, sourceNote: str(raw.meta?.sourceNote), sourceStatus: arr(raw.meta?.sourceStatus) }, events, articles };
+}
+
+function normalizeKeywords(list) {
+  if (!Array.isArray(list)) return null;
+  const ids = new Set();
+  return list.filter(k => k && k.name).map((k, i) => {
+    let id = String(k.id || `KW-${i + 1}`);
+    if (ids.has(id)) id = `${id}-${i}`;
+    ids.add(id);
+    return {
+      ...k,
+      id, name: String(k.name).trim(),
+      aliases: (Array.isArray(k.aliases) ? k.aliases : []).map(a => String(a).trim()).filter(Boolean),
+      sector: SECTOR_MIGRATE[k.sector] || k.sector || SECTORS[1],
+      threshold: Math.max(1, parseInt(k.threshold, 10) || 2),
+      active: k.active !== false
+    };
+  });
+}
+
+/* ==================================================================
+ * 4. 基準日 / 指標計算
+ * ================================================================== */
+function refDate() {
+  if (syncDate) return ymdTPE(syncDate);
+  const dates = appData.articles.map(a => a.date).filter(Boolean).sort();
+  return dates.length ? dates[dates.length - 1] : ymdTPE(new Date());
+}
+function eventMetrics(ev) {
+  const th = ev.threshold ?? 70;
+  const cur = ev.history7d.length ? ev.history7d[ev.history7d.length - 1] : null;
+  const peak = ev.forecast72h.length ? Math.max(...ev.forecast72h) : null;
+  let cross;
+  if (cur != null && cur >= th) cross = { state: "above", text: "已高於門檻", cls: "b-crit" };
+  else {
+    const i = ev.forecast72h.findIndex(v => v >= th);
+    cross = i >= 0 ? { state: "will", hours: (i + 1) * 24, text: `預估 +${(i + 1) * 24}H 破門檻`, cls: "b-high" }
+                   : { state: "below", text: "72H 內未達門檻", cls: "b-mute" };
+  }
+  return { th, cur, peak, cross };
+}
+function eventPriority(ev) {
+  const m = eventMetrics(ev);
+  return (RISK[ev.riskLevel]?.rank || 0) * 1000 + (m.cross.state === "above" ? 300 : m.cross.state === "will" ? 200 : 0) + (m.peak ?? 0);
+}
+function sortedEvents() { return [...appData.events].sort((a, b) => eventPriority(b) - eventPriority(a)); }
+
+/* ==================================================================
+ * 5. 關鍵字比對引擎（英文詞以完整單字比對）
+ * ================================================================== */
+const matcherCache = new Map();
+const textCache = new WeakMap();
+function articleText(a) {
+  let t = textCache.get(a);
+  if (!t) { t = `${a.title} ${a.summary}`.toLowerCase(); textCache.set(a, t); }
+  return t;
+}
+function kwTerms(kw) { return [kw.name, ...(kw.aliases || [])].map(t => String(t).trim()).filter(Boolean); }
+function buildMatcher(kw) {
+  const key = JSON.stringify(kwTerms(kw));
+  if (matcherCache.has(key)) return matcherCache.get(key);
+  const tests = kwTerms(kw).map(term => {
+    const lower = term.toLowerCase();
+    if (/^[\x20-\x7e]+$/.test(term)) {
+      const re = new RegExp(`(^|[^a-z0-9])${escRe(lower)}(e?s)?(?=$|[^a-z0-9])`);
+      return s => re.test(s);
+    }
+    return s => s.includes(lower);
+  });
+  const fn = s => tests.some(t => t(s));
+  matcherCache.set(key, fn);
+  return fn;
+}
+function articleKeywords(article) {
+  const text = articleText(article);
+  return keywordsList.filter(kw => kw.active && buildMatcher(kw)(text));
+}
+function keywordArticles(kw) {
+  const m = buildMatcher(kw);
+  return appData.articles.filter(a => m(articleText(a))).sort((a, b) => b.date.localeCompare(a.date));
+}
+function keywordStats(kw) {
+  const list = keywordArticles(kw);
+  const ref = refDate();
+  const today = list.filter(a => a.date === ref).length;
+  const trend = [];
+  for (let i = 6; i >= 0; i--) { const d = addDays(ref, -i); trend.push({ d, n: list.filter(a => a.date === d).length }); }
+  return { list, today, total: list.length, trend, breached: kw.active && today >= kw.threshold };
+}
+
+/* ==================================================================
+ * 6. 預警規則引擎
+ * ================================================================== */
+const SEV_RANK = { critical: 3, high: 2, medium: 1 };
+function computeAlerts() {
+  const alerts = [];
+  appData.events.forEach(ev => {
+    const m = eventMetrics(ev);
+    const reasons = [];
+    if (ev.riskLevel === "critical") reasons.push({ code: "risk", sev: "critical", text: "高風險等級" });
+    if (m.cross.state === "above") reasons.push({ code: "above", sev: "high", text: `熱度 ${m.cur} 已破門檻 ${m.th}` });
+    else if (m.cross.state === "will") reasons.push({ code: `will${m.cross.hours}`, sev: m.cross.hours <= 24 ? "high" : "medium", text: `預估 +${m.cross.hours}H 突破門檻 ${m.th}` });
+    if (ev.narrativeGapScore >= CONFIG.gapAlert) reasons.push({ code: "gap", sev: "medium", text: `內外觀點分歧 ${ev.narrativeGapScore}` });
+    if (!reasons.length) return;
+    const sev = reasons.reduce((s, r) => SEV_RANK[r.sev] > SEV_RANK[s] ? r.sev : s, "medium");
+    alerts.push({
+      id: `ev:${ev.id}:${ev.riskLevel}:${reasons.map(r => r.code).join("+")}`,
+      kind: "event", ref: ev.id, sev, title: ev.title, meta: `${ev.id}・${ev.sector}`, reasons
+    });
+  });
+  const ref = refDate();
+  keywordsList.forEach(kw => {
+    if (!kw.active) return;
+    const s = keywordStats(kw);
+    if (!s.breached) return;
+    alerts.push({
+      id: `kw:${kw.id}:${ref}`, kind: "keyword", ref: kw.id, sev: s.today >= kw.threshold * 2 ? "high" : "medium",
+      title: `追蹤關鍵字「${kw.name}」當日命中達門檻`, meta: `${kw.sector}・${ref}`,
+      reasons: [{ code: "kw", sev: "medium", text: `當日 ${s.today} 篇 ≥ 門檻 ${kw.threshold}` }]
+    });
+  });
+  appData.articles.filter(a => newArticleIds.has(a.id) && (a.riskLevel === "critical" || a.riskLevel === "high")).forEach(a => {
+    alerts.push({
+      id: `art:${a.id}`, kind: "article", ref: a.id, sev: a.riskLevel === "critical" ? "critical" : "high",
+      title: a.title, meta: `新進情資・${a.source}・${a.sector}`,
+      reasons: [{ code: "new", sev: "high", text: `新進${RISK[a.riskLevel].label}情資` }]
+    });
+  });
+  return alerts.sort((a, b) => SEV_RANK[b.sev] - SEV_RANK[a.sev]);
+}
+function getAcks() { return new Set(store.get(LS.acks, [])); }
+function ackAlerts(ids) {
+  const acks = getAcks(); ids.forEach(id => acks.add(id));
+  store.set(LS.acks, [...acks].slice(-500));
+  renderAlertSurfaces();
+}
+
+/* ==================================================================
+ * 7. 初始化與資料載入
+ * ================================================================== */
+window.addEventListener("DOMContentLoaded", async () => {
+  populateSectorSelects();
+  bindGlobalEvents();
+  document.getElementById("auto-refresh").value = String(prefs.autoRefresh ?? 5);
+  updateNotifyButton();
+  await loadInitialData();
+  setInterval(updateDataStatus, 60000);
+  icons();
+});
+
+async function fetchJSON(url) {
+  const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}t=${Date.now()}`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadInitialData() {
+  try {
+    const data = normalizeData(await fetchJSON(CONFIG.dataUrl));
+    setData(data, "LIVE", CONFIG.dataUrl);
+  } catch (err) {
+    loadError = err.message;
+    setData({ meta: { lastSync: null, sourceNote: "", sourceStatus: [] }, events: [], articles: [] }, "NODATA", "");
+  }
+  lastCheckedAt = new Date();
+
+  // 詞庫：以網站 data/keywords.json（排程抓取所用）為準；本機修改另行標示未同步
+  try { serverKeywords = normalizeKeywords(await fetchJSON(CONFIG.keywordsUrl)); } catch { serverKeywords = null; }
+  const local = normalizeKeywords(store.get(LS.keywords, null));
+  keywordsList = local && local.length ? local : (serverKeywords && serverKeywords.length ? serverKeywords : normalizeKeywords(DEFAULT_KEYWORDS));
+  store.set(LS.keywords, keywordsList);
+
+  // 舊版處理狀態轉移
+  if (!localStorage.getItem(LS.playbook) && localStorage.getItem(LS.playbookOld)) {
+    store.set(LS.playbook, store.get(LS.playbookOld, {}));
+  }
+
+  const hashView = location.hash.replace("#", "");
+  refreshAllViews();
+  switchView(PAGE_TITLES[hashView] ? hashView : "overview", false);
+  setAutoRefresh(prefs.autoRefresh ?? 5, true);
+}
+
+function setData(data, mode, label) {
+  appData = data;
+  dataMode = mode;
+  dataLabel = label;
+  syncDate = parseSync(data.meta.lastSync) || (mode === "NODATA" ? null : new Date());
+  if (!appData.events.some(e => e.id === selectedEventId)) selectedEventId = sortedEvents()[0]?.id || null;
+}
+
+async function refreshData(manual = false) {
+  lastCheckedAt = new Date();
+  try {
+    const data = normalizeData(await fetchJSON(CONFIG.dataUrl));
+    const wasLive = dataMode === "LIVE";
+    loadError = "";
+    const prevIds = new Set(appData.articles.map(a => a.id));
+    const prevAlertIds = new Set(alertsCache.map(a => a.id));
+    setData(data, "LIVE", CONFIG.dataUrl);
+    newArticleIds = wasLive ? new Set(data.articles.filter(a => !prevIds.has(a.id)).map(a => a.id)) : new Set();
+    refreshAllViews();
+    const acks = getAcks();
+    const fresh = alertsCache.filter(a => !prevAlertIds.has(a.id) && !acks.has(a.id));
+    newAlertIds = new Set(fresh.map(a => a.id));
+    renderAlertSurfaces();
+    if (newArticleIds.size) showToast(`新進 ${newArticleIds.size} 則情資`, "success");
+    else if (manual) showToast("資料已是最新", "info");
+    if (wasLive && fresh.length) notifyDesktop(fresh);
+  } catch (err) {
+    updateDataStatus();
+    loadError = err.message;
+    if (manual) showToast(`無法讀取 ${CONFIG.dataUrl}（${err.message}）`, "error");
+  }
+}
+
+function setAutoRefresh(minutes, silent = false) {
+  const m = parseInt(minutes, 10) || 0;
+  prefs.autoRefresh = m; store.set(LS.prefs, prefs);
+  clearInterval(refreshTimer); refreshTimer = null;
+  if (m > 0) refreshTimer = setInterval(() => refreshData(false), m * 60000);
+  if (!silent) showToast(m ? `已設定每 ${m} 分鐘自動檢查新情資` : "已關閉自動更新", "info");
+  updateDataStatus();
+}
+
+function handleImportJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = normalizeData(JSON.parse(e.target.result));
+      newArticleIds = new Set(); newAlertIds = new Set();
+      setData(data, "IMPORT", file.name);
+      lastCheckedAt = new Date();
+      refreshAllViews();
+      showToast(`已匯入：${file.name}（${data.articles.length} 則情資、${data.events.length} 個議題）`, "success");
+    } catch (err) {
+      showToast(`匯入失敗：${err.message}`, "error");
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = "";
+}
+
+function populateSectorSelects() {
+  const kwSel = document.getElementById("kw-sector");
+  kwSel.innerHTML = SECTORS.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+}
+function refreshFeedSectorOptions() {
+  const sel = document.getElementById("feed-sector");
+  const cur = sel.value || "ALL";
+  const counts = {};
+  appData.articles.forEach(a => counts[a.sector] = (counts[a.sector] || 0) + 1);
+  const all = [...SECTORS, ...Object.keys(counts).filter(s => !SECTORS.includes(s))];
+  sel.innerHTML = `<option value="ALL">全部產業（${all.length}）</option>` +
+    all.map(s => `<option value="${esc(s)}">${esc(s)}（${counts[s] || 0}）</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : "ALL";
+}
+
+function refreshAllViews() {
+  matcherCache.clear();
+  updateDataStatus();
+  renderDataNotice();
+  renderCoverage();
+  refreshFeedSectorOptions();
+  populateEventSelects();
+  renderQuadrantChart();
+  renderForecastChart(selectedEventId);
+  renderOverviewEventsTable();
+  renderCompareView(selectedEventId);
+  renderFeedKeywordPills();
+  renderFeedView();
+  renderKeywordsView();
+  renderPlaybookView();
+  renderAlertSurfaces();
+  updateSidebarCounts();
+  renderKwSync();
+}
+
+/* ==================================================================
+ * 8. 資料狀態 / 時效
+ * ================================================================== */
+function freshness() {
+  if (noData()) return { text: "尚無資料", cls: "b-crit" };
+  if (!syncDate) return { text: "時間不明", cls: "b-high" };
+  const h = (Date.now() - syncDate.getTime()) / 3600000;
+  if (h > CONFIG.freshStaleHours) return { text: `逾時・${relTime(syncDate)}`, cls: "b-crit" };
+  if (h > CONFIG.freshWarnHours) return { text: `注意・${relTime(syncDate)}`, cls: "b-high" };
+  return { text: `正常・${relTime(syncDate)}`, cls: "b-low" };
+}
+function updateDataStatus() {
+  if (!appData) return;
+  const f = freshness();
+  const fr = document.getElementById("sb-fresh");
+  fr.className = `badge ${f.cls}`; fr.textContent = f.text;
+  document.getElementById("sb-sync").textContent = fmtTPE(syncDate);
+  document.getElementById("sb-checked").textContent = lastCheckedAt ? fmtTPE(lastCheckedAt).slice(11) : "—";
+  document.getElementById("last-sync-time").textContent = syncDate ? `${fmtTPE(syncDate)}（台北）` : "—";
+
+  const badge = document.getElementById("data-mode-badge");
+  const modes = {
+    LIVE:   { cls: "b-low",  dot: "bg-emerald-500", text: "即時資料" },
+    IMPORT: { cls: "b-med",  dot: "bg-blue-500",    text: `匯入檔案：${dataLabel}` },
+    NODATA: { cls: "b-crit", dot: "bg-red-500",     text: "未連上資料檔" }
+  };
+  const m = modes[dataMode];
+  badge.className = `hidden md:inline-flex badge ${m.cls} max-w-[260px] truncate`;
+  badge.innerHTML = `<span class="dot ${m.dot}"></span>${esc(m.text)}`;
+}
+function renderDataNotice() {
+  const el = document.getElementById("data-notice");
+  const st = appData.meta.sourceStatus || [];
+  const failed = st.filter(x => !x.ok);
+  if (dataMode === "LIVE") {
+    const f = freshness();
+    if (f.cls === "b-crit" || loadError) {
+      el.classList.remove("hidden");
+      el.innerHTML = `<div class="flex items-start gap-3 text-[15px] text-[#7F1D1D]"><i data-lucide="clock-alert" class="w-5 h-5 text-[#B91C1C] shrink-0"></i>
+        <div><b>資料已逾時（基準時間 ${esc(fmtTPE(syncDate))}）。</b>${loadError ? `最近一次讀取失敗：${esc(loadError)}。` : ""}請至 GitHub 儲存庫的 Actions 頁籤確認排程是否正常執行。</div></div>`;
+    } else if (failed.length && failed.length === st.length) {
+      el.classList.remove("hidden");
+      el.innerHTML = `<div class="text-[15px] text-[#7F1D1D]"><b>所有情資來源本次皆抓取失敗。</b>畫面顯示的是歷史累積資料，請檢查 Actions 執行紀錄。</div>`;
+    } else { el.classList.add("hidden"); el.innerHTML = ""; }
+    icons();
+    return;
+  }
+  el.classList.remove("hidden");
+  if (noData()) {
+    const isFile = location.protocol === "file:";
+    el.innerHTML = `
+      <div class="flex items-start gap-3">
+        <i data-lucide="database-zap" class="w-5 h-5 text-[#B45309] mt-0.5 shrink-0"></i>
+        <div class="text-[15px] leading-relaxed text-[#78350F] space-y-1.5">
+          <div><b class="text-[#92400E]">尚未讀取到情資資料</b>（${esc(CONFIG.dataUrl)}${loadError ? `：${esc(loadError)}` : ""}）。</div>
+          <div>${isFile
+            ? "目前是以檔案方式直接開啟，瀏覽器禁止讀取同目錄的資料檔。請改由 GitHub Pages 網址開啟，或在本機以 <code class='tag !bg-white'>python -m http.server</code> 啟動後瀏覽。"
+            : "請確認 GitHub Actions 已至少成功執行一次（Actions 頁籤 → 抓取產業輿情並部署 → Run workflow）。執行完成後約 1 分鐘重新整理本頁即可。"}</div>
+          <div class="flex gap-2 pt-1"><button data-action="refresh" class="btn btn-sm">重新讀取</button><button data-action="import" class="btn btn-sm">手動匯入 JSON</button><button data-action="open-spec" class="btn btn-sm">資料規格</button></div>
+        </div>
+      </div>`;
+  } else {
+    el.innerHTML = `
+      <div class="flex items-start gap-3 text-[15px] text-[#78350F]">
+        <i data-lucide="file-input" class="w-5 h-5 text-[#B45309] mt-0.5 shrink-0"></i>
+        <div>目前顯示匯入檔案 <b>${esc(dataLabel)}</b>（基準時間 ${esc(fmtTPE(syncDate))}），不會自動更新。按左下角「立即更新」可切回網站排程資料。</div>
+      </div>`;
+  }
+  icons();
+}
+function renderCoverage() {
+  const sets = { intl: new Set(), domestic: new Set(), social: new Set() };
+  appData.articles.forEach(a => sets[a.region]?.add(a.source));
+  appData.events.forEach(ev => ["intl", "domestic", "social"].forEach(r => ev.perspectives[r].articles.forEach(x => sets[r].add(x.source))));
+  document.getElementById("sb-coverage").innerHTML = `
+    ${(appData.meta.sourceStatus || []).length ? (() => { const st = appData.meta.sourceStatus; const ok = st.filter(x => x.ok).length; const bad = st.filter(x => !x.ok).map(x => `${x.name}：${x.error || "失敗"}`).join("\n");
+      return `<div class="flex justify-between" title="${esc(bad || "全部來源正常")}"><span>本次抓取</span><span class="badge ${ok === st.length ? "b-low" : ok ? "b-high" : "b-crit"} tnum">${ok}/${st.length} 正常</span></div>`; })() : ""}
+    <div class="font-semibold text-[#475569]">來源涵蓋（近 7 日資料）</div>
+    ${[["intl", "國際外媒"], ["domestic", "國內產經媒體"], ["social", "社群論壇"]].map(([k, l]) =>
+      `<div class="flex justify-between"><span>${l}</span><span class="tnum text-[#0F172A] font-medium">${sets[k].size} 個</span></div>`).join("")}`;
+}
+function updateSidebarCounts() {
+  document.getElementById("sidebar-kw-count").textContent = keywordsList.filter(k => k.active).length;
+  const st = getPlaybookState();
+  const pending = appData.events.filter(e => (st[e.id]?.status || "待研判") === "待研判").length;
+  document.getElementById("nav-pending-count").textContent = pending;
+  const nn = document.getElementById("nav-new-count");
+  nn.textContent = `新 ${newArticleIds.size}`;
+  nn.classList.toggle("hidden", newArticleIds.size === 0);
+}
+
+/* ==================================================================
+ * 9. 導覽
+ * ================================================================== */
+const PAGE_TITLES = { overview: "總覽與即時預警", compare: "內外輿情對照", feed: "全產業情資檢索", keywords: "追蹤關鍵字設定", playbook: "預警因應與簡報" };
+
+function switchView(viewName, pushHash = true) {
+  if (!PAGE_TITLES[viewName]) viewName = "overview";
+  currentView = viewName;
+  document.querySelectorAll(".view-section").forEach(el => el.classList.add("hidden"));
+  document.getElementById(`view-${viewName}`).classList.remove("hidden");
+  document.getElementById("page-header-title").textContent = PAGE_TITLES[viewName];
+  document.title = `${PAGE_TITLES[viewName]}｜產業輿情研析與預警平台`;
+  document.querySelectorAll(".nav-btn").forEach(btn => { btn.classList.remove("active"); btn.removeAttribute("aria-current"); });
+  const activeBtn = document.getElementById(`nav-${viewName}`);
+  activeBtn.classList.add("active"); activeBtn.setAttribute("aria-current", "page");
+  if (pushHash && location.hash !== `#${viewName}`) history.replaceState(null, "", `#${viewName}`);
+  if (viewName === "overview") setTimeout(() => { heatChartInstance?.resize(); scatterChartInstance?.resize(); }, 50);
+  toggleMobileSidebar(false);
+  window.scrollTo({ top: 0 });
+}
+function toggleMobileSidebar(show) {
+  document.getElementById("sidebar").classList.toggle("-translate-x-full", !show);
+  document.getElementById("sidebar-backdrop").classList.toggle("hidden", !show);
+}
+
+/* ==================================================================
+ * 10. VIEW 1：總覽
+ * ================================================================== */
+function renderKPIs() {
+  const ref = refDate();
+  const todayCount = appData.articles.filter(a => a.date === ref).length;
+  const sectors = new Set(appData.articles.map(a => a.sector)).size;
+  const alertEvents = appData.events.filter(e => e.riskLevel === "critical" || e.riskLevel === "high");
+  const critical = alertEvents.filter(e => e.riskLevel === "critical").length;
+  const metrics = appData.events.map(eventMetrics);
+  const breach = metrics.filter(m => m.cross.state !== "below").length;
+  const above = metrics.filter(m => m.cross.state === "above").length;
+  const gaps = appData.events.filter(e => e.narrativeGapScore >= CONFIG.gapAlert).length;
+  const activeKws = keywordsList.filter(k => k.active);
+  const kwBreached = activeKws.filter(k => keywordStats(k).breached).length;
+  const kwHitArticles = appData.articles.filter(a => articleKeywords(a).length).length;
+
+  const cards = [
+    { label: "基準日新進情資", icon: "newspaper", value: todayCount, color: "#0F172A", foot: `情資庫 ${appData.articles.length} 則・${sectors} 個產業`, action: "kpi-feed-today" },
+    { label: "高風險／警戒議題", icon: "siren", value: alertEvents.length, color: "#B91C1C", foot: `其中高風險 ${critical} 項`, action: "kpi-playbook" },
+    { label: "72H 內破門檻議題", icon: "trending-up", value: breach, color: "#B45309", foot: `已高於門檻 ${above} 項`, action: "kpi-forecast" },
+    { label: "內外觀點分歧", icon: "git-compare", value: gaps, color: "#B45309", foot: `分歧指數 ≥ ${CONFIG.gapAlert}`, action: "kpi-compare" },
+    { label: "關鍵字當日達門檻", icon: "bookmark-check", value: `${kwBreached}<span class="text-[15px] text-[#94A3B8] font-semibold"> / ${activeKws.length}</span>`, color: "#1D4ED8", foot: `命中情資 ${kwHitArticles} 則`, action: "kpi-keywords" }
+  ];
+  document.getElementById("kpi-grid").innerHTML = cards.map(c => `
+    <button data-action="${c.action}" class="card card-hover kpi">
+      <span class="kpi-label"><span>${c.label}</span><i data-lucide="${c.icon}" class="w-4 h-4" style="color:${c.color}"></i></span>
+      <span class="kpi-value tnum" style="color:${c.color}">${c.value}</span>
+      <span class="kpi-foot">${esc(c.foot)}</span>
+    </button>`).join("");
+}
+
+function populateEventSelects() {
+  const opts = sortedEvents().map(e => `<option value="${esc(e.id)}">${esc(e.id)}｜${esc(e.title)}</option>`).join("");
+  ["overview-event-select", "compare-event-select"].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = opts || `<option value="">（無議題資料）</option>`;
+    if (selectedEventId) sel.value = selectedEventId;
+  });
+}
+function selectEvent(eventId) {
+  if (!appData.events.some(e => e.id === eventId)) return;
+  selectedEventId = eventId;
+  document.getElementById("overview-event-select").value = eventId;
+  document.getElementById("compare-event-select").value = eventId;
+  renderForecastChart(eventId);
+  renderCompareView(eventId);
+  if (scatterChartInstance) scatterChartInstance.update("none");
+}
+
+function chartUnavailable(canvasId) {
+  const c = document.getElementById(canvasId);
+  c.parentElement.innerHTML = `<div class="h-full flex items-center justify-center text-[14px] text-[#94A3B8]">圖表元件載入失敗（請確認可連線至 cdn.jsdelivr.net）</div>`;
+}
+
+function renderQuadrantChart() {
+  if (!window.Chart) return chartUnavailable("quadrantScatterChart");
+  const canvas = document.getElementById("quadrantScatterChart");
+  if (!canvas) return;
+  if (scatterChartInstance) scatterChartInstance.destroy();
+  const { quadrantX: QX, quadrantY: QY } = CONFIG;
+
+  const points = appData.events.map(ev => ({ x: Math.max(-100, Math.min(200, ev.velocity)), realX: ev.velocity, y: ev.impactScore, eventId: ev.id, title: ev.title }));
+  const xs = points.map(p => p.x), ys = points.map(p => p.y);
+  const xMin = Math.min(0, Math.floor(Math.min(...xs, 0) / 10) * 10);
+  const xMax = Math.min(220, Math.max(80, Math.ceil((Math.max(...xs, 0) + 8) / 10) * 10));
+  const yMin = Math.max(0, Math.min(40, Math.floor((Math.min(...ys, 100) - 8) / 10) * 10));
+  const colorOf = p => p.x >= QX && p.y >= QY ? "#DC2626" : p.x < QX && p.y >= QY ? "#D97706" : p.x >= QX ? "#2563EB" : "#059669";
+
+  const quadrantPlugin = {
+    id: "quadrantBg",
+    beforeDatasetsDraw(chart) {
+      const { ctx, chartArea: { left, right, top, bottom }, scales: { x, y } } = chart;
+      const mx = x.getPixelForValue(QX), my = y.getPixelForValue(QY);
+      ctx.save();
+      ctx.fillStyle = "rgba(220,38,38,0.035)";
+      ctx.fillRect(mx, top, right - mx, my - top);
+      ctx.strokeStyle = "#CBD5E1"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(mx, top); ctx.lineTo(mx, bottom); ctx.moveTo(left, my); ctx.lineTo(right, my); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = "500 12px Inter, 'Noto Sans TC', sans-serif"; ctx.fillStyle = "#94A3B8";
+      ctx.textAlign = "right"; ctx.fillText("立即因應", right - 8, top + 14); ctx.fillText("例行追蹤", right - 8, bottom - 8);
+      ctx.textAlign = "left"; ctx.fillText("潛在擴散", left + 8, top + 14); ctx.fillText("長尾觀察", left + 8, bottom - 8);
+      ctx.restore();
+    },
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      ctx.save();
+      ctx.font = "600 12px Inter, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      meta.data.forEach((pt, i) => {
+        const p = points[i];
+        const sel = p.eventId === selectedEventId;
+        ctx.fillStyle = sel ? "#0F172A" : "#64748B";
+        const lbl = p.eventId.replace(/^[A-Z]+-/, "#");
+        const nearRight = pt.x + 40 > chart.chartArea.right;
+        ctx.textAlign = nearRight ? "right" : "left";
+        ctx.fillText(lbl, nearRight ? pt.x - 11 : pt.x + 11, pt.y);
+        if (sel) { ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2); ctx.stroke(); }
+      });
+      ctx.restore();
+    }
+  };
+
+  scatterChartInstance = new Chart(canvas.getContext("2d"), {
+    type: "scatter",
+    data: { datasets: [{ label: "監測議題", data: points, backgroundColor: points.map(colorOf), borderColor: "#FFFFFF", borderWidth: 2, pointRadius: 7, pointHoverRadius: 10 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { right: 16 } },
+      onClick: (evt, els) => {
+        if (!els.length) return;
+        selectEvent(points[els[0].index].eventId);
+        document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      },
+      onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? "pointer" : "default"; },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: "#0F172A", titleColor: "#fff", bodyColor: "#E2E8F0", padding: 12, displayColors: false, titleFont: { size: 14 }, bodyFont: { size: 13 },
+          callbacks: {
+            title: items => items[0].raw.eventId,
+            label: c => {
+              const t = c.raw.title; const lines = [];
+              for (let i = 0; i < t.length; i += 22) lines.push(t.slice(i, i + 22));
+              return [...lines, `聲量增速 ${signed(c.raw.realX ?? c.raw.x)}・產業影響 ${c.raw.y}`];
+            }
+          }
+        }
+      },
+      scales: {
+        x: { min: xMin, max: xMax, title: { display: true, text: "聲量增速（%）", color: "#64748B", font: { size: 13 } }, grid: { color: "#F1F5F9" }, ticks: { color: "#64748B", font: { size: 12 } } },
+        y: { min: yMin, max: 100, title: { display: true, text: "產業影響評估（0–100）", color: "#64748B", font: { size: 13 } }, grid: { color: "#F1F5F9" }, ticks: { color: "#64748B", font: { size: 12 } } }
+      }
+    },
+    plugins: [quadrantPlugin]
+  });
+}
+
+function renderForecastChart(eventId) {
+  const ev = appData.events.find(e => e.id === eventId) || sortedEvents()[0];
+  if (!ev) { document.getElementById("forecast-title-text").textContent = "尚無議題資料"; if (heatChartInstance) { heatChartInstance.destroy(); heatChartInstance = null; } return; }
+  const m = eventMetrics(ev);
+  document.getElementById("forecast-sector-tag").textContent = ev.sector;
+  document.getElementById("forecast-title-text").textContent = ev.title;
+  document.getElementById("forecast-title-text").title = ev.title;
+  document.getElementById("forecast-cur-val").textContent = m.cur ?? "—";
+  const peakEl = document.getElementById("forecast-peak-val");
+  peakEl.textContent = m.peak != null ? `${m.peak}` : "—";
+  peakEl.style.color = m.peak != null && m.peak >= m.th ? "#B91C1C" : "#0F172A";
+  const cross = document.getElementById("forecast-cross");
+  cross.className = `badge ${m.cross.cls}`; cross.textContent = `${m.cross.text}（門檻 ${m.th}）`;
+  const stageEl = document.getElementById("forecast-stage-tag");
+  stageEl.className = `badge ${(RISK[ev.riskLevel] || RISK.medium).cls}`;
+  stageEl.textContent = ev.stageLabel || RISK[ev.riskLevel].label;
+
+  if (!window.Chart) return chartUnavailable("heatForecastChart");
+  const canvas = document.getElementById("heatForecastChart");
+  if (!canvas) return;
+
+  const hist = ev.history7d.slice(-7);
+  const fc = ev.forecast72h.slice(0, 3);
+  const histLabels = hist.map((_, i) => i === hist.length - 1 ? "基準日" : `D-${hist.length - 1 - i}`);
+  const fcLabels = fc.map((_, i) => `+${(i + 1) * 24}H`);
+  const labels = [...histLabels, ...fcLabels];
+  const pad = n => Array(n).fill(null);
+  const last = hist.length ? hist[hist.length - 1] : null;
+  const upper = ev.forecastUpper.length === fc.length ? ev.forecastUpper : fc.map(v => Math.min(100, v + 6));
+  const lower = ev.forecastLower.length === fc.length ? ev.forecastLower : fc.map(v => Math.max(0, v - 6));
+  const fcStart = hist.length ? [...pad(hist.length - 1), last] : [];
+
+  if (heatChartInstance) heatChartInstance.destroy();
+  heatChartInstance = new Chart(canvas.getContext("2d"), {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label: "熱度指數（實際）", data: [...hist, ...pad(fc.length)], borderColor: "#1D4ED8", backgroundColor: "rgba(29,78,216,0.07)", borderWidth: 2, pointBackgroundColor: "#1D4ED8", pointRadius: 3, fill: true, tension: 0.3 },
+        { label: "72H 預估", data: [...fcStart, ...fc], borderColor: "#D97706", borderWidth: 2, borderDash: [5, 4], pointBackgroundColor: "#D97706", pointRadius: 3.5, fill: false, tension: 0.3 },
+        { label: "預估上限", data: [...fcStart, ...upper], borderColor: "transparent", backgroundColor: "rgba(217,119,6,0.12)", pointRadius: 0, fill: "+1", tension: 0.3 },
+        { label: "預估下限", data: [...fcStart, ...lower], borderColor: "transparent", pointRadius: 0, fill: false, tension: 0.3 },
+        { label: `警戒門檻 ${m.th}`, data: Array(labels.length).fill(m.th), borderColor: "rgba(220,38,38,0.7)", borderWidth: 1.5, borderDash: [3, 3], pointRadius: 0, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { labels: { color: "#475569", font: { size: 13 }, usePointStyle: true, boxHeight: 6, filter: it => !it.text.startsWith("預估上") && !it.text.startsWith("預估下") } },
+        tooltip: {
+          backgroundColor: "#0F172A", titleColor: "#fff", bodyColor: "#E2E8F0", padding: 12, titleFont: { size: 14 }, bodyFont: { size: 13 },
+          filter: it => it.raw != null && !it.dataset.label.startsWith("預估上") && !it.dataset.label.startsWith("預估下"),
+          callbacks: {
+            afterBody: items => {
+              const i = items[0].dataIndex - hist.length;
+              if (i >= 0 && i < fc.length) return `預估區間 ${lower[i]}–${upper[i]}`;
+              const di = items[0].dataIndex, dc = ev.dailyCounts || [];
+              return dc.length === hist.length ? `當日報導 ${dc[di]} 則` : "";
+            }
+          }
+        }
+      },
+      scales: {
+        x: { grid: { color: "#F1F5F9" }, ticks: { color: "#64748B", font: { size: 13 } } },
+        y: { min: 0, max: 100, title: { display: true, text: "熱度指數", color: "#64748B", font: { size: 13 } }, grid: { color: "#F1F5F9" }, ticks: { color: "#64748B", font: { size: 13 } } }
+      }
+    }
+  });
+}
+
+function representativeArticle(ev) {
+  return ev.perspectives.intl.articles[0] || ev.perspectives.domestic.articles[0] || ev.perspectives.social.articles[0] || null;
+}
+
+function renderOverviewEventsTable() {
+  const tbody = document.getElementById("overview-events-tbody");
+  const st = getPlaybookState();
+  const evs = sortedEvents();
+  if (!evs.length) { tbody.innerHTML = `<tr><td colspan="8" class="!py-10 text-center text-[#64748B]">${noData() ? "尚無資料" : "目前無議題：每個啟用中的追蹤關鍵字會自動成為一個監測議題"}</td></tr>`; return; }
+  tbody.innerHTML = evs.map(ev => {
+    const m = eventMetrics(ev);
+    const art = representativeArticle(ev);
+    const status = st[ev.id]?.status || "待研判";
+    const stCls = status === "待研判" ? "b-high" : status === "已結案" ? "b-mute" : status === "已啟動因應" ? "b-low" : "b-med";
+    return `
+      <tr>
+        <td class="whitespace-nowrap">${riskBadge(ev.riskLevel)}</td>
+        <td class="whitespace-nowrap"><span class="tag">${esc(ev.sector)}</span></td>
+        <td class="min-w-[280px]">
+          <button data-action="select-event" data-id="${esc(ev.id)}" class="font-medium text-[#0F172A] text-[15px] leading-snug text-left hover:text-[#1D4ED8]">${esc(ev.title)}</button>
+          ${art ? `<a ${linkAttrs(art.url)} class="flex items-center gap-1 text-[13px] text-[#64748B] hover:text-[#1D4ED8] mt-1">
+              <span class="truncate max-w-[420px]">${esc(art.source)}｜${esc(art.title)}</span>
+              <i data-lucide="external-link" class="w-3 h-3 shrink-0"></i>
+            </a>` : ""}
+        </td>
+        <td class="text-right tnum text-[14px] font-semibold ${ev.velocity >= CONFIG.quadrantX ? "text-[#B45309]" : "text-[#475569]"}">${signed(ev.velocity)}</td>
+        <td class="text-right tnum text-[14px] whitespace-nowrap"><span class="text-[#64748B]">${m.cur ?? "—"}</span> → <b class="${m.peak >= m.th ? "text-[#B91C1C]" : "text-[#0F172A]"}">${m.peak ?? "—"}</b></td>
+        <td class="whitespace-nowrap"><span class="badge ${m.cross.cls}">${m.cross.text}</span></td>
+        <td class="whitespace-nowrap"><span class="badge ${stCls}">${esc(status)}</span></td>
+        <td class="text-right whitespace-nowrap space-x-3">
+          <button data-action="select-event" data-id="${esc(ev.id)}" data-goto="compare" class="link text-[14px]">對照</button>
+          <button data-action="goto-playbook" data-id="${esc(ev.id)}" class="link text-[14px]">因應</button>
+        </td>
+      </tr>`;
+  }).join("");
+  icons();
+}
+
+/* ---------- Alerts (board + bell) ---------- */
+function renderAlertSurfaces() {
+  alertsCache = computeAlerts();
+  renderKPIs();
+  renderAlertsBoard();
+  renderBell();
+  icons();
+}
+function alertRowHTML(a, acks, compact = false) {
+  const acked = acks.has(a.id);
+  const isNew = newAlertIds.has(a.id);
+  const sevBadge = a.sev === "critical" ? `<span class="badge b-crit">緊急</span>` : a.sev === "high" ? `<span class="badge b-high">警戒</span>` : `<span class="badge b-med">注意</span>`;
+  const kindIcon = a.kind === "event" ? "activity" : a.kind === "keyword" ? "bookmark" : "newspaper";
+  return `
+    <div class="alert-row sev-${a.sev} ${acked ? "acked" : ""}">
+      <span class="stripe"></span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          ${sevBadge}
+          ${isNew && !acked ? `<span class="badge b-crit pulse">NEW</span>` : ""}
+          <span class="text-[13px] text-[#64748B] inline-flex items-center gap-1"><i data-lucide="${kindIcon}" class="w-3 h-3"></i>${esc(a.meta)}</span>
+        </div>
+        <button data-action="alert-open" data-kind="${a.kind}" data-ref="${esc(a.ref)}" class="block text-left mt-1 text-[15px] font-medium text-[#0F172A] hover:text-[#1D4ED8] ${compact ? "clamp-2" : ""}">${esc(a.title)}</button>
+        <div class="flex flex-wrap gap-1.5 mt-1.5">${a.reasons.map(r => `<span class="tag">${esc(r.text)}</span>`).join("")}</div>
+      </div>
+      <div class="flex ${compact ? "flex-col" : "items-center"} gap-1.5 self-center">
+        ${compact ? "" : `<button data-action="alert-open" data-kind="${a.kind}" data-ref="${esc(a.ref)}" class="btn btn-sm">檢視</button>`}
+        ${acked ? `<span class="text-[13px] text-[#94A3B8] px-1">已讀</span>` : `<button data-action="alert-ack" data-id="${esc(a.id)}" class="btn btn-sm btn-quiet" title="標記已讀"><i data-lucide="check" class="w-3.5 h-3.5"></i>${compact ? "" : "已讀"}</button>`}
+      </div>
+    </div>`;
+}
+function renderAlertsBoard() {
+  const acks = getAcks();
+  const showAcked = document.getElementById("show-acked").checked;
+  const list = alertsCache.filter(a => showAcked || !acks.has(a.id));
+  const unread = alertsCache.filter(a => !acks.has(a.id));
+  document.getElementById("alert-live-dot").className = `dot ${unread.some(a => a.sev === "critical") ? "bg-red-600 pulse" : unread.length ? "bg-amber-500" : "bg-emerald-500"}`;
+  document.getElementById("alerts-board").innerHTML = list.length
+    ? list.map(a => alertRowHTML(a, acks)).join("")
+    : noData() ? `<div class="px-5 py-8 text-center text-[15px] text-[#64748B]">尚無資料，無法判讀預警</div>` : `<div class="px-5 py-8 text-center text-[15px] text-[#64748B] flex flex-col items-center gap-2"><i data-lucide="shield-check" class="w-6 h-6 text-emerald-500"></i>目前沒有未讀預警${alertsCache.length ? `（${alertsCache.length} 則已讀，可勾選「顯示已讀」檢視）` : ""}</div>`;
+  const navCount = document.getElementById("nav-alert-count");
+  navCount.textContent = unread.length; navCount.classList.toggle("hidden", !unread.length);
+}
+function renderBell() {
+  const acks = getAcks();
+  const unread = alertsCache.filter(a => !acks.has(a.id));
+  const pip = document.getElementById("bell-count");
+  pip.textContent = unread.length > 99 ? "99+" : unread.length;
+  pip.classList.toggle("hidden", !unread.length);
+  pip.classList.toggle("pulse", unread.some(a => a.sev === "critical"));
+  document.getElementById("bell-sub").textContent = `未讀 ${unread.length}・共 ${alertsCache.length} 則・${noData() ? "尚無資料" : `基準 ${fmtTPE(syncDate)}`}`;
+  document.getElementById("bell-list").innerHTML = unread.length
+    ? unread.map(a => alertRowHTML(a, acks, true)).join("")
+    : `<div class="px-4 py-8 text-center text-[14px] text-[#64748B]">沒有未讀預警</div>`;
+}
+function openAlertTarget(kind, ref) {
+  closeBell();
+  if (kind === "event") { selectEvent(ref); switchView("compare"); }
+  else if (kind === "keyword") { jumpToFeedWithKeyword(ref); }
+  else if (kind === "article") {
+    resetFeedFilters(false);
+    const a = appData.articles.find(x => x.id === ref);
+    if (a) document.getElementById("feed-search").value = a.title;
+    renderFeedKeywordPills(); renderFeedView(); switchView("feed");
+  }
+}
+function toggleBell(force) {
+  const pop = document.getElementById("bell-popover");
+  const open = force ?? !pop.classList.contains("open");
+  pop.classList.toggle("open", open);
+  document.getElementById("bell-btn").setAttribute("aria-expanded", String(open));
+}
+function closeBell() { toggleBell(false); }
+
+/* ---------- Desktop notifications ---------- */
+function updateNotifyButton() {
+  const btn = document.getElementById("notify-btn");
+  const supported = "Notification" in window;
+  const on = supported && prefs.notify && Notification.permission === "granted";
+  btn.querySelector("span").textContent = !supported ? "不支援通知" : on ? "通知已開啟" : "桌面通知";
+  btn.classList.toggle("!text-[#047857]", on);
+  btn.disabled = !supported;
+}
+async function enableNotifications() {
+  if (!("Notification" in window)) return showToast("此瀏覽器不支援桌面通知", "error");
+  if (prefs.notify && Notification.permission === "granted") {
+    prefs.notify = false; store.set(LS.prefs, prefs); updateNotifyButton();
+    return showToast("已關閉桌面通知", "info");
+  }
+  const perm = await Notification.requestPermission();
+  prefs.notify = perm === "granted"; store.set(LS.prefs, prefs); updateNotifyButton();
+  showToast(perm === "granted" ? "已開啟：自動更新偵測到新預警時將發送桌面通知" : "未取得通知權限", perm === "granted" ? "success" : "error");
+}
+function notifyDesktop(alerts) {
+  if (!prefs.notify || !("Notification" in window) || Notification.permission !== "granted") return;
+  const top = alerts.filter(a => a.sev !== "medium");
+  if (!top.length) return;
+  try {
+    const n = new Notification(`產業輿情預警：${top.length} 則新預警`, { body: top.slice(0, 3).map(a => `・${a.title}`).join("\n"), tag: "intel-alert" });
+    n.onclick = () => { window.focus(); switchView("overview"); n.close(); };
+  } catch { /* 部分環境禁止建立通知 */ }
+}
+
+/* ==================================================================
+ * 11. VIEW 2：內外輿情對照
+ * ================================================================== */
+function renderLinks(list, social = false) {
+  if (!list.length) return `<div class="text-[14px] text-[#94A3B8]">無相關連結</div>`;
+  return list.map(a => `
+    <a ${linkAttrs(a.url)} class="group block p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#1D4ED8] transition-colors">
+      <div class="text-[14px] font-medium text-[#0F172A] group-hover:text-[#1D4ED8] leading-snug flex items-start justify-between gap-2">
+        <span>${esc(a.title)}</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0 text-[#94A3B8] group-hover:text-[#1D4ED8]"></i>
+      </div>
+      <div class="mt-1.5 flex items-center justify-between text-[13px] text-[#64748B] tnum">
+        <span class="font-medium text-[#475569]">${esc(a.source)}${social ? `<span class="text-[#B45309]">・未查證</span>` : ""}</span>
+        <span>${esc(a.date)}</span>
+      </div>
+    </a>`).join("");
+}
+function renderCompareView(eventId) {
+  const ev = appData.events.find(e => e.id === eventId) || sortedEvents()[0];
+  const box = document.getElementById("compare-content");
+  if (!ev) { box.innerHTML = `<div class="card p-10 text-center text-[15px] text-[#64748B]">目前無議題資料</div>`; return; }
+  const p = ev.perspectives;
+  const gapCls = ev.narrativeGapScore >= CONFIG.gapAlert ? "b-high" : "b-mute";
+  const col = (title, icon, badgeHTML, summary, links, label) => `
+    <div class="card p-5 flex flex-col">
+      <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#F1F5F9]">
+        <h3 class="text-[15px] font-semibold text-[#0F172A] inline-flex items-center gap-2"><i data-lucide="${icon}" class="w-4 h-4 text-[#64748B]"></i>${title}</h3>
+        ${badgeHTML}
+      </div>
+      <p class="text-[15px] text-[#334155] leading-relaxed mb-4 flex-1">${esc(summary) || `<span class="text-[#94A3B8]">尚無摘要</span>`}</p>
+      <div class="space-y-2"><div class="text-[13px] font-semibold text-[#64748B]">${label}</div>${links}</div>
+    </div>`;
+
+  box.innerHTML = `
+    <div class="card p-5">
+      <div class="flex flex-wrap items-center gap-2 mb-2">${riskBadge(ev.riskLevel)}<span class="tag">${esc(ev.sector)}</span><span class="text-[14px] text-[#64748B]">${esc(ev.id)}${ev.stageLabel ? `・${esc(ev.stageLabel)}` : ""}</span></div>
+      <h3 class="text-[19px] font-semibold text-[#0F172A] leading-snug">${esc(ev.title)}</h3>
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[14px]">
+        <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">國際外媒</span>${stanceBadge(p.intl.stance)}</div>
+        <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">國內媒體</span>${stanceBadge(p.domestic.stance)}</div>
+        <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">社群情緒</span><span class="badge b-high">${esc(p.social.sentimentTemp)}</span></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      ${col("國際外媒觀點", "globe", stanceBadge(p.intl.stance), p.intl.summary, renderLinks(p.intl.articles), "相關原文")}
+      ${col("國內財經媒體觀點", "landmark", stanceBadge(p.domestic.stance), p.domestic.summary, renderLinks(p.domestic.articles), "相關原文")}
+      ${col("社群論壇反應", "messages-square", `<span class="badge b-high">未經查證</span>`, p.social.riskNote, renderLinks(p.social.articles, true), "討論串")}
+    </div>
+
+    <div class="card p-5 border-l-4 !border-l-[#1D4ED8]">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 class="text-[15px] font-semibold text-[#0F172A]">報導觀點差異研判</h3>
+        <span class="badge ${gapCls} tnum">立場分歧指數 ${ev.narrativeGapScore} / 100</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="inset p-3.5"><div class="text-[14px] font-semibold text-[#0F172A] mb-1.5">主要觀點差異</div><p class="text-[14px] text-[#475569] leading-relaxed">${esc(ev.narrativeGap.diagnosis) || "—"}</p></div>
+        <div class="inset p-3.5"><div class="text-[14px] font-semibold text-[#B91C1C] mb-1.5">潛在資訊盲點</div><p class="text-[14px] text-[#475569] leading-relaxed">${esc(ev.narrativeGap.blindSpot) || "—"}</p></div>
+        <div class="inset p-3.5"><div class="text-[14px] font-semibold text-[#1D4ED8] mb-1.5">研析建議</div><p class="text-[14px] text-[#475569] leading-relaxed">${esc(ev.narrativeGap.strategicImplication) || "—"}</p></div>
+      </div>
+      <div class="mt-4 flex justify-end"><button data-action="goto-playbook" data-id="${esc(ev.id)}" class="btn btn-sm">前往因應對策 →</button></div>
+    </div>`;
+  icons();
+}
+
+/* ==================================================================
+ * 12. VIEW 3：情資檢索
+ * ================================================================== */
+const debouncedFeed = debounce(() => renderFeedView(), 150);
+
+function renderFeedKeywordPills() {
+  const container = document.getElementById("feed-keyword-pills");
+  const activeKws = keywordsList.filter(k => k.active);
+  container.innerHTML = activeKws.length ? activeKws.map(kw => {
+    const sel = activeFeedKeywordId === kw.id;
+    const s = keywordStats(kw);
+    return `<button data-action="feed-kw" data-id="${esc(kw.id)}" aria-pressed="${sel}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[14px] font-medium border transition-colors ${
+      sel ? "bg-[#1D4ED8] text-white border-[#1D4ED8]" : "bg-slate-50 text-[#334155] border-[#E2E8F0] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"}">
+      ${s.breached ? `<span class="dot bg-red-500"></span>` : ""}<span>${esc(kw.name)}</span><span class="tnum text-[12px] opacity-80">${s.total}</span></button>`;
+  }).join("") : `<span class="text-[14px] text-[#94A3B8]">尚無啟用中的追蹤詞</span>`;
+}
+function toggleFeedKeywordFilter(kwId) {
+  activeFeedKeywordId = activeFeedKeywordId === kwId ? null : kwId;
+  renderFeedKeywordPills(); renderFeedView();
+}
+function jumpToFeedWithKeyword(kwId) {
+  resetFeedFilters(false);
+  activeFeedKeywordId = kwId;
+  renderFeedKeywordPills(); renderFeedView(); switchView("feed");
+}
+function resetFeedFilters(shouldRender = true) {
+  ["feed-search"].forEach(id => document.getElementById(id).value = "");
+  ["feed-sector", "feed-region", "feed-stance", "feed-risk", "feed-period"].forEach(id => document.getElementById(id).value = "ALL");
+  document.getElementById("feed-sort").value = "date";
+  activeFeedKeywordId = null;
+  if (shouldRender) { renderFeedKeywordPills(); renderFeedView(); }
+}
+function highlight(text, q) {
+  const safe = esc(text);
+  if (!q) return safe;
+  const re = new RegExp(escRe(esc(q)), "gi");
+  return safe.replace(re, m => `<mark class="hl">${m}</mark>`);
+}
+function renderFeedView() {
+  const qRaw = document.getElementById("feed-search").value.trim();
+  const q = qRaw.toLowerCase();
+  const sector = document.getElementById("feed-sector").value;
+  const region = document.getElementById("feed-region").value;
+  const stance = document.getElementById("feed-stance").value;
+  const risk = document.getElementById("feed-risk").value;
+  const period = document.getElementById("feed-period").value;
+  const sort = document.getElementById("feed-sort").value;
+  const ref = refDate();
+  const since = period === "ALL" ? null : addDays(ref, -(parseInt(period, 10) - 1));
+  const kwObj = activeFeedKeywordId ? keywordsList.find(k => k.id === activeFeedKeywordId) : null;
+  const kwMatch = kwObj ? buildMatcher(kwObj) : null;
+
+  const filtered = appData.articles.filter(a => {
+    if (sector !== "ALL" && a.sector !== sector) return false;
+    if (region !== "ALL" && a.region !== region) return false;
+    if (stance !== "ALL" && a.stance !== stance) return false;
+    if (risk !== "ALL" && a.riskLevel !== risk) return false;
+    if (since && (a.date < since || a.date > ref)) return false;
+    if (kwMatch && !kwMatch(articleText(a))) return false;
+    if (q && !`${a.title} ${a.summary} ${a.source} ${a.sector}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => {
+    if (sort === "risk") return (RISK[b.riskLevel].rank - RISK[a.riskLevel].rank) || b.date.localeCompare(a.date);
+    return (newArticleIds.has(b.id) - newArticleIds.has(a.id)) || b.date.localeCompare(a.date) || (RISK[b.riskLevel].rank - RISK[a.riskLevel].rank);
+  });
+
+  document.getElementById("feed-count").textContent = filtered.length;
+  document.getElementById("feed-count-sub").textContent = kwObj ? `（關鍵字：${kwObj.name}）` : "";
+  const container = document.getElementById("feed-results");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="lg:col-span-2 card p-12 text-center text-[#64748B]"><p class="text-[15px]">查無符合條件的情資，請調整篩選條件。</p><button data-action="reset-feed" class="btn btn-sm mt-3">重設篩選</button></div>`;
+    return;
+  }
+  container.innerHTML = filtered.map(a => {
+    const kws = articleKeywords(a);
+    const hl = kwObj && kws.some(k => k.id === kwObj.id);
+    const isNew = newArticleIds.has(a.id);
+    const isToday = a.date === ref;
+    const st = STANCE[a.stance] || STANCE.neutral;
+    return `
+      <article class="card card-hover p-5 flex flex-col justify-between ${hl ? "!border-[#1D4ED8] ring-1 ring-[#1D4ED8]/20" : ""}">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${riskBadge(a.riskLevel)}<span class="tag">${esc(a.sector)}</span>
+              <span class="tag ${a.region === "social" ? "!bg-[#FFFBEB] !text-[#B45309]" : ""}">${REGION[a.region].label}</span>
+              ${isNew ? `<span class="badge b-crit">新進</span>` : isToday ? `<span class="badge b-med">基準日</span>` : ""}
+            </div>
+            <span class="text-[13px] text-[#64748B] tnum">${esc(a.date)}</span>
+          </div>
+          <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug mb-2.5"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${highlight(a.title, qRaw)}</a></h3>
+          <div class="inset p-3 mb-3">
+            <div class="text-[13px] font-semibold text-[#475569] mb-1">核心摘要</div>
+            <p class="text-[14px] text-[#334155] leading-relaxed">${highlight(a.summary, qRaw)}</p>
+          </div>
+          ${kws.length ? `<div class="flex flex-wrap items-center gap-1.5 mb-3">${kws.map(k => `<button data-action="feed-kw" data-id="${esc(k.id)}" class="badge b-med hover:!bg-[#DBEAFE]"># ${esc(k.name)}</button>`).join("")}</div>` : ""}
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-[#F1F5F9] text-[14px]">
+          <div class="flex items-center gap-3"><span class="font-medium text-[#334155]">${esc(a.source)}</span><span class="${st.color} font-medium">${st.label}</span></div>
+          ${safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="inline-flex items-center gap-1 link">檢視原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>` : `<span class="text-[#94A3B8]">無有效連結</span>`}
+        </div>
+      </article>`;
+  }).join("");
+  icons();
+}
+
+/* ==================================================================
+ * 13. VIEW 4：關鍵字管理
+ * ================================================================== */
+function keywordsDiffer() {
+  if (!serverKeywords) return false;
+  const pick = l => JSON.stringify(l.map(k => [k.id, k.name, k.aliases, k.sector, k.threshold, k.active]));
+  return pick(serverKeywords) !== pick(keywordsList);
+}
+function saveKeywords() {
+  if (!store.set(LS.keywords, keywordsList)) showToast("本機儲存失敗（瀏覽器可能停用儲存空間），變更僅於本次開啟有效", "error");
+  matcherCache.clear();
+  renderFeedKeywordPills(); renderFeedView(); renderKeywordsView(); renderAlertSurfaces(); updateSidebarCounts(); renderKwSync();
+}
+function renderKwSync() {
+  const el = document.getElementById("kw-sync");
+  if (!keywordsDiffer()) { el.className = "hidden"; el.innerHTML = ""; return; }
+  el.className = "data-notice px-4 py-3";
+  el.innerHTML = `<div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+    <div class="text-[15px] text-[#78350F] leading-relaxed"><b>本機詞庫與網站排程使用的詞庫不同。</b>本機修改會立即反映在本頁比對，但自動抓取仍使用網站上的 <code class="tag !bg-white">data/keywords.json</code>。請匯出後上傳覆蓋儲存庫中的同名檔案，下一次排程即會依新詞庫抓取。</div>
+    <div class="flex gap-2 shrink-0"><button data-action="export-kw" class="btn btn-sm">匯出 keywords.json</button><button data-action="kw-use-server" class="btn btn-sm">改用網站詞庫</button></div></div>`;
+}
+function renderKeywordsView() {
+  const tbody = document.getElementById("keywords-tbody");
+  if (!keywordsList.length) {
+    tbody.innerHTML = `<tr><td colspan="8" class="!py-10 text-center text-[15px] text-[#64748B]">尚無追蹤關鍵字，請點擊「新增追蹤關鍵字」。</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = keywordsList.map(kw => {
+    const s = keywordStats(kw);
+    const maxT = Math.max(...s.trend.map(t => t.n), 1);
+    const spark = `<div class="flex items-end gap-[3px] h-7 w-28" title="近 7 日每日命中篇數">${s.trend.map((t, i) => {
+      const h = t.n ? Math.max(18, Math.round((t.n / maxT) * 100)) : 6;
+      const c = i === 6 ? (s.breached ? "bg-[#DC2626]" : "bg-[#1D4ED8]") : t.n ? "bg-[#93C5FD]" : "bg-slate-200";
+      return `<div class="flex-1 rounded-t-sm ${c}" style="height:${h}%" title="${t.d}：${t.n} 篇"></div>`;
+    }).join("")}</div>`;
+    const latest = s.list[0];
+    return `
+      <tr class="${kw.active ? "" : "opacity-55"}">
+        <td class="whitespace-nowrap">
+          <button data-action="kw-toggle" data-id="${esc(kw.id)}" class="badge ${kw.active ? "b-low" : "b-mute"} !py-1" aria-pressed="${kw.active}">
+            <span class="dot ${kw.active ? "bg-emerald-500" : "bg-slate-400"}"></span>${kw.active ? "啟用中" : "已停用"}</button>
+        </td>
+        <td class="min-w-[200px]">
+          <button data-action="kw-jump" data-id="${esc(kw.id)}" class="font-semibold text-[#0F172A] hover:text-[#1D4ED8] text-left text-[15px]">${esc(kw.name)}</button>
+          ${kw.aliases.length ? `<div class="text-[13px] text-[#64748B] mt-0.5">別名：${esc(kw.aliases.join("、"))}</div>` : ""}
+        </td>
+        <td class="whitespace-nowrap"><span class="tag">${esc(kw.sector)}</span></td>
+        <td class="text-center whitespace-nowrap tnum">
+          <span class="text-[15px] font-bold ${s.breached ? "text-[#B91C1C]" : "text-[#0F172A]"}">${s.today}</span><span class="text-[14px] text-[#64748B]"> / ${kw.threshold}</span>
+          ${s.breached ? `<div><span class="badge b-crit !text-[12px] mt-1">達預警</span></div>` : ""}
+        </td>
+        <td class="text-center tnum text-[14px] text-[#475569]">${s.total}</td>
+        <td>${spark}</td>
+        <td class="max-w-[280px]">
+          ${latest ? `<a ${linkAttrs(latest.url)} class="text-[14px] text-[#334155] hover:text-[#1D4ED8] clamp-2 leading-snug">${esc(latest.title)}</a>
+            <div class="text-[12px] text-[#94A3B8] mt-0.5">${esc(latest.source)}・${esc(latest.date)}</div>` : `<span class="text-[14px] text-[#94A3B8]">目前無命中報導</span>`}
+        </td>
+        <td class="text-right whitespace-nowrap space-x-3">
+          <button data-action="kw-edit" data-id="${esc(kw.id)}" class="text-[14px] font-medium text-[#475569] hover:text-[#1D4ED8]">編輯</button>
+          <button data-action="kw-delete" data-id="${esc(kw.id)}" class="text-[14px] font-medium text-[#64748B] hover:text-[#B91C1C]">刪除</button>
+        </td>
+      </tr>`;
+  }).join("");
+  icons();
+}
+function updateKwPreview() {
+  const name = document.getElementById("kw-name").value.trim();
+  const aliases = document.getElementById("kw-aliases").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+  const el = document.getElementById("kw-preview");
+  if (!name && !aliases.length) { el.textContent = ""; return; }
+  const n = appData.articles.filter(a => buildMatcher({ name, aliases })(articleText(a))).length;
+  el.textContent = `即時試算：目前情資庫可命中 ${n} 則`;
+}
+function openKeywordModal(editId = null) {
+  document.getElementById("kw-edit-id").value = editId || "";
+  const kw = editId ? keywordsList.find(k => k.id === editId) : null;
+  if (editId && !kw) return;
+  document.getElementById("keyword-modal-title").textContent = kw ? "編輯追蹤關鍵字" : "新增追蹤關鍵字";
+  document.getElementById("kw-name").value = kw?.name || "";
+  document.getElementById("kw-aliases").value = (kw?.aliases || []).join(", ");
+  document.getElementById("kw-sector").value = kw?.sector && SECTORS.includes(kw.sector) ? kw.sector : SECTORS[1];
+  document.getElementById("kw-threshold").value = kw?.threshold || 2;
+  updateKwPreview();
+  openModal("keyword-modal", "kw-name");
+}
+function handleSaveKeyword(e) {
+  e.preventDefault();
+  const editId = document.getElementById("kw-edit-id").value;
+  const name = document.getElementById("kw-name").value.trim();
+  const aliases = [...new Set(document.getElementById("kw-aliases").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean))];
+  const sector = document.getElementById("kw-sector").value;
+  const threshold = Math.min(100, Math.max(1, parseInt(document.getElementById("kw-threshold").value, 10) || 2));
+  if (!name) return;
+  const dup = keywordsList.find(k => k.name.toLowerCase() === name.toLowerCase() && k.id !== editId);
+  if (dup) return showToast(`已存在同名關鍵字「${dup.name}」`, "error");
+
+  if (editId) {
+    const idx = keywordsList.findIndex(k => k.id === editId);
+    if (idx > -1) keywordsList[idx] = { ...keywordsList[idx], name, aliases, sector, threshold };
+    showToast(`已更新追蹤關鍵字「${name}」`, "success");
+  } else {
+    const id = `KW-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
+    keywordsList.unshift({ id, name, aliases, sector, threshold, active: true });
+    showToast(`已新增「${name}」並完成即時比對`, "success");
+  }
+  closeModal();
+  saveKeywords();
+}
+function toggleKeywordActive(id) {
+  const kw = keywordsList.find(k => k.id === id);
+  if (!kw) return;
+  kw.active = !kw.active;
+  if (!kw.active && activeFeedKeywordId === id) activeFeedKeywordId = null;
+  saveKeywords();
+  showToast(`已${kw.active ? "啟用" : "停用"}「${kw.name}」`, "info");
+}
+function confirmDeleteKeyword(id) {
+  const kw = keywordsList.find(k => k.id === id);
+  if (!kw) return;
+  openConfirmModal("刪除追蹤關鍵字", `確定要刪除「${kw.name}」嗎？已蒐錄的情資不受影響。`, () => {
+    keywordsList = keywordsList.filter(k => k.id !== id);
+    if (activeFeedKeywordId === id) activeFeedKeywordId = null;
+    saveKeywords();
+    showToast(`已刪除「${kw.name}」`, "info");
+  });
+}
+function confirmResetKeywords() {
+  openConfirmModal("還原預設詞庫", "確定要將追蹤關鍵字還原為網站上的詞庫嗎？您自行新增或修改的詞彙將被覆蓋。建議先「匯出 keywords.json」備份。", () => {
+    keywordsList = normalizeKeywords(serverKeywords && serverKeywords.length ? serverKeywords : DEFAULT_KEYWORDS);
+    activeFeedKeywordId = null;
+    saveKeywords();
+    showToast("已還原預設詞庫", "success");
+  });
+}
+function keywordsExportJSON() { return JSON.stringify(keywordsList, null, 2); }
+function downloadBlob(content, filename, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else {
+      const t = Object.assign(document.createElement("textarea"), { value: text });
+      t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    showToast(okMsg, "success");
+  } catch { showToast("複製失敗，請手動選取複製", "error"); }
+}
+
+/* ==================================================================
+ * 14. VIEW 5：因應對策與研判紀錄
+ * ================================================================== */
+function getPlaybookState() { return store.get(LS.playbook, {}) || {}; }
+function savePlaybookState(eventId, field, value) {
+  const state = getPlaybookState();
+  state[eventId] = { status: "待研判", note: "", ...(state[eventId] || {}), [field]: value, updatedAt: new Date().toISOString() };
+  if (!store.set(LS.playbook, state)) showToast("本機儲存失敗，請另行備份備註內容", "error");
+  return state[eventId];
+}
+const debouncedNoteSave = debounce((id, value, el) => {
+  const s = savePlaybookState(id, "note", value);
+  const tip = el.closest("[data-pb-card]")?.querySelector("[data-pb-saved]");
+  if (tip) tip.textContent = `已自動儲存 ${fmtTPE(new Date(s.updatedAt)).slice(11)}`;
+}, 400);
+
+function renderPlaybookView() {
+  const state = getPlaybookState();
+  const evs = sortedEvents();
+  const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
+  evs.forEach(e => counts[state[e.id]?.status || "待研判"]++);
+  document.getElementById("playbook-summary").innerHTML = STATUSES.map(s =>
+    `<span class="badge ${s === "待研判" ? "b-high" : s === "已結案" ? "b-mute" : s === "已啟動因應" ? "b-low" : "b-med"} !py-1">${s} <b class="tnum">${counts[s]}</b></span>`).join("") +
+    `<button data-action="open-export" class="btn btn-primary ml-1"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>產出研析簡報</button>`;
+
+  document.getElementById("playbook-list").innerHTML = evs.length ? evs.map(ev => {
+    const saved = state[ev.id] || { status: "待研判", note: "" };
+    const m = eventMetrics(ev);
+    return `
+      <div id="pb-${esc(ev.id)}" data-pb-card class="card p-5 space-y-4 scroll-mt-24">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-3 border-b border-[#F1F5F9]">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              ${riskBadge(ev.riskLevel)}<span class="tag">${esc(ev.sector)}</span>
+              <span class="badge ${m.cross.cls}">${m.cross.text}</span>
+              <span class="text-[14px] text-[#64748B] tnum">目前 ${m.cur ?? "—"}・72H 峰值 ${m.peak ?? "—"}・門檻 ${m.th}</span>
+            </div>
+            <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug">${esc(ev.title)}</h3>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-[14px] text-[#64748B]" for="pb-status-${esc(ev.id)}">處理狀態</label>
+            <select id="pb-status-${esc(ev.id)}" data-pb-status="${esc(ev.id)}" class="field !w-auto !h-8 !text-[14px]">
+              ${STATUSES.map(s => `<option value="${s}" ${saved.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="inset p-3.5">
+            <div class="text-[14px] font-semibold text-[#0F172A] mb-2">早期預警觀察指標</div>
+            ${ev.playbook.triggers.length ? `<ul class="space-y-1.5 text-[14px] text-[#475569] list-disc pl-4">${ev.playbook.triggers.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : `<div class="text-[14px] text-[#94A3B8]">尚未設定</div>`}
+          </div>
+          <div class="inset p-3.5">
+            <div class="text-[14px] font-semibold text-[#0F172A] mb-2">建議因應對策</div>
+            <div class="space-y-2">
+              ${ev.playbook.actions.length ? ev.playbook.actions.map(a => `
+                <div class="grid grid-cols-[auto_1fr] gap-x-2 text-[14px]">
+                  <span class="badge b-med !rounded">${esc(a.phase)}</span>
+                  <span class="text-[#334155]"><span class="text-[#64748B]">［${esc(a.owner)}］</span>${esc(a.task)}</span>
+                </div>`).join("") : `<div class="text-[14px] text-[#94A3B8]">尚未設定</div>`}
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[14px] font-medium text-[#475569]" for="pb-note-${esc(ev.id)}">內部研判備註（自動儲存，並納入簡報）</label>
+            <span data-pb-saved class="text-[13px] text-[#94A3B8] tnum">${saved.updatedAt ? `最後更新 ${fmtTPE(new Date(saved.updatedAt))}` : ""}</span>
+          </div>
+          <textarea id="pb-note-${esc(ev.id)}" rows="2" data-pb-note="${esc(ev.id)}" placeholder="研判意見、受影響單位、後續追蹤事項…" class="field !text-[14px]">${esc(saved.note || "")}</textarea>
+        </div>
+      </div>`;
+  }).join("") : `<div class="card p-10 text-center text-[15px] text-[#64748B]">目前無議題資料</div>`;
+  icons();
+}
+
+/* ==================================================================
+ * 15. Markdown 研析簡報
+ * ================================================================== */
+function mdText(s) { return String(s ?? "").replace(/\r?\n/g, " ").replace(/\|/g, "／"); }
+function mdLink(title, url) {
+  const u = safeUrl(url);
+  const t = mdText(title).replace(/[[\]]/g, "");
+  return u ? `[${t}](${u.replace(/\)/g, "%29")})` : t;
+}
+function generateMarkdownBriefing() {
+  const state = getPlaybookState();
+  const ref = refDate();
+  const evs = sortedEvents();
+  const activeKws = keywordsList.filter(k => k.active);
+  const kwStats = activeKws.map(k => ({ k, s: keywordStats(k) }));
+  let md = `# 每日產業輿情研析與預警簡報\n\n`;
+  if (noData()) md += `> ⚠ 目前未讀取到情資資料，本簡報內容為空。\n\n`;
+  md += `- **產出時間**：${fmtTPE(new Date())}（台北時間）\n`;
+  md += `- **資料基準**：${syncDate ? fmtTPE(syncDate) : ref}｜資料模式：${{ LIVE: "即時資料", IMPORT: `匯入檔案（${mdText(dataLabel)}）`, NODATA: "無資料" }[dataMode]}\n`;
+  md += `- **情資庫**：${appData.articles.length} 則（基準日 ${appData.articles.filter(a => a.date === ref).length} 則），涵蓋 ${new Set(appData.articles.map(a => a.sector)).size} 個產業\n`;
+  md += `- **啟用追蹤關鍵字**：${activeKws.map(k => mdText(k.name)).join("、") || "無"}\n\n---\n\n`;
+
+  md += `## 一、重點摘要（BLUF）\n\n`;
+  const top = evs.filter(e => e.riskLevel === "critical" || e.riskLevel === "high" || eventMetrics(e).cross.state !== "below");
+  if (!top.length) md += `本期無需優先處理之預警議題。\n`;
+  top.forEach((ev, i) => {
+    const m = eventMetrics(ev);
+    md += `${i + 1}. **【${RISK[ev.riskLevel].label}】${mdText(ev.title)}**（${mdText(ev.sector)}）— ${m.cross.text}，目前 ${m.cur ?? "—"}／72H 峰值 ${m.peak ?? "—"}（門檻 ${m.th}）；處理進度：${state[ev.id]?.status || "待研判"}。${ev.narrativeGap.strategicImplication ? `研析建議：${mdText(ev.narrativeGap.strategicImplication)}` : ""}\n`;
+  });
+  const breached = kwStats.filter(x => x.s.breached);
+  if (breached.length) md += `\n- 追蹤關鍵字當日達門檻：${breached.map(x => `${mdText(x.k.name)}（${x.s.today}／${x.k.threshold}）`).join("、")}\n`;
+  md += `\n---\n\n## 二、預警議題研析（依優先序）\n\n`;
+
+  evs.forEach(ev => {
+    const saved = state[ev.id] || {};
+    const m = eventMetrics(ev);
+    const p = ev.perspectives;
+    md += `### [${mdText(ev.id)}] ${mdText(ev.title)}\n\n`;
+    md += `- **風險等級**：${RISK[ev.riskLevel].label}｜**階段**：${mdText(ev.stageLabel) || "—"}｜**產業**：${mdText(ev.sector)}｜**處理進度**：${saved.status || "待研判"}\n`;
+    md += `- **熱度判讀**：目前 ${m.cur ?? "—"}，72H 預估峰值 ${m.peak ?? "—"}（門檻 ${m.th}）→ ${m.cross.text}；聲量增速 ${signed(ev.velocity)}，產業影響 ${ev.impactScore}\n`;
+    md += `- **報導立場**：外媒 ${STANCE[p.intl.stance].label}｜國內 ${STANCE[p.domestic.stance].label}｜社群 ${mdText(p.social.sentimentTemp)}（立場分歧指數 ${ev.narrativeGapScore}）\n`;
+    if (ev.narrativeGap.diagnosis) md += `- **觀點差異**：${mdText(ev.narrativeGap.diagnosis)}\n`;
+    if (ev.narrativeGap.blindSpot) md += `- **資訊盲點**：${mdText(ev.narrativeGap.blindSpot)}\n`;
+    if (ev.narrativeGap.strategicImplication) md += `- **研析建議**：${mdText(ev.narrativeGap.strategicImplication)}\n`;
+    if (ev.playbook.triggers.length) md += `- **早期觀察指標**：${ev.playbook.triggers.map(mdText).join("；")}\n`;
+    if (ev.playbook.actions.length) {
+      md += `- **建議因應對策**：\n`;
+      ev.playbook.actions.forEach(a => md += `  - 〔${mdText(a.phase)}／${mdText(a.owner)}〕${mdText(a.task)}\n`);
+    }
+    if (saved.note && saved.note.trim()) md += `- **內部研判備註**：${mdText(saved.note.trim())}${saved.updatedAt ? `（${fmtTPE(new Date(saved.updatedAt))}）` : ""}\n`;
+    const refs = [...p.intl.articles.map(a => ({ ...a, t: "外媒" })), ...p.domestic.articles.map(a => ({ ...a, t: "國內" })), ...p.social.articles.map(a => ({ ...a, t: "社群・未查證" }))];
+    if (refs.length) {
+      md += `- **參考來源**：\n`;
+      refs.forEach(a => md += `  - 〔${a.t}〕${mdText(a.source)}：${mdLink(a.title, a.url)}（${mdText(a.date)}）\n`);
+    }
+    md += `\n`;
+  });
+
+  md += `---\n\n## 三、追蹤關鍵字預警\n\n| 關鍵字 | 產業 | 當日命中 | 門檻 | 累計 | 狀態 |\n|---|---|---:|---:|---:|---|\n`;
+  kwStats.forEach(({ k, s }) => md += `| ${mdText(k.name)} | ${mdText(k.sector)} | ${s.today} | ${k.threshold} | ${s.total} | ${s.breached ? "**達預警**" : "正常"} |\n`);
+
+  md += `\n---\n\n## 四、高關注度情資索引\n\n`;
+  const hi = appData.articles.filter(a => a.riskLevel === "critical" || a.riskLevel === "high").sort((a, b) => b.date.localeCompare(a.date));
+  if (!hi.length) md += `無。\n`;
+  hi.forEach(a => md += `- **〔${RISK[a.riskLevel].label}／${mdText(a.sector)}／${mdText(a.source)}${a.region === "social" ? "・未查證" : ""}〕** ${mdLink(a.title, a.url)}（${mdText(a.date)}）\n  - ${mdText(a.summary)}\n`);
+
+  md += `\n---\n\n## 附註\n\n- 熱度指數依每日報導篇數換算（0–100），72H 預估為近 4 日趨勢之阻尼外推；文章風險與立場為規則式初判，請以原文為準。預警規則（警戒門檻、觀點分歧 ≥ ${CONFIG.gapAlert}、關鍵字當日命中 ≥ 門檻）。\n- 社群論壇內容未經查證，僅作輿情溫度參考。\n`;
+  return md;
+}
+function openExportModal() {
+  document.getElementById("markdown-output").value = generateMarkdownBriefing();
+  openModal("export-modal");
+}
+
+/* ==================================================================
+ * 16. Modal / Toast / 事件委派
+ * ================================================================== */
+function openModal(id, focusId) {
+  lastFocus = document.activeElement;
+  document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+  const modal = document.getElementById(id);
+  modal.classList.add("open");
+  icons();
+  setTimeout(() => (focusId ? document.getElementById(focusId) : modal.querySelector("button, input, select, textarea"))?.focus(), 20);
+}
+function closeModal() {
+  document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+  confirmCallback = null;
+  lastFocus?.focus?.();
+}
+function openConfirmModal(title, message, onConfirm) {
+  document.getElementById("confirm-title").textContent = title;
+  document.getElementById("confirm-message").textContent = message;
+  openModal("confirm-modal");
+  confirmCallback = onConfirm;
+  document.getElementById("confirm-ok-btn").onclick = () => { const cb = confirmCallback; closeModal(); cb && cb(); };
+}
+function showToast(message, type = "info") {
+  const container = document.getElementById("toast-container");
+  const toast = document.createElement("div");
+  const styles = { success: ["border-emerald-200", "check-circle-2", "#047857"], error: ["border-red-200", "alert-circle", "#B91C1C"], info: ["border-[#E2E8F0]", "info", "#1D4ED8"] };
+  const [border, icon, color] = styles[type] || styles.info;
+  toast.className = `pointer-events-auto max-w-sm flex items-start gap-2 bg-white px-4 py-2.5 rounded-lg border ${border} text-[14px] font-medium text-[#0F172A] shadow-lg transition-all duration-300`;
+  toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0" style="color:${color}"></i><span></span>`;
+  toast.querySelector("span").textContent = message;
+  container.appendChild(toast);
+  icons();
+  setTimeout(() => { toast.style.opacity = "0"; toast.style.transform = "translateY(4px)"; setTimeout(() => toast.remove(), 300); }, type === "error" ? 5000 : 3000);
+}
+
+const ACTIONS = {
+  "nav": el => switchView(el.dataset.view),
+  "sidebar-open": () => toggleMobileSidebar(true),
+  "sidebar-close": () => toggleMobileSidebar(false),
+  "import": () => document.getElementById("json-file-input").click(),
+  "refresh": () => refreshData(true),
+  "notify-enable": () => enableNotifications(),
+  "open-export": () => openExportModal(),
+  "open-spec": () => openModal("spec-modal"),
+  "close-modal": () => closeModal(),
+  "toggle-bell": () => toggleBell(),
+  "alerts-ack-all": () => { ackAlerts(alertsCache.map(a => a.id)); newAlertIds.clear(); showToast("已將所有預警標為已讀", "info"); },
+  "alert-ack": el => ackAlerts([el.dataset.id]),
+  "alert-open": el => openAlertTarget(el.dataset.kind, el.dataset.ref),
+  "select-event": el => { selectEvent(el.dataset.id); if (el.dataset.goto) switchView(el.dataset.goto); else document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "center" }); },
+  "goto-playbook": el => { switchView("playbook"); setTimeout(() => document.getElementById(`pb-${el.dataset.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); },
+  "feed-kw": el => toggleFeedKeywordFilter(el.dataset.id),
+  "reset-feed": () => resetFeedFilters(),
+  "kw-new": () => openKeywordModal(),
+  "kw-edit": el => openKeywordModal(el.dataset.id),
+  "kw-delete": el => confirmDeleteKeyword(el.dataset.id),
+  "kw-toggle": el => toggleKeywordActive(el.dataset.id),
+  "kw-jump": el => jumpToFeedWithKeyword(el.dataset.id),
+  "copy-kw": () => copyText(keywordsExportJSON(), "已複製 keywords.json 內容"),
+  "export-kw": () => { downloadBlob(keywordsExportJSON(), "keywords.json", "application/json;charset=utf-8"); showToast("已下載 keywords.json，可放入網站 data/ 目錄", "success"); },
+  "reset-kw": () => confirmResetKeywords(),
+  "kw-use-server": () => openConfirmModal("改用網站詞庫", "將捨棄本機對追蹤關鍵字的修改，改用網站上的 keywords.json。", () => { keywordsList = normalizeKeywords(serverKeywords); activeFeedKeywordId = null; saveKeywords(); showToast("已改用網站詞庫", "success"); }),
+  "copy-md": () => copyText(document.getElementById("markdown-output").value, "已複製研析簡報"),
+  "download-md": () => { downloadBlob(document.getElementById("markdown-output").value, `產業輿情研析簡報_${ymdTPE(new Date())}.md`, "text/markdown;charset=utf-8"); showToast("已下載 Markdown 簡報", "success"); },
+  "kpi-feed-today": () => { resetFeedFilters(false); document.getElementById("feed-period").value = "1"; renderFeedKeywordPills(); renderFeedView(); switchView("feed"); },
+  "kpi-playbook": () => switchView("playbook"),
+  "kpi-forecast": () => { const ev = sortedEvents().find(e => eventMetrics(e).cross.state !== "below"); if (ev) selectEvent(ev.id); document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "center" }); },
+  "kpi-compare": () => { const ev = [...appData.events].sort((a, b) => b.narrativeGapScore - a.narrativeGapScore)[0]; if (ev) selectEvent(ev.id); switchView("compare"); },
+  "kpi-keywords": () => switchView("keywords")
+};
+
+function bindGlobalEvents() {
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-action]");
+    if (el && ACTIONS[el.dataset.action]) {
+      if (el.tagName === "A") e.preventDefault();
+      ACTIONS[el.dataset.action](el, e);
+    }
+    if (!e.target.closest("#bell-popover") && !e.target.closest("#bell-btn")) closeBell();
+    if (e.target.classList.contains("modal")) closeModal();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeModal(); closeBell(); toggleMobileSidebar(false); }
+    if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault(); switchView("feed"); document.getElementById("feed-search").focus();
+    }
+  });
+  document.addEventListener("change", e => {
+    const s = e.target.closest("[data-pb-status]");
+    if (s) {
+      savePlaybookState(s.dataset.pbStatus, "status", s.value);
+      showToast(`${s.dataset.pbStatus} 處理狀態：${s.value}`, "info");
+      renderOverviewEventsTable(); updateSidebarCounts(); renderPlaybookView();
+    }
+  });
+  document.addEventListener("input", e => {
+    const t = e.target.closest("[data-pb-note]");
+    if (t) debouncedNoteSave(t.dataset.pbNote, t.value, t);
+    if (e.target.id === "kw-name" || e.target.id === "kw-aliases") updateKwPreview();
+  });
+  window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (PAGE_TITLES[v] && v !== currentView) switchView(v, false); });
+  window.addEventListener("storage", e => { if (e.key === LS.acks) renderAlertSurfaces(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && dataMode === "LIVE" && prefs.autoRefresh && lastCheckedAt && Date.now() - lastCheckedAt > prefs.autoRefresh * 60000) refreshData(false);
+  });
+}
+</script>
+</body>
+</html>
