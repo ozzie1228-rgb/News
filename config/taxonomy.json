@@ -1,0 +1,30 @@
+{
+  "_說明": "產業分類與規則式風險／立場詞典。中文詞以字串包含比對，英文詞以完整單字比對。可依單位需求增修。",
+  "sectors": {
+    "總體經濟": ["聯準會", "央行", "利率", "通膨", "GDP", "經濟成長", "匯率", "美元指數", "景氣", "PMI", "Fed", "inflation", "interest rate", "recession", "central bank"],
+    "半導體": ["半導體", "晶圓", "晶片", "台積電", "先進封裝", "CoWoS", "HBM", "製程", "2奈米", "3奈米", "EUV", "封測", "矽光子", "CPO", "semiconductor", "chip", "chipmaker", "foundry", "TSMC", "wafer", "lithography", "advanced packaging"],
+    "資通訊": ["伺服器", "資料中心", "AI 伺服器", "雲端", "5G", "6G", "網通", "資安", "AI Agent", "生成式 AI", "大型語言模型", "server", "data center", "cloud", "cybersecurity", "hyperscaler", "AI agent", "LLM"],
+    "電子零組件": ["被動元件", "PCB", "印刷電路板", "散熱", "連接器", "電源供應器", "MLCC", "載板", "液冷", "passive component", "liquid cooling", "thermal management", "connector"],
+    "顯示器": ["面板", "顯示器", "OLED", "MicroLED", "LCD", "友達", "群創", "display panel", "OLED panel"],
+    "機械金屬": ["工具機", "機械", "機器人", "鋼鐵", "鋼價", "自動化設備", "中鋼", "machine tool", "robotics", "steel"],
+    "化學民生": ["紡織", "化學品", "食品", "民生", "成衣", "製鞋", "textile", "consumer goods", "chemicals"],
+    "生技醫療": ["生技", "新藥", "醫材", "藥廠", "臨床試驗", "疫苗", "biotech", "pharma", "drug", "clinical trial", "medical device", "FDA"],
+    "石化材料": ["石化", "塑化", "乙烯", "台塑", "裂解", "樹脂", "petrochemical", "ethylene", "polymer", "refinery"],
+    "車輛": ["電動車", "汽車", "車用", "車電", "電池", "特斯拉", "自駕", "EV", "electric vehicle", "automaker", "automotive", "battery", "Tesla", "autonomous driving"],
+    "物聯網": ["物聯網", "IoT", "邊緣運算", "智慧工廠", "感測器", "edge computing", "IIoT", "sensor"],
+    "能源電力": ["電價", "綠電", "再生能源", "台電", "電網", "儲能", "太陽能", "離岸風電", "核電", "RE100", "碳費", "CBAM", "power grid", "renewable", "electricity", "energy storage", "solar", "wind power", "nuclear"],
+    "電商": ["電商", "跨境電商", "網購", "零售平台", "Temu", "Shein", "蝦皮", "momo", "e-commerce", "online retail", "Amazon"],
+    "兩岸產經": ["兩岸", "ECFA", "中國大陸", "陸資", "台商", "海峽", "cross-strait", "mainland China"],
+    "產經政策": ["經濟部", "國發會", "產業創新條例", "補助", "租稅", "法規", "立法院", "政策", "數發部", "industrial policy", "subsidy", "regulation", "CHIPS Act"]
+  },
+  "risk": {
+    "critical": ["出口管制", "禁令", "制裁", "實體清單", "斷鏈", "停工", "停產", "爆炸", "大火", "召回", "倒閉", "破產", "違約", "反傾銷", "資料外洩", "勒索軟體", "export control", "export curbs", "sanction", "entity list", "ban", "recall", "bankruptcy", "shutdown", "explosion", "data breach", "ransomware", "anti-dumping"],
+    "high": ["關稅", "調查", "裁員", "漲價", "缺料", "延遲", "延後", "罰款", "衰退", "虧損", "下修", "警告", "審查", "供過於求", "tariff", "probe", "investigation", "layoff", "layoffs", "shortage", "delay", "fine", "downgrade", "warning", "slump", "loss", "scrutiny", "oversupply"]
+  },
+  "stance": {
+    "bearish": ["衰退", "下修", "虧損", "疲弱", "承壓", "下滑", "風險", "衝擊", "警訊", "管制", "關稅", "裁員", "延遲", "缺料", "跌", "利空", "隱憂", "瓶頸", "decline", "slump", "loss", "weak", "pressure", "risk", "curb", "curbs", "tariff", "layoff", "delay", "shortage", "plunge", "bottleneck", "headache", "warning", "nightmare"],
+    "bullish": ["成長", "創新高", "營收新高", "大增", "暢旺", "利多", "看好", "受惠", "轉單", "擴產", "上修", "突破", "商機", "growth", "record", "surge", "boost", "upgrade", "beat", "expansion", "breakthrough", "rally", "strong"]
+  },
+  "intlSources": ["Reuters", "Bloomberg", "CNBC", "Financial Times", "The Wall Street Journal", "WSJ", "Nikkei Asia", "Yahoo Finance", "TechCrunch", "The Verge", "VentureBeat", "The Information", "Forbes", "Axios", "AP News", "BBC", "CNN", "DigiTimes Asia", "Tom's Hardware", "EE Times", "SemiAnalysis", "Barron's", "MarketWatch", "Business Insider", "The New York Times"],
+  "socialSources": ["PTT", "PTT-Stock", "PTT-Tech_Job", "Dcard", "Mobile01", "Reddit"]
+}

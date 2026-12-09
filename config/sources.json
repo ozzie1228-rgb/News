@@ -1,0 +1,21 @@
+{
+  "_說明": "情資來源設定。type：rss（RSS/Atom）、cnyes（鉅亨網 API）。enabled 設 false 可暫停；抓取失敗不影響其他來源，結果記錄於 intel_latest.json 的 meta.sourceStatus。PTT、Dcard 於 robots.txt 禁止爬蟲，故未納入。",
+  "lookbackDays": 3,
+  "publishDays": 7,
+  "dropUnclassified": true,
+  "heatScale": 6,
+  "heatThreshold": 70,
+  "googleNews": { "enabled": true, "days": 3, "maxItems": 30 },
+  "feeds": [
+    { "name": "TechCrunch",  "type": "rss", "region": "intl", "url": "https://techcrunch.com/feed/" },
+    { "name": "The Verge",   "type": "rss", "region": "intl", "url": "https://www.theverge.com/rss/index.xml" },
+    { "name": "VentureBeat", "type": "rss", "region": "intl", "url": "https://venturebeat.com/feed/" },
+    { "name": "Yahoo Finance", "type": "rss", "region": "intl", "url": "https://finance.yahoo.com/news/rssindex" },
+    { "name": "CNBC",        "type": "rss", "region": "intl", "url": "https://www.cnbc.com/id/19854910/device/rss/rss.html" },
+    { "name": "CIO Taiwan",  "type": "rss", "region": "domestic", "url": "https://www.cio.com.tw/feed/" },
+    { "name": "科技新報",     "type": "rss", "region": "domestic", "url": "https://technews.tw/feed/" },
+    { "name": "iThome",      "type": "rss", "region": "domestic", "url": "https://www.ithome.com.tw/rss" },
+    { "name": "鉅亨網",       "type": "cnyes", "region": "domestic", "url": "https://api.cnyes.com/media/api/v1/newslist/category/tw_stock?limit=50" },
+    { "name": "鉅亨網（總經）", "type": "cnyes", "region": "domestic", "url": "https://api.cnyes.com/media/api/v1/newslist/category/tw_macro?limit=30" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "_說明": "分析師研判（選填）。以 keywords.json 的 id 為鍵，內容會覆蓋自動產生的文字。未填者，因應對策區顯示「尚未設定」。欄位：title, riskOverride(critical/high/medium/low), diagnosis, blindSpot, strategicImplication, triggers[], actions[{phase, owner, task}]",
+  "KW-01": {
+    "blindSpot": "需留意中小封測廠與特用化學材料商面對美方盡職調查（KYC）時的法務與營運斷鏈風險。",
+    "strategicImplication": "不宜僅依國內法人樂觀評估，建議盤點客戶終端流向與備援產能配置。",
+    "triggers": ["美國商務部 BIS 發布正式聯邦公報", "主要美系雲端大廠調整資本支出指引", "指標封測廠法說會釋出合規成本訊號"],
+    "actions": [
+      { "phase": "24 小時內", "owner": "法務與情資組", "task": "比對 BIS 歷次管制清單，標記受影響之設備與供應商。" },
+      { "phase": "72 小時內", "owner": "供應鏈管理", "task": "啟動關鍵客戶 KYC 審查與替代料件庫存壓力測試。" }
+    ]
+  }
+}
