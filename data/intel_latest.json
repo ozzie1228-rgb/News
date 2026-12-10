@@ -1,19 +1,19 @@
 {
   "meta": {
-    "lastSync": "2026-12-10T18:16:29+08:00",
-    "sourceNote": "自動抓取 22/24 個來源成功；本次新增 166 則。立場與風險為規則式初判，請以原文為準。",
+    "lastSync": "2026-12-10T22:49:57+08:00",
+    "sourceNote": "自動抓取 22/24 個來源成功；本次新增 105 則。立場與風險為規則式初判，請以原文為準。",
     "sourceStatus": [
       {
         "name": "TechCrunch",
         "ok": true,
         "items": 20,
-        "ms": 142
+        "ms": 105
       },
       {
         "name": "The Verge",
         "ok": true,
         "items": 10,
-        "ms": 62
+        "ms": 40
       },
       {
         "name": "VentureBeat",
@@ -29,121 +29,121 @@
         "name": "CNBC",
         "ok": true,
         "items": 30,
-        "ms": 159
+        "ms": 49
       },
       {
         "name": "CIO Taiwan",
         "ok": true,
         "items": 10,
-        "ms": 1385
+        "ms": 1764
       },
       {
         "name": "科技新報",
         "ok": true,
         "items": 40,
-        "ms": 681
+        "ms": 388
       },
       {
         "name": "iThome",
         "ok": true,
         "items": 30,
-        "ms": 499
+        "ms": 245
       },
       {
         "name": "鉅亨網",
         "ok": true,
         "items": 30,
-        "ms": 451
+        "ms": 654
       },
       {
         "name": "鉅亨網（總經）",
         "ok": true,
-        "items": 8,
-        "ms": 336
+        "items": 9,
+        "ms": 379
       },
       {
         "name": "Google News（先進封裝 CoWoS・中文）",
         "ok": true,
         "items": 30,
-        "ms": 379
+        "ms": 380
       },
       {
         "name": "Google News（先進封裝 CoWoS・英文）",
         "ok": true,
         "items": 30,
-        "ms": 328
+        "ms": 379
       },
       {
         "name": "Google News（液冷散熱・中文）",
         "ok": true,
         "items": 30,
-        "ms": 356
+        "ms": 423
       },
       {
         "name": "Google News（液冷散熱・英文）",
         "ok": true,
         "items": 30,
-        "ms": 340
+        "ms": 338
       },
       {
         "name": "Google News（矽光子・中文）",
         "ok": true,
         "items": 30,
-        "ms": 318
+        "ms": 349
       },
       {
         "name": "Google News（矽光子・英文）",
         "ok": true,
         "items": 30,
-        "ms": 274
+        "ms": 376
       },
       {
         "name": "Google News（電動車關稅・中文）",
         "ok": true,
         "items": 2,
-        "ms": 217
+        "ms": 258
       },
       {
         "name": "Google News（電動車關稅・英文）",
         "ok": true,
         "items": 8,
-        "ms": 165
+        "ms": 290
       },
       {
         "name": "Google News（AI Agent・中文）",
         "ok": true,
         "items": 30,
-        "ms": 440
+        "ms": 568
       },
       {
         "name": "Google News（AI Agent・英文）",
         "ok": true,
         "items": 30,
-        "ms": 469
+        "ms": 551
       },
       {
         "name": "Google News（出口管制・中文）",
         "ok": true,
         "items": 30,
-        "ms": 399
+        "ms": 518
       },
       {
         "name": "Google News（出口管制・英文）",
         "ok": true,
         "items": 30,
-        "ms": 445
+        "ms": 553
       },
       {
         "name": "Google News（綠電與電價・中文）",
         "ok": true,
         "items": 30,
-        "ms": 326
+        "ms": 366
       },
       {
         "name": "Google News（綠電與電價・英文）",
         "ok": true,
         "items": 2,
-        "ms": 221
+        "ms": 230
       }
     ]
   },
@@ -151,13 +151,13 @@
     {
       "id": "TOP-01",
       "keywordId": "KW-01",
-      "title": "先進封裝 CoWoS：聯發科整合台積電 CoWoS-L 與英特爾 EMIB 技術，AI 晶片封裝進入成本與良率競賽",
+      "title": "先進封裝 CoWoS：從光電跨進半導體，山太士(3595)靠探針清潔、抗翹曲等材料配方破解先進封裝與測試難題！｜豐雲學堂2026 年 12 月",
       "sector": "半導體",
       "riskLevel": "critical",
       "stageLabel": "快速升溫",
       "velocity": 300,
       "impactScore": 90,
-      "narrativeGapScore": 10,
+      "narrativeGapScore": 13,
       "history7d": [
         0,
         0,
@@ -165,7 +165,7 @@
         84,
         93,
         99,
-        95
+        98
       ],
       "dailyCounts": [
         0,
@@ -174,10 +174,10 @@
         11,
         16,
         29,
-        18
+        25
       ],
       "forecast72h": [
-        98,
+        100,
         100,
         100
       ],
@@ -187,57 +187,57 @@
         100
       ],
       "forecastLower": [
-        88,
-        87,
-        86
+        91,
+        89,
+        88
       ],
       "threshold": 70,
       "perspectives": {
         "intl": {
           "stance": "neutral",
-          "summary": "近 3 日 22 則報導：偏空 1、中性 18、偏多 3（規則式立場初判）。最新：Photonic integration: Advanced packaging enables next-gen applications",
+          "summary": "近 3 日 24 則報導：偏空 1、中性 20、偏多 3（規則式立場初判）。最新：Universal Quantum Joins Japan’s Advanced Packaging Project",
           "articles": [
+            {
+              "title": "Universal Quantum Joins Japan’s Advanced Packaging Project",
+              "source": "The Quantum Insider",
+              "date": "2026-12-10",
+              "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPOTd4RTJfMF9ERGdWSjBaM2RQMEVEZ29oUllTUWlLYVItank1bG1HczVCNFJGcjFFREp0SXZRMDNZTXNsS1VIMzRyUS1abkVsa0lXaG1nenVGaFp6SmdWRzhUc2RIZTN1ZTFJRDR4ZkJzNTNBNGNCLUlJZV84Rk1faWtuZVlTMWpZYTJhSmJ4cUpQbUxTWUhF?oc=5"
+            },
+            {
+              "title": "Nightfood Holdings Inc. (OTCQB: NGTF) Ramps Up Production Efforts to Meet Increasing Advanced Packaging Demands",
+              "source": "The Manila Times",
+              "date": "2026-12-10",
+              "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOdFhoRWRxNGZlT1B4U00teGM4ZlZNeVlIV2dQdHBsSzJpMEdVVFdQZE50emNLeGhkb3N0V1pZSXFYNnFXQlA1d25zbzhIT0pxYnVsR2RnTE1ZYkQwVldHdnpIWVRjWndEQWEzZll5aDZSZElFeHJQdG5FUmF5Y2hxTUxfVXZtVFBhWlhGa0JDRjM3QWhaaml1REMyQ2RPUDlQWDRfWXJ3ejRMNGNpXy1FZ01wYXlsX0VTT3Jhbi1YTVpmZnJXb3NrbjQ5SHhhZWI5TU9sY1hIQjVVNmp4QTdvVUJzVmV4RGFJRWcwOV9HQnZyVFZmVTN1dTBnLXROUEFyV0I1SHJMdk92UTJDY1HSAZMCQVVfeXFMTjlPeWtOenRIbU5zNS1OWmlDOXRFcW8xU1FzYS1GeEduT0U4cER5UWdQcHdtTEt1YWpkUk9LS2JCaWNZemF3SlBrYjBJMDZJNU9pNWFiR3d6WDBhZ0VIbzVLWVpHYkZtek5ybXlpZDlhNmJSRmxqbGhIeVlNalRtcHFIWFJRS3pxTHVvdVZaNXVOOHRfdGplVkdMX2FsY2k2SDRiUUVUZTNYQ1lhVmcwTTBjSFNiRHhsbUMzRmMzWS1Pd25Bd3JUdHdZblJ2TmZmbTJuWU9GNlpjNHhBWk1yNWpRWnpIekRLbVFJczJ5Yy1aaFRIYnd3eWEzbW5iN2lIbUxOVFNMMXJSWnVXU3hzdWQ2ejA?oc=5"
+            },
             {
               "title": "Photonic integration: Advanced packaging enables next-gen applications",
               "source": "Laser Focus World",
               "date": "2026-12-10",
               "url": "https://news.google.com/rss/articles/CBMi9AFBVV95cUxPelI0N1lGR21EMnZYTV9TUXVoOTdRZUtPZGdNTDZnTlZjUTRUd05uNlhZcjZYSTNJRm1zdm5NeVFQUW9reFJpbks2OGd1bkFYTWNxOXZzVXBDVkF1YUFkQ3hIUTk3ZnVLeXVTSm12QXY3WG9wcW5iazVsNDZQS3VmNmJrSmx3NDhtSU5ZbERMNko5ZmhreDlBalRGaWgwMVhoem45VGxBWHo4VnUyRFY3TFprc1podmpCUFRFOURGNnEzNTNjOFIyOHRKYlZ0Qk43aWpuSXlxS2RUY1NnN0FtSU1admNfakEzSXRoSU9KZWhfRXA5?oc=5"
-            },
-            {
-              "title": "Chiplet Summit 2027 to Spotlight AI Acceleration and Advanced Packaging",
-              "source": "01net",
-              "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPTkd3ZjFObEV3RV9jbklIeWRIX1NGM09lUzYtcFctWGJWQzZOMFFCSDlSZWJfQ1NtUTdtYV9fRTg4ZnJfUVZqc25kZWZ2LUc3TXNHQWc5RFNGUHVGc2dKYzRHdjhrZTdaS1Z3dG1wYmNFLUJ2ckViYjR5aHhFOXRGZTBGQTdENVhia1kyblQ2Z3Vzc2htbjRPbg?oc=5"
-            },
-            {
-              "title": "FORM: HBM, advanced packaging and new compute programs support growth targets through 2027",
-              "source": "TradingView",
-              "date": "2026-12-09",
-              "url": "https://news.google.com/rss/articles/CBMihgJBVV95cUxPN25tTFRrbDhJUkNFSU1lUFZrYTM2Yl9vMzJ1UjRZMDlYcUk5Mmo5YnhBOW1MWEZUandmY0dSaElsVUd5dzhRTzVVVEhvZTduYmdVSHlCYmJUdlFnRHpTVy0yN0w0cE5Sc25ZX3lBRERza3BmOTY1ZWNUcUZoR0ZXLVdnR204Z0o3UG1wZDAzQUxFaFBTaUFHT2h4ZTJxU0xZOHRnVzh5YzdDd2tmUFpFVUNSMGx1WWFSN1FGRG4wdzBVSFFuNU0wMl9fbXR3Z2JMTlYzZkdicGdTUWQzS3JpQThxMG9mM0gxRVRqQVh4clJ0bVBObHJYa3dweGxlQ1gxNnRrQVVR?oc=5"
             }
           ]
         },
         "domestic": {
           "stance": "bullish",
-          "summary": "近 3 日 41 則報導：偏空 2、中性 25、偏多 14（規則式立場初判）。最新：聯發科整合台積電 CoWoS-L 與英特爾 EMIB 技術，AI 晶片封裝進入成本與良率競賽",
+          "summary": "近 3 日 46 則報導：偏空 2、中性 26、偏多 18（規則式立場初判）。最新：從光電跨進半導體，山太士(3595)靠探針清潔、抗翹曲等材料配方破解先進封裝與測試難題！｜豐雲學堂2026 年 12 月",
           "articles": [
             {
-              "title": "聯發科整合台積電 CoWoS-L 與英特爾 EMIB 技術，AI 晶片封裝進入成本與良率競賽",
-              "source": "科技新報",
+              "title": "從光電跨進半導體，山太士(3595)靠探針清潔、抗翹曲等材料配方破解先進封裝與測試難題！｜豐雲學堂2026 年 12 月",
+              "source": "永豐金證券",
               "date": "2026-12-10",
-              "url": "https://technews.tw/2026/12/10/mediatek-integrates-tsmcs-cowos-l-and-intels-emib-technologies/"
+              "url": "https://news.google.com/rss/articles/CBMivARBVV95cUxOanhLdEcwSldTTVZrRGwzTHlEUE5mZWlBa2R4S3o4Wk9XV1BHb2xyWWxTRWNQTUxKTVlBaVBBMzRxeEFJUnVoakdVYjBVOENPbzBTSVZDd1k0NHgzZW9mT1FULU44VDdteFBreEJSaXViYU5RdnVlYzNIOWIxX3ZqMGNTM1ZQNV9DejVhOGE3SUpTV0NKZzVjUWsyRnRLTFF3WVh5ZTY1Y3d3T05JX1dCSTJiUFJ1TEZzd1IwZnBoeVRobDdqSjlmMGMxWHowNkhQbEQ4MmY4N3FYZV9vQ1V4dkFKSGo1VkNCMEFZZTNOc3lMcHVuQTFhbG9tamNBVGFfQ1dWSHE3WEVwd1dpUTNLdG9ZdzNvR3hUWEpVd18xTkpLM3E1SzNWRUZnRS1WMWx1VW1vUUpOTkQ0cHBObVJkV3VmcE5aM1JrUW56X0VvaFhLcXhCNUYzQzRtSWR4UWVCNkUxQl9NcE9VMHVJeUY3aXB0V2dBcUZIWjd2ZDlNYkxobUhPWjdqTnB3OHlzZG1VNmZJdVFzaFR2SlFSSVJyYTgwbU41NHg5ekhrY2c3M196czI0c3VCeElDSXJ2eGlaelJmbE0xendxMGM3emRSYjFRc053NXlNYXcxNWFRTUZRNGEwREpCUmhfUGxVQUFDcm5CckY4U3gyMmpjc2JCY0lVM0I4cXRrRUw1R1hXbmREV0JqQ3p1MTZfQzZzcENYR2k2OTBvcTdxT0VaRl9Cb21ZMzlCVTZsNERlSA?oc=5"
             },
             {
-              "title": "中國 AI 晶片自主化瓶頸不是設計，而是製造！先進封裝與 HBM 成追趕關鍵障礙",
-              "source": "TechNews 科技新報",
+              "title": "先進封裝設備產業｜2026年需求上修，2027年進入量增週期 獲利看交機與驗收",
+              "source": "優分析 UAnalyze",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOZzE0aGEwVE5YdXpNcFYzYVIxMlI1WktFLXkzX0lPempkVFhVZ19TOFNDbnpSbzhaRVhINW9KdjJ1eTR4bDhTZTk4VllWTXJmdy1XSHJ6aDUxMTNZM25Jb2R2RTNfbm9uWE1adUtaazBZOFB3a1g3ekNQelBYTjNuZGJINFhfOEowS1V3RjJJbFg0ZWFiRHZQN1NGblE?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9UUDZHdE5sSXNPN2hXdkFCczdiazZaN2ZIUTdmVlpGdUZLSWZOOGxHMEhzZjMtUmozN2tBNnpXeTYxTTJESThodnRSdUpOREd6ZjJURFJB?oc=5"
             },
             {
-              "title": "大銀微系統(4576) 搭矽光子與先進封裝熱潮 前11月營收年增62%、訂單能見度直達2027年中",
-              "source": "理財周刊",
+              "title": "【即時新聞】Amtech Systems(ASYS)受惠AI先進封裝強勁需求，積壓訂單翻倍並祭出2500萬美元庫藏股",
+              "source": "CMoney投資網誌",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB3QUVPYTAzRUxCWEFLQUZ2VllYUUl5dFdkd1BoMVdIUTNZTWV3OUZWeDVnUmdMekxkT1J6Z1RPaHpwYmdTbXh2OG1od2Q3Tkk1MEhDMmJ4bUNmTjh3cjFoVWpkQ29Ya01RRjJxZlVXVQ?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNRWNTZ25Vd19wYnNPOTVGZVFSTEZjVElKMGFjU1NTc0xxeC1fQTJ5LWtfZzNaMWNwblN2YU9zaDZOeGpoSk1xd1ZqU2VDVU9kcGJIYW9NQWpSREJMS0hBcFhmaEFQb04xbndBM01YUEJuaGRhNlJWanNwQnZFdDBiYU0tMlZGTnRqdVg0RHhhUU0?oc=5"
             }
           ]
         },
@@ -275,7 +275,7 @@
     {
       "id": "TOP-02",
       "keywordId": "KW-02",
-      "title": "液冷散熱：喬鋒智能(301603.SZ)：液冷行業滲透率仍處於爬坡階段",
+      "title": "液冷散熱：【即時新聞】天品AI液冷訂單發酵，11月營收0.94億元年增翻倍衝高",
       "sector": "電子零組件",
       "riskLevel": "critical",
       "stageLabel": "快速升溫",
@@ -289,7 +289,7 @@
         69,
         86,
         100,
-        89
+        95
       ],
       "dailyCounts": [
         0,
@@ -298,10 +298,10 @@
         7,
         12,
         33,
-        13
+        18
       ],
       "forecast72h": [
-        95,
+        100,
         100,
         100
       ],
@@ -311,57 +311,57 @@
         100
       ],
       "forecastLower": [
-        77,
-        77,
-        73
+        86,
+        81,
+        78
       ],
       "threshold": 70,
       "perspectives": {
         "intl": {
           "stance": "neutral",
-          "summary": "近 3 日 17 則報導：偏空 0、中性 14、偏多 3（規則式立場初判）。最新：Corsair has suspended sales of its Nautilus II liquid cooling system due to coolant leaks.",
+          "summary": "近 3 日 19 則報導：偏空 0、中性 16、偏多 3（規則式立場初判）。最新：Delta Electronics November revenue hits second-highest ever; liquid cooling tops 2025 full-year",
           "articles": [
+            {
+              "title": "Delta Electronics November revenue hits second-highest ever; liquid cooling tops 2025 full-year",
+              "source": "digitimes",
+              "date": "2026-12-10",
+              "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPTlByeElYaW9ldllXV2FXTXNuSUp5Skw0ay1icW9TYS1zR0hISjF4emxkVkpTVmZhS0hFbkZSZWZVVFJGdmhFNi1kZjlTWlQ1V3dVQ0s1V3lHLXdIbEN1R3pmRjZsVXdrbUVaUGtDYmFJX2hyaUdxdE1mN2V1NjkxV1NtSFRXdlhnR1VpVzJseXJWYmFTRE5wVzdEdl8?oc=5"
+            },
+            {
+              "title": "Managing the Heat of AI: Asia’s Shift Towards Liquid Cooling",
+              "source": "Telecom Review Asia",
+              "date": "2026-12-10",
+              "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNTjlpWFotdWlMNEtyMzFNY3hvSVRuM0pyRlFpWTlUNTNBYmUzNF9XZWx1bG53MjdPSkwxdHhxbWJZMXN1bFhHck5ubWd4Vk41LXVIMmxHNUxpb0ZCaHR4WXAwS0dYYUhSQnQ3Z1BPUWNkNGpKSkllVWxQYjlwV2p1eDhybmgzQ1BCY1J2YmkxRkZVdHV5d1plbWJnQlJQSUw4Y3dJZ09rSXVMT2R5X3RDUXFWb0FvdTRQaTJKUnJEZw?oc=5"
+            },
             {
               "title": "Corsair has suspended sales of its Nautilus II liquid cooling system due to coolant leaks.",
               "source": "GameGPU",
               "date": "2026-12-10",
               "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxONGFxaWlidkI5eWJDUEN2amE5b1R1NGhITXJqOWdvaUNqUjJadDQycFh1UW41NDM1bDZPT3F3d1ZZekFQSTA0RFBvWmZqbHVreWJ2R2l2TjFGRm9nOS1fUWtWNTNxT3NtejRIaG50SzJEZVZ5aEMxTlYtbThraWVhbEZ4a0VYZjI5d3dmbVh2enF1bkpLRUtJWVQwbDFMUEppUGFQdkNULWVNRWgyN2c?oc=5"
-            },
-            {
-              "title": "Aleria Taps Cooler Master for 2.5 MW Liquid Cooling in AI Data Centers",
-              "source": "PCMag Middle East",
-              "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxQR2xhYlRocURtZ1lzWEZvZFc1RGJQUjRZTkRLdlY4SWh5eGdsQ0JEbHBGZXdldGNWQ29mWjVKa0kxRkZObDlETjAtcnU3dzl4VkJYSnpvVVlyWjVqRVJDQzFUZDRPbGFTVUlGdGJzYnQ0VjU1bEV2RWd4aFJYS1VubV9BLXpsc09sdjdVSmxpRm5TcFJvMmxySHRDQ051MmFKNVU3cjJSNzVfWFh3ai1WWjBRcm9hYUg4dHlacA?oc=5"
-            },
-            {
-              "title": "From tractor radiators to data center cooling: Samsung plans a major overhaul of century-old temperature control manufacturer Modine, investing $14.5 billion in AI liquid cooling.",
-              "source": "Moomoo",
-              "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQY2E5cHBNRjVaeWZzdWwxbmt2UjdXbGVkZjh6VjYzQ3h3NE1CQ2tzN3BUUnFidkVpdEFVb3UwVVMxX0FlNFJhTzRTa0ZRYU5aLWVRZUdVN2ttaEtuR3lwX0t0djF1MEo0U0NMWTdTcWpQcV81ajY5MHozbXF1azREckRDQlRIWXJObWxMU2ZiN3FXeC1FdGQ3b2o3QWljX1VpaG8xMU9Bbm4?oc=5"
             }
           ]
         },
         "domestic": {
           "stance": "neutral",
-          "summary": "近 3 日 41 則報導：偏空 0、中性 33、偏多 8（規則式立場初判）。最新：喬鋒智能(301603.SZ)：液冷行業滲透率仍處於爬坡階段",
+          "summary": "近 3 日 44 則報導：偏空 0、中性 36、偏多 8（規則式立場初判）。最新：【即時新聞】天品AI液冷訂單發酵，11月營收0.94億元年增翻倍衝高",
           "articles": [
             {
-              "title": "喬鋒智能(301603.SZ)：液冷行業滲透率仍處於爬坡階段",
+              "title": "【即時新聞】天品AI液冷訂單發酵，11月營收0.94億元年增翻倍衝高",
+              "source": "CMoney投資網誌",
+              "date": "2026-12-10",
+              "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQSW9EVmVhUDlaXzN3aEFUSDdkeEdaLVF3NjBfRVNxYzNra19ZNlpieDhkX3FMdE92czllMHprZGx4SjFVb2JhVFhaeS1xVlRSR0lmb1F3Zmp2TUFpYkhjVERQcFE4SlRkdmRwR0dSbnNwWk0tT2VUd2RYRnF2dFNUbnNyR2p2aDZ0MmVUTVpsQUw?oc=5"
+            },
+            {
+              "title": "維爾利(300190.SZ)：陸續推出了液冷系列樣機產品",
               "source": "TradingView",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1Sb3lJMjQ1d2xBYUZYbVNrekRuNjRSYkZSOVBlZ3BIUEdKYVAwZ0lSei1SZDFRcTEtNjJiUjlTTUdaQVAzZ0VZWkpaZXBTTlkxYk90WWI3TDI0aDEyTmptYW5wcmZ4TXB6eXc?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5uZnp6UXh1V3BpYktFTHI0Zmt3ZTFSaWN6S0dQR0ZVM0oyaVNKdEVsNk1FRGh1QzlLdzFNWFd3eElna2d4RGY0a2tZeFR6ck9Vcm5Hek9QVk5jdk95djNHS015ckpSWTZfLWc?oc=5"
             },
             {
-              "title": "AI 伺服器液冷需求升溫，高盛看好奇鋐、富世達明年擴產動能",
-              "source": "TechNews 科技新報",
+              "title": "【即時新聞】天品11月營收飆增117%！AI伺服器液冷潔淨訂單大舉挹注",
+              "source": "CMoney投資網誌",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNQU02VFkyb2l3R3diWVU0akNfakFxcXBNaDhmc1hZUURxZVp0X2JrRjA4QndTTXBBSEo2YjNRVXFsaXJVTllfUGp4dkJ5TmJMbGYyVEgwcVV6QUNlbE5ialVSMjdFdWxVOEFNLXZmVzRXSDFYTE9fYTBRdURabVpnTXVB?oc=5"
-            },
-            {
-              "title": "天品營收／11月0.94億元、年增117％ AI 伺服器液冷需求強",
-              "source": "經濟日報",
-              "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE40MkFvbHllQ0t0c1B4TF82OXV1UkRQeFY5R011ZWZFbTZlb2xYMURMandnTXFBNEk4LWlTa2lkQjJ5Nmk0dVA2R2paR1ZXdlJxVVN4ZXZlUUdLYkl6OUttUtIBYEFVX3lxTE40MkFvbHllQ0t0c1B4TF82OXV1UkRQeFY5R011ZWZFbTZlb2xYMURMandnTXFBNEk4LWlTa2lkQjJ5Nmk0dVA2R2paR1ZXdlJxVVN4ZXZlUUdLYkl6OUttUg?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPNlc4TWxtcWlLR3U3STJUdHA4NzRGMXhHdXg1RG5fazF1ZXRDQVpQQjZNU3AzaTAtZ3lkRGExMG8tcERBbUdQM1FYQUR0RmMteUswNjgwQk83OG5FUlVkZHZnanhVa2xvWHpyb2RhTnVpT3VpNmVCNXdrTm12c2VJUFR5SVMteDd5M1ZDb0NEY2w?oc=5"
             }
           ]
         },
@@ -384,13 +384,13 @@
     {
       "id": "TOP-03",
       "keywordId": "KW-03",
-      "title": "矽光子：大銀微系統(4576) 搭矽光子與先進封裝熱潮 前11月營收年增62%、訂單能見度直達2027年中",
+      "title": "矽光子：【即時新聞】頎邦矽光子訂單旺到2028年，10日股價強攻漲停140元！",
       "sector": "半導體",
       "riskLevel": "critical",
       "stageLabel": "快速升溫",
       "velocity": 300,
       "impactScore": 70,
-      "narrativeGapScore": 5,
+      "narrativeGapScore": 4,
       "history7d": [
         0,
         0,
@@ -398,7 +398,7 @@
         57,
         94,
         100,
-        74
+        90
       ],
       "dailyCounts": [
         0,
@@ -407,12 +407,12 @@
         5,
         17,
         40,
-        8
+        14
       ],
       "forecast72h": [
-        79,
-        82,
-        85
+        98,
+        100,
+        100
       ],
       "forecastUpper": [
         100,
@@ -420,40 +420,46 @@
         100
       ],
       "forecastLower": [
-        46,
-        38,
-        32
+        73,
+        66,
+        59
       ],
       "threshold": 70,
       "perspectives": {
         "intl": {
           "stance": "neutral",
-          "summary": "近 3 日 26 則報導：偏空 0、中性 24、偏多 2（規則式立場初判）。最新：Ligitek bets on silicon photonics, AI imaging, energy engineering to drive 2027 growth",
+          "summary": "近 3 日 31 則報導：偏空 0、中性 28、偏多 3（規則式立場初判）。最新：GlobalFoundries secures $300m CHIPS award for silicon photonics",
           "articles": [
             {
-              "title": "Ligitek bets on silicon photonics, AI imaging, energy engineering to drive 2027 growth",
-              "source": "digitimes",
+              "title": "GlobalFoundries secures $300m CHIPS award for silicon photonics",
+              "source": "Evertiq",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOQ2lER3preHltczJ1eTZjX0p3U3oydmQ0ZjkyNHNHQUJCZHFSUnowYjZSMVdUZGVQMXhqUHdLRkMwWVJxak5LNFBLbExBRmVKRmszYXdDakl3RHZWQ3lYbUNuRDZMT25ETW1EcXExcy11Q09uM1RNdy02cjlNWEs4SFZuRTVSejFiTGxLMXowaWk5NERjQU5V?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPLWkxUF9adnFWZjQ2WTZsYjNuU2hvbmgwX2pDWFpDUkZYTnJNekNXYkNLMzVvZmJsTFJrcFU2S2J3cVYyem1OQlRZZEhDOTJIdkxqeTVZSFU3ZlBiMFU4Nkx3YVBoR2pLOTJSRDhvbXJVZDh0R240QU9kemYxc0lwRFpUZDFkUk5mNmVVRFVxZ19KbFItNEpXZHhfVFVJMWx3cGc?oc=5"
             },
             {
-              "title": "GlobalFoundries secures $300M federal R&D award for silicon photonics",
-              "source": "StreetInsider",
+              "title": "PsiQuantum and GlobalFoundries expand silicon photonics partnership",
+              "source": "eeNews Europe",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxObG96S0cxX2F4WHZ2TExXek9RN1Q0MUdCMnZTRlB6SUN0dERHaDgyZ1JzZ2Q5ZS1BSU1kNnNibHd5WkFaVk5ZSUFKRmVTRGZrMXBONWdiY3U1eWNOSEhrQTlPWTNGRGRCNlgzM2tKTkdVUkV3V1F0bTN0Q2x0U210WFdmXzZYRHE4akNfVm56dHNqTEFfSmRXdzZON3lCTkpYTjRZdEtnUkNic2FFSFpvd0ZrUWhOaVB2QzFTTDRmNUx5dk9iZjFkbF9hTXQ?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPd3NyMEI1a3p3TjRRZ3pYNW1Zbm83bTEyVWhuTnVyZmJBSXlxeFhlTlpzaDlYQVpRdVNpUHlTenM1LXE3Y2VfWERHeDJsTVJjQV9iQ1RLcm9fNGJobU9iR2tHOThERzlqWjVFS1VxYk5KdThoVEJVaG1LM25iUW1wWVFtby1uTXlFTjRLUXp0aXdSdU5mbHNfeHdlaHUxYkxFdUE?oc=5"
             },
             {
-              "title": "Globalfoundries And U.S. Department Of Commerce Finalize USD 300 Million R&D Award To Advance American Silicon Photonics Leadership",
-              "source": "www.marketscreener.com",
+              "title": "GlobalFoundries Lands $300M From Dept. of Commerce for Silicon Photonics",
+              "source": "Photonics Spectra",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxPRkVxNlRxOEVqN0R3MGVBZTA1N0xPMzVTbXpJZUFvci1FakdvSUd5ODNsV1Q1TkUxVGdiOEQ1b2s5NHUyankzTWIyZW9aMlpBZ2dSN3ZINkZMX1pQMk1SSFF6aEhKQzh2Q3JxZ2N3RkdfQ1ZUN0dNNE5mUDBvcDFhWFF0UUR1dGg1UGxvZUt5Y042dUhJUjk2V0RQVk1lZEhUM3RROS1zNksyUDN1bDZaMGhNR1hmZk1LRGVfRDg4VHhreHVaRmZuaVJhOEJWZGt4NU5iME1ENkZfU1llR0xqWjQ5eXFWQmc?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQNTdObndrR016YUx2ZVc3MnFiMTBTQ2d0M2x4VTc1dXo5NFZrV1VMemFrS3FTWFRTVFFHNllxNUpCLTNzQkJnU1hUcUZPdmRZaTNfOXNBSFhsbllaX2t5aTRlVzVzTzBhOGV4YVNnLVBkdmJfRGFYb0hTRVRYM0RBZVVQcFZiUDlX?oc=5"
             }
           ]
         },
         "domestic": {
           "stance": "neutral",
-          "summary": "近 3 日 39 則報導：偏空 1、中性 30、偏多 8（規則式立場初判）。最新：大銀微系統(4576) 搭矽光子與先進封裝熱潮 前11月營收年增62%、訂單能見度直達2027年中",
+          "summary": "近 3 日 40 則報導：偏空 1、中性 31、偏多 8（規則式立場初判）。最新：【即時新聞】頎邦矽光子訂單旺到2028年，10日股價強攻漲停140元！",
           "articles": [
+            {
+              "title": "【即時新聞】頎邦矽光子訂單旺到2028年，10日股價強攻漲停140元！",
+              "source": "CMoney投資網誌",
+              "date": "2026-12-10",
+              "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNbUM5cHhEX3ZlMGpmT3g2R3ZpbjV3dVVYeXpSZHE3R2ZoT2Z0NURWZlZ5aHpVSkZMOXlXdXQ2eG9ZTy1nTDZkdEhXeWdJQnJYX2Rfbm9Rd2JMNTFrLXVsOFJIRi1KVHRTRU1XRUxFYllBWVV6aWtxUEVFNWlpOHFyTUNsMGtEemtNRDFETWY3OFc?oc=5"
+            },
             {
               "title": "大銀微系統(4576) 搭矽光子與先進封裝熱潮 前11月營收年增62%、訂單能見度直達2027年中",
               "source": "理財周刊",
@@ -465,12 +471,6 @@
               "source": "DIGITIMES",
               "date": "2026-12-10",
               "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOU21rNzEyd1VQQV94RWRnUDJFLVlKcW5oMnVuUTIxZjhuWUJMYWdTZmtQR2c0NlBLelpYN1pPV2tUN09sT3RGSzRFMUxnbk1Mdk1tSDk5WTh5clNQeTdraDNrQTQ2dlFVZEdOcFY0UFdRR2cxdTYtRVFsZDItLXA4aTZOQ29sTzlYMTQ3WVFB?oc=5"
-            },
-            {
-              "title": "TWA00 加權指數- 蘋果招兵引爆矽光子！CPO正在改變產業遊戲規則！ - 股市爆料同學會",
-              "source": "CMoney",
-              "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE9tUUNrY2pTRl9jcVQwdFVaNlN5UndRMlF5Q3B3dHNXNHNmYXZ6Nm15QVYzQ3BQTlJPLUxhY2p5OC1HRTJVNDdVaWFDWFVmQ25RaE1IXzduSE0?oc=5"
             }
           ]
         },
@@ -590,13 +590,13 @@
     {
       "id": "TOP-05",
       "keywordId": "KW-05",
-      "title": "AI Agent：Meta 個人 AI Agent「Muse」正式登台",
+      "title": "AI Agent：AI 代理商機大爆發 研調估 2030 年貢獻生成式模型半數營收",
       "sector": "資通訊",
       "riskLevel": "critical",
       "stageLabel": "快速升溫",
       "velocity": 300,
       "impactScore": 65,
-      "narrativeGapScore": 1,
+      "narrativeGapScore": 4,
       "history7d": [
         0,
         0,
@@ -613,7 +613,7 @@
         0,
         6,
         47,
-        47
+        73
       ],
       "forecast72h": [
         100,
@@ -634,49 +634,49 @@
       "perspectives": {
         "intl": {
           "stance": "neutral",
-          "summary": "近 3 日 77 則報導：偏空 5、中性 69、偏多 3（規則式立場初判）。最新：Just 7% of organizations using AI agents can track, stop and identify them",
+          "summary": "近 3 日 99 則報導：偏空 8、中性 88、偏多 3（規則式立場初判）。最新：2027 Prediction: The Agentic AI Pendulum Swings Back Toward Human Control",
           "articles": [
             {
-              "title": "Just 7% of organizations using AI agents can track, stop and identify them",
-              "source": "Help Net Security",
+              "title": "2027 Prediction: The Agentic AI Pendulum Swings Back Toward Human Control",
+              "source": "SecurityWeek",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9jamNhZ3ozOTRWUDh5MHBQLUNsYVMyQ3pmdUFsQ2tOalBtU09lYUZIN2xTNXVhQXRIajlmWW5pcUtFbEZjemhqb08yUU4ycXctWENsdDdMRDZYMzVTODJwYnpLcWJ4ZDdnQUp5ZnJWQ19rcjdka1djTA?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxORXp5cjBZMldGd21jVnRGWnpveTdfUUhURnl4THE2bDZGNm1wREtoNF9JOS1QQjAyZEwwanh2SFZraGRqLUhOZ0NkRlUzWlJfNzZuN195MVhLNndJUXluYVdfbF96YXlySzJWeTBRRHB4U2RTSk5TZzlZSE5uQ1VJR1RqZXdiVk9zYWJRRUlvbFVtNnhsQkxMYWYxaTNEOGpzSEhldtIBqgFBVV95cUxQUXRQc3Zwd0Zjd2FrNHkxSjJCVW9mYWRTa0J2SllmbDRsM0xxRS1XZFRLVGVBc2MzUVJBa0RtNUFWMUVaU3ZxbWhpcFpoYmJvby1YNzY2X3ZPQmNJQkozVGRuWUVPNTN2eXlJbkE1eTRzc0hOd0pnOG41dzFKMk5ZT05nZjRBUHF4cG9GOFRFVHNJOGRoMm00WXpDVDRQbGRSZURqS002dGhrUQ?oc=5"
             },
             {
-              "title": "AI agents are breaking the software pricing model; Microsoft is adjusting its meter",
-              "source": "CIO",
+              "title": "Ascertain lands $24M to scale agentic AI for healthcare administrative work",
+              "source": "Fierce Healthcare",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQaURRQ3c5Q0JhSUoyWVpQZ1loc2tKY0ZBeHA1V1ZzRDFqWDVTVldGTmhmaDdzS19qTEhBeDliVzBTSWwzSHZwdzdKYUdzaDlha0ItZXo3SEh5aFNLWW40ZzFQVkFNMlE1U0tYVnNkNjZzX2ZJN3pIOGFtUklDY0ZHUThmVFJ0V1ZQanFMa09hQ2ItYWQyZ05BTGU5TkFOdU9LS2FSMjdneG52MUthRWZOX3JPSWNFWUxPN1VlTDdwdFU?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPYnNPeG4xMXlhaU16dmV1ckppeVVoOWVaMjZGMTBsd0N6QmN3b0ZVeUtxVlkzeU04RkkzcGlnTC1IVXp0blVNWklISDkyZ1c2d1ZCTzlfbElZR29lVDVHdWZVdklPbWhLUW5vRklWSHowWEt6aU53WlEtTzhveHU5RnFVeGNLU29nMkRXMm9OOUdISlp2WUdvbk9wejNqUDJ2LS1Pdm43Y3NHZTBPWElZenV4RzNGVE5qUmtWcmp4VmVvUQ?oc=5"
             },
             {
-              "title": "Nearhuman Launches MDP So AI Agents Can Operate Connected Hardware",
-              "source": "El Paso Times",
+              "title": "Agentic AI and member relationships: Answers to the questions credit union leaders are asking",
+              "source": "CUInsight",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxPVThrdjQxMDNFSEFHYkFlLUo1NXlzeUlHenFFVFBvbnZPMElYeXBBcklwRTIyUERMWGtKTnhJRk1aaTllZ196aTBJV0ZRNXNHY2NKZnAwdDdWVll2TGc1SVlIdXVzMV9ocXUyQTVLLTBoTnFIN3R6bDZhcVA3WUlmNTVHRDFfb0kzQnMyVG5JQndCSGNKdU5YSXlWUkVyRVNTR2RoLUpBa0RlbXdBTU92ejVSNVF4V21vakdaRDd6Zw?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPQjVScXRVOEpXdWtERXhkeXFDQVlYYU10MXFtZkFMZG9VYkQzbVlxcE5WQkJMay0ySjU5RVN3TkpCN3JoZkVhT3ZJcHVkd1lUTkpRd2dJTEN6MVIxTmMxWkZ4aTZJVEJuWEd4cUx4ZzB5SGtRdlpCRm9zNXhlbF9jaVlxUEFfR2tUaU51Um9pTW1JdGk3UExrWUQ2TkpIaWxYelRIa0prc3VjSHBod3A0VV9pT0xFNkl0QmxV?oc=5"
             }
           ]
         },
         "domestic": {
           "stance": "neutral",
-          "summary": "近 3 日 23 則報導：偏空 0、中性 23、偏多 0（規則式立場初判）。最新：Meta 個人 AI Agent「Muse」正式登台",
+          "summary": "近 3 日 27 則報導：偏空 0、中性 26、偏多 1（規則式立場初判）。最新：AI 代理商機大爆發 研調估 2030 年貢獻生成式模型半數營收",
           "articles": [
             {
-              "title": "Meta 個人 AI Agent「Muse」正式登台",
-              "source": "CIO Taiwan",
+              "title": "AI 代理商機大爆發 研調估 2030 年貢獻生成式模型半數營收",
+              "source": "Yahoo股市",
               "date": "2026-12-10",
-              "url": "https://www.cio.com.tw/124201/"
+              "url": "https://news.google.com/rss/articles/CBMi8AJBVV95cUxPSF8weHlHaExGUWxRdDk1NklTS21OZXpyeFBELVhXQVlFVnNuY2lVaVpoZ1NYRTF4cVpYenptSXBKSzdyWkprRDBuN0hILXYzaEpkeHc5NEt3Tk92Qk1DazV4VU5NUjFQT1Baa2FWLU43RDZ6VTdUVW1teG84UVBlTUtoTjZXRmduMVF3eXNVcjl0Z1hTRlNfVzNmTlJXaFpQN3BwRXpTeklyNjd6c3puNGxDNkYzS2FBT3NXSTVFelRibHlpWldLWXRFZXNScmhHSk45WjlBaGlsd1dIZDVBYUJINTdBMTR5QW9hakVTRkxGMUJieWdqUl8yUEQ3UTJxSExsanpoYzRnWEY5UUpYT0hva3hYX1pYYzdGbldfeldCb0xFT0tkRnhVZHlMNDA1cmZKYWxRajgzOFU3bm95QTNlZzE3X0luTEJpVmUxUWlMQW5sSXhQVC1FcHR3SDRlYnROWHJSZ0w4TUlHOTNVdQ?oc=5"
             },
             {
-              "title": "Meta 個人 AI 代理 Muse 登台！傳訊息就能購物、訂位、排行程，寄信下單前怎麼把關？",
-              "source": "TechOrange 科技報橘",
+              "title": "英國調查 Meta：WhatsApp 擋對手 AI 代理，獨厚自家 Muse",
+              "source": "鏈新聞 ABMedia",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9lOUNFTmh0cldhazdhQjNIcXdueXhKM21qblZEaXZWYkx5MjBIR3pxY2FSWnQzcFNnemFmcEhjbEdMZjlMcTFHdjVqLXprQnhxSS1VQ3pTQVpiTjRhMXk2dFpPcnhtcE52Snd3ekU5cnBwWlV6Ujk3NU1tYw?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5VVnNaQVRxMWVJV3RCd3dyQkMybFc2dE84UUF0S3ZCVi12aUtudXExTEUtTjdMTHA5QUN5eEt4QmlNSkpXWjRzOWVlTWIzSUtHTEhHUHpZUXYyRDB3Q1lOd0lPMU8?oc=5"
             },
             {
-              "title": "Agoda 成為台灣第一個與 Meta 旗下 AI 代理「Muse」無縫串接的旅遊平台",
-              "source": "Yahoo新聞",
+              "title": "IBM 與 Red Hat 修補逾 1,000 個未知漏洞 AI 代理改寫開源安全防線",
+              "source": "流動日報",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiggNBVV95cUxPbjBPVTlYVEgyTDllMy1HWkNIWjVsZHlpZGNnM3pDbVNmX2k1SGE1OFpHZzNBRGVyUmZXbkEzSWpKTTE5emhLM2wzeDFGSmZ4d0hOal9sUzNoMjh0WEtXVjZvR1BtbU5oTDdVblFjelVuUThUb1dORlQ5N1Y4T3hqZ2JFVlZPYW16OU15WHoxcjROcHFVR0lwTTM1dl8tS04tSTZ1OU9kTEV0T1lQQjdBODEzbTVtcXlaMUhqSGpFc0YzdENMUE1BQmlZUTA0TEVLMW5XaWdhakhSTmt0dURaVjVBZmRZVkFHY2Y4UHFqZzJidVhvT19BWjFPMEhmbF9qYlRINHd5WXVOcXkzZXVIMXNSRWNINXg0YzRSdlk5NWlka2RNWWtZdDVMcjQxN01jcnJJeFllSTRteE9ERkNqazVKTmNWSDZzcmdxU3g4Q1ZlRmtUenNyVXk3aWJuQk9JMDFIcnpYSENRZGlYdEN4ZGtFdmRSODVFQWR0QVBqU3JBdw?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9QVG53c1FoNEswdkFFZDdWSEZ3SHFzWjhDS1RQUVNwQ2pQbXc5M2ZUaHZreF9HOXpYM1pQdEtyMXVOTXpHaVAzMk5JN05nS3I1S0d3MlhQM0J3OHdKbG1RWVFJOEthcVU4RlF3a0RRNlI3YUd4UDhLSmw4V0tFcGM?oc=5"
             }
           ]
         },
@@ -699,7 +699,7 @@
     {
       "id": "TOP-06",
       "keywordId": "KW-06",
-      "title": "出口管制：美國加強出口管制後 彭博：輝達晶片大陸黑市價飆漲30%",
+      "title": "出口管制：輝達財報11大未爆彈驚見台灣！經部急回應：擴大管制先進晶片",
       "sector": "產經政策",
       "riskLevel": "critical",
       "stageLabel": "快速升溫",
@@ -722,7 +722,7 @@
         1,
         19,
         49,
-        58
+        75
       ],
       "forecast72h": [
         100,
@@ -743,49 +743,49 @@
       "perspectives": {
         "intl": {
           "stance": "neutral",
-          "summary": "近 3 日 59 則報導：偏空 2、中性 56、偏多 1（規則式立場初判）。最新：Legal Limitations on the Use of Export Controls for AI Models",
+          "summary": "近 3 日 62 則報導：偏空 2、中性 59、偏多 1（規則式立場初判）。最新：Nvidia and Starlink show why Washington needs more than export controls to keep its technology from adversaries",
           "articles": [
             {
-              "title": "Legal Limitations on the Use of Export Controls for AI Models",
-              "source": "CSET | Center for Security and Emerging Technology",
+              "title": "Nvidia and Starlink show why Washington needs more than export controls to keep its technology from adversaries",
+              "source": "Bulletin of the Atomic Scientists",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQOFBIaDJja04yUlBMTjJwTEt6aFdoaUlHa2QxN3hxUElkQjdGTVlTMUZqcVJUeGlaTjdUXzlxRS1OdlkzNi1mVGNsaHdTZWxiMkl4WHhfd0FlVmhSd2hxT1N1aE4tWEF5N2lmMzlQcWZDOV9lNGx0ekZ4TEdyOWVWX09VZUp2RlBRa2pqTURoRHVlY1RNZl9veVg2SENZRGZqemNlbA?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNOGttdThnSjBib0NxMnVOV3dZM3Rsa1gzVUdpNmNFZnF6RFZGU0YxTXFmNzh3aUNmcGJsN3ZQNzBXMjZsQ3djS1ZZQ21GRlFDT1l4RmhhV1FwUEhVNW15OC0zRUR5VjlyVUVTRWs4Rko0aHhSemFtT0hEZzk1MHJlYUhKcXlDVFN2VEdyVWxiWEVDNk1yV0hzREJNLTRnenN4X0pPMXB5TkYxVFBZWnBON0lvSlBHaWU2c1doVFNfX2JudmlDckhiU3lGRHFoY1lEZ2FtaGxrSUsxSTBM?oc=5"
             },
             {
-              "title": "Export Control Push Gains Steam As Huang Heads Back to Congress",
-              "source": "Bloomberg Government News",
+              "title": "Commerce Secretary Must Explain Chip Export Control Enforcement",
+              "source": "Legis1",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNNDdUZEIwWVQ1QlpocFBxZVVnSndJcHd1Ul9lczk0REZ3cklweWVzRDJOWmRaVFZwb0JpR2FhNGJZWlJjTUtDRnZjUVQ2TDd3Rk1PR2x2ZlFtZDJxRUl6RmZQQnd0VEhSVXVjRGQ4c3NLb3BCUXViOXdWMDZydkRLRFlGZWFrNjluck5mcElIanp6STdBRDBzMEJHRDY2S0Z2ODVpT2R0cTYxNFg2OVgwMA?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5ocTVRd3FQcHBHOUdEUnUxXzZ6RUllZnd6YzhTYWNDN3ZkWC15MTNoNFNnWkNzNWp1Y1NxanE2ZmJQOV83aDFERHRZeHlvUkFFSlQxYjlWV0JmWHBid1pfNHFqM1FZRVJ2Qmo0REVHd3FBc1gwZ0o2YU45SU0?oc=5"
             },
             {
-              "title": "Nvidia Reveals Possible Violations of US Export Controls in 10-Q Filings",
-              "source": "Bloomberg.com",
+              "title": "Gigabyte: Company Has Not Received Any Notice From Nvidia On Export Control Violations",
+              "source": "TradingView",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQRXdrQVhJdFVlZ1REU1ZkQkFYT1YtZ3pSR25VbXlOVWNrVlcweGN0UVNYVkhMZTk4SEhDT3lSSjhZd2tfZEV4WGMzdTZ0c2ZhRWhCRGFldVBVTUphcFU5THJPSUNpUmpMMGxBNFRSNFlBbWx5VnJWd1FwUDQ2aE10a0ktMm0wOU11NmRlanZtUFpQWGlOdEFlOUljNlZnN000WVRxanVMOHVIQkhTM1I2ZWU1ZnVPclpmb0ZVNUlBaF9ocXhX?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPRldkTHg4U2gzYkY4Y3o3Uk9EOXJxOENhUE9WcEVKdG9JRnRWUVVndkh3WnFoZklmS3VXWURzRWlYQm5SZDY3bVRnU2g1bU1rbndma0Ixb1lmX200c002c0loUnZCRkVtbXRWWkNOUy1PZmFHUjZob2RFZi1XUVZxdFlHLTdfb2dLWm44azk1S1hWYnJkelNWeFJhcE1FSEp4cVZ0ai1xNXhhOTZyUUZveDBHeG9WSHh2RXpsaGFoZGJfSHpyUGdwbzh3X01OR0Exa09HRE9mOVlhR1FZSVE0UmlkbS1xcmhvRnFv?oc=5"
             }
           ]
         },
         "domestic": {
           "stance": "bearish",
-          "summary": "近 3 日 67 則報導：偏空 65、中性 2、偏多 0（規則式立場初判）。最新：美國加強出口管制後 彭博：輝達晶片大陸黑市價飆漲30%",
+          "summary": "近 3 日 81 則報導：偏空 79、中性 2、偏多 0（規則式立場初判）。最新：輝達財報11大未爆彈驚見台灣！經部急回應：擴大管制先進晶片",
           "articles": [
             {
-              "title": "美國加強出口管制後 彭博：輝達晶片大陸黑市價飆漲30%",
-              "source": "udn",
+              "title": "輝達財報11大未爆彈驚見台灣！經部急回應：擴大管制先進晶片",
+              "source": "鉅亨網",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFA5c05RRWlwV1RGWDNSeHdwTXM1Nks0MWRlNGNENjdMbTlUejJPT3lxbXVYa1l2SXJVZ3ZRZHBXM2E3WXJiRS1hQlczQTQyZmRi?oc=5"
+              "url": "https://news.cnyes.com/news/id/6675581"
             },
             {
-              "title": "美國打算擴大出口管制 為何ASML示警，可能產生意料之外的後果？",
-              "source": "財訊",
+              "title": "技嘉重訊澄清未獲輝達通知列為出口管制審查對象| 產經",
+              "source": "中央社 CNA",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE5Zb2Ezak1vcUpXYzdPV25fZjBmdW9NcnRJOWxkOEtTbHpjanFWaF91QnRHcjVBcjN6RmJpNGJXRzRFWXNrbGpZMEFDbmpyUnRUV3IySGx0VlJpWXprazRDYWVEZF9RdURaTm1COVNQNXh5eVYzbW1Jdk9aVQ?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBId2p2Zi1aSTBKbzM2U2hDeXROSnF1dG0xaVRiS2c5ZHREQlotN3FFVTc3Z2RwMngtYkxBTmx6OXM1eXhiT0lUMENpTnd3MzRfNk5DVGpIbUNQTlNyQ1E?oc=5"
             },
             {
-              "title": "疑違反出口管制 輝達恐面臨「巨額」罰款",
-              "source": "自由財經",
+              "title": "媒體報導輝達出口管制審查點名技嘉！技嘉重訊澄清：雙方交易未獲提違規疑義，也未接獲調查通知| 中央社 | 財經",
+              "source": "風傳媒",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTFBWNGc3VkNpSVJVLVlubC1UM1NNTktiNGlxM0RySnJIMDU1N2l4X3hJVmljX2pKUnR4bkJLYTBZNVZWZ1laWk1fUV9OMEZYSnh5VG1sQm9OT09aUnJianUw0gFkQVVfeXFMTlB5bnhUbHM2THdRd295T0tycGFyY0ZPR25FSTEtNXlkamRsRXZhWTh0N25UMVdWelh0eENuSUgxc2FJSklKSXhDLTRsSVBSU1I5QzJjNFRsQXdxdUE5S0tNZE5YRg?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1jVFAyTXR4Mzg5U21BQUFTU1ExZUVXY1hYXzJ5N2kzTTExVXg3QU5zZklydVJaTHE3VGNxTlM5STcyWF91aDdXSG9TQ2c5Zw?oc=5"
             }
           ]
         },
@@ -808,11 +808,11 @@
     {
       "id": "TOP-07",
       "keywordId": "KW-07",
-      "title": "綠電與電價：太陽能(000591.SZ)：重點佈局算力儲能，綠電直聯、虛擬電廠、電網側獨立儲能等場景",
+      "title": "綠電與電價：經部表態了！挺「核電重啟」入法：核二乾貯試運完成 核三自主安檢中",
       "sector": "能源電力",
       "riskLevel": "critical",
       "stageLabel": "快速升溫",
-      "velocity": 92,
+      "velocity": 150,
       "impactScore": 80,
       "narrativeGapScore": 5,
       "history7d": [
@@ -822,7 +822,7 @@
         86,
         28,
         81,
-        84
+        95
       ],
       "dailyCounts": [
         0,
@@ -831,12 +831,12 @@
         12,
         2,
         10,
-        11
+        18
       ],
       "forecast72h": [
-        88,
-        91,
-        93
+        100,
+        100,
+        100
       ],
       "forecastUpper": [
         100,
@@ -844,9 +844,9 @@
         100
       ],
       "forecastLower": [
-        41,
-        26,
-        15
+        51,
+        33,
+        19
       ],
       "threshold": 70,
       "perspectives": {
@@ -864,25 +864,25 @@
         },
         "domestic": {
           "stance": "neutral",
-          "summary": "近 3 日 22 則報導：偏空 0、中性 20、偏多 2（規則式立場初判）。最新：太陽能(000591.SZ)：重點佈局算力儲能，綠電直聯、虛擬電廠、電網側獨立儲能等場景",
+          "summary": "近 3 日 29 則報導：偏空 0、中性 26、偏多 3（規則式立場初判）。最新：經部表態了！挺「核電重啟」入法：核二乾貯試運完成 核三自主安檢中",
           "articles": [
             {
-              "title": "太陽能(000591.SZ)：重點佈局算力儲能，綠電直聯、虛擬電廠、電網側獨立儲能等場景",
-              "source": "TradingView",
+              "title": "經部表態了！挺「核電重啟」入法：核二乾貯試運完成 核三自主安檢中",
+              "source": "鉅亨網（總經）",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9MVnJvbDZzYWtYbzZEV0tKLWdtODh0UFZkdHlTYnNLZFZCSGFjbnZXcjNlOXlldy0tNmZuV0ptTTFSbHB2UWJRbjlYeWtldWNtcnkxVXlFckRtQkd4UEhKOHZPZzU0eEFONUE?oc=5"
+              "url": "https://news.cnyes.com/news/id/6675680"
             },
             {
-              "title": "8440 綠電- 綠電需求升溫，再生能源背後有哪些隱藏成本？ - 股市爆料同學會",
-              "source": "CMoney",
+              "title": "AI淨零／ 企業綠電採購量10年估增至近9倍 每度價格約5.6至6元",
+              "source": "中央社 CNA",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBFaUl4WUxXY1V0LTBXMXdfeTdoa2ZjSFJLbFR1MDg2Y2RYOE9PUTJnNmpLNWY3TklqMGtOS1IxTzlMdWVKeTkwU3lUNTJHd2VsYndTbTRIZW8?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5DZVNVa3IxTm45S25ubDYtZmNGQUhiWndCZThHS0ExVENWX3F3YkJWV180SU9HdFFMUzRvZmNKQ3E1V1VUT2t1VlBKUUdrd1hjdEs0dkZsN0ozWGVrTHc?oc=5"
             },
             {
-              "title": "綠電需求升溫，再生能源背後有哪些隱藏成本？",
-              "source": "TechNews 科技新報",
+              "title": "企業綠電採購量10年估增至近9倍 每度價格約5.6至6元",
+              "source": "經濟日報",
               "date": "2026-12-10",
-              "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE5rbm5HVm9Ud1A2WlVxZUtwbHBEMEptUlJHR3RjSGtoM2xsbzBibjUyUUdISzdET3NINm9LTUtuaFZnSDczNzhfZlFwUVptdjdLOHZxU25zZkYxUlFyMV9yX3JnOU9mMlNidVBwVXBiSW44X2xyQVE?oc=5"
+              "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5CTzhvWXY2R2xaQlY4NG1zaW42T1VERGtsQzZXLWNRVFpIV0o2X0RiSVp6dUhjNkU4UGExYzVFWld4X1pMMWVYNkZkdWpiR0paTEF2SGlwMmpNQdIBX0FVX3lxTE5sS0VvVWhmcVVMU2RWZk5OaXBXVjdFVGZxWExTU0g3ZHg5WThSV2xnN3EwZE5pc3RKeVF1VmpJbC12Y0hNVzltREE4VExqdTNIbWNqUV9wc25aMnpqM2t3?oc=5"
             }
           ]
         },
@@ -904,6 +904,1242 @@
     }
   ],
   "articles": [
+    {
+      "id": "ART-c93b804990",
+      "title": "Tesla Supercharging veterans raise $20M to power EVs, robotaxis and AI data centers",
+      "url": "https://techcrunch.com/2026/12/10/tesla-supercharging-veterans-raise-20m-to-power-evs-robotaxis-and-ai/",
+      "source": "TechCrunch",
+      "region": "intl",
+      "sector": "車輛",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Hubber, a London-based startup, is building out members-only sites called PowerHubs, which are equipped with ultra-rapid charging bays that can deliver up to 600 kilowatts of power…"
+    },
+    {
+      "id": "ART-ee33bae2f9",
+      "title": "Uber launches EV charging features to get more drivers to go electric",
+      "url": "https://techcrunch.com/2026/12/10/uber-launches-ev-charging-feature-to-get-more-drivers-to-go-electric/",
+      "source": "TechCrunch",
+      "region": "intl",
+      "sector": "車輛",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "The Charge with Uber feature lets drivers find available chargers, compare prices, initiate charging sessions, and pay for them, all within the Uber Driver app."
+    },
+    {
+      "id": "ART-0854a167fe",
+      "title": "How do you capture a data center?",
+      "url": "https://www.theverge.com/tech/1048448/data-center-photography-stephen-voss",
+      "source": "The Verge",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "A few years ago - before data centers were the hot-button issue they are now - I saw photographs of these enormous gray boxes coming out of Loudoun County, Virginia. The images wer…"
+    },
+    {
+      "id": "ART-b9b0c5e9c3",
+      "title": "The Fed hiked — now all eyes are on CPI",
+      "url": "https://www.cnbc.com/2026/12/10/briefing-room-fed-rate-hike-cpi-nvidia.html",
+      "source": "CNBC",
+      "region": "intl",
+      "sector": "總體經濟",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Thursday's November CPI print could reinforce or challenge the Federal Reserve's hawkish stance."
+    },
+    {
+      "id": "ART-eb1364fb5c",
+      "title": "AI 搶電大戰何時降溫？法人點名 2029 年為關鍵分水嶺",
+      "url": "https://technews.tw/2026/12/10/ai-power-race-cool-down-2029-turning-point/",
+      "source": "科技新報",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "AI 資料中心面臨電力供應瓶頸，不過，法人認為，併網制度改革、既有發電機組簽訂長期購電協議及替代供電方案陸續導 […]"
+    },
+    {
+      "id": "ART-ed2eb8592a",
+      "title": "創浦擴大台灣團隊！與 ASML 深化 EUV 合作，技術藍圖直指 8~10 年",
+      "url": "https://technews.tw/2026/12/10/trumpf-taiwan-patrick-kemnitz/",
+      "source": "科技新報",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "全球工業雷射技術領導廠商創浦（TRUMPF）今（10 日）舉辦媒體交流會，談到 ASML 今年擴張快速，台灣創 […]"
+    },
+    {
+      "id": "ART-d4226a34c7",
+      "title": "首次突破千萬輛，中國汽車 1~11 月出口量年增 62.4%",
+      "url": "https://technews.tw/2026/12/10/china-auto-exports-exceed-10-million-up-62-percent/",
+      "source": "科技新報",
+      "region": "domestic",
+      "sector": "車輛",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "中國汽車工業協會最新統計資料顯示，今年 1~11 月中國汽車出口量達 1,030.3 萬輛，較去年同期成長 6 […]"
+    },
+    {
+      "id": "ART-564018ef28",
+      "title": "衛福部揭醫療資安韌性轉型4大布局，就算醫院遭駭停機4周、也要能持續營運",
+      "url": "https://www.ithome.com.tw/news/181212",
+      "source": "iThome",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "醫院遭駭、資訊系統停擺，能持續營運多久？衛福部資訊處處長李建璋今日（12/10）在醫療領域資安韌性轉型說明會上，揭露醫療資安韌性4大布局，包括在北、中、南、東設立4大資安韌性中心，要建立區域聯合監控機制及國家級資安日誌資料湖；再來是借鏡美國經驗，訂出基礎、進階各10項資安防護目標；以及透過3大指引及演習，來強化全院應變能力，並規畫院內資安人才培訓與證照機制。…"
+    },
+    {
+      "id": "ART-cfab38a262",
+      "title": "英國央行找來各大金融機構CEO推動四大韌性工作，AI資安威脅和密碼敏捷性都是重點",
+      "url": "https://www.ithome.com.tw/news/181211",
+      "source": "iThome",
+      "region": "domestic",
+      "sector": "總體經濟",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "英國今年下半年發生多起大規模金融事故，從單一英國銀行在多國的網路銀行與行動銀行服務暫停，到多家大型銀行的轉帳、支付服務當機等。英國央行在12月2日召開第一次系統性韌性委員會（Systemic Resilience Council，簡稱SRC）會議，由兩位英國央行副總裁帶頭，找來20家核心金融機構CEO，訂出四大韌性工作目標。 像是7月27日，英國多家主要銀行…"
+    },
+    {
+      "id": "ART-1ceffa1a94",
+      "title": "技鋼啟用旗下首座AI算力中心GAIFA，跨足GPU算力租賃市場，下一步鎖定桃園以南布局",
+      "url": "https://www.ithome.com.tw/news/181210",
+      "source": "iThome",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "技嘉科技旗下技鋼科技於今天（12/10）宣布，位於新北市土城產業園區的首座自有AI算力中心GAIFA（GIGABYTE AI Factory Accelerator）正式啟用，由技鋼負責研發設計及建置，子公司技算力科技負責營運，提供裸機及GPU算力租賃服務，未來還將推出容器化運算及大型語言模型（LLM）服務，並規畫在桃園以南尋找新的算力中心建置據點。"
+    },
+    {
+      "id": "ART-35180273be",
+      "title": "英國發布國家資安行動計畫，將以AI代理人防禦網攻並建立失控AI應變機制",
+      "url": "https://www.ithome.com.tw/news/181209",
+      "source": "iThome",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "英國政府於12月9日發布《國家資安行動計畫》（National Cyber Action Plan），預計於2028年前落實逾40項措施，以對抗網路攻擊、強化資安韌性及促進資安產業發展。英國將與資安業者合作，運用AI代理人執行資安防禦工作，並成立專責單位，處理失控或不安全的AI代理人系統所引發的資安事件。"
+    },
+    {
+      "id": "ART-50a2579b6f",
+      "title": "AI伺服器帶動營收近翻倍緯創、廣達獲利走勢卻大不同",
+      "url": "https://news.cnyes.com/news/id/6689515",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "AI伺服器帶動營收近翻倍緯創、廣達獲利走勢卻大不同"
+    },
+    {
+      "id": "ART-300216332d",
+      "title": "台玻11月營收56億創同期新高 年月雙增+外資轉買今股價鎖漲停",
+      "url": "https://news.cnyes.com/news/id/6689410",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "台玻11月營收56.83億元創單月新高，月增2.1%、年增57.58%，前11月營收476.9億元、年增25.95%。 受AI伺服器、高階玻纖布出貨增長帶動，台玻11日股價亮燈漲停64.6元，成交24.16萬張。 外資連6賣轉買、投信連2賣轉買；公司擴產Low DK、T-glass。"
+    },
+    {
+      "id": "ART-ba5fd365a7",
+      "title": "Fed升息1碼不夠將加碼！台股恐再探底？野村曝3大築底訊號 點名AI「新主角」",
+      "url": "https://news.cnyes.com/news/id/6689397",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "總體經濟",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "Fed 昨升息1碼，2027年底利率中位數上修至4.6%，高利率環境將續壓抑科技股評價。 台股評價已回落至14.2倍、融資市值比降至0.32%，10月上市櫃營收6.86兆元，築底訊號浮現。 野村指GPU租用價11月後回升，AI需求未降溫，資金聚焦ASIC、電力、CCL/PCB等供應鏈。"
+    },
+    {
+      "id": "ART-3f2205fcc6",
+      "title": "營收速報 - 高端疫苗(6547)11月營收1.02億元年增率高達191.45％",
+      "url": "https://news.cnyes.com/news/id/6689324",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "生技醫療",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "營收速報 - 高端疫苗(6547)11月營收1.02億元年增率高達191.45％"
+    },
+    {
+      "id": "ART-4153a911c7",
+      "title": "中鋼11月營收創31個月新高 美國資料中心、基建需求強勁",
+      "url": "https://news.cnyes.com/news/id/6689273",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "中鋼11月營收創31個月新高 美國資料中心、基建需求強勁"
+    },
+    {
+      "id": "ART-35d056777d",
+      "title": "輝達複查台灣出貨經濟部證實已聯繫",
+      "url": "https://news.cnyes.com/news/id/6689276",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "輝達複查台灣出貨經濟部證實已聯繫"
+    },
+    {
+      "id": "ART-8e786e08ba",
+      "title": "中鋼構訂單能見度達明年Q4 科技廠房擴建需求未來2-3年不停歇",
+      "url": "https://news.cnyes.com/news/id/6689224",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "機械金屬",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "中鋼構訂單能見度達明年Q4 科技廠房擴建需求未來2-3年不停歇"
+    },
+    {
+      "id": "ART-73c190adc8",
+      "title": "台塑：為擴展業務需求向台朔重工購置設備 預計斥資3.57億元",
+      "url": "https://news.cnyes.com/news/id/6687370",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "石化材料",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "台塑：為擴展業務需求向台朔重工購置設備 預計斥資3.57億元"
+    },
+    {
+      "id": "ART-b2c3416312",
+      "title": "輝達財報11大未爆彈驚見台灣！經部急回應：擴大管制先進晶片",
+      "url": "https://news.cnyes.com/news/id/6675581",
+      "source": "鉅亨網",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "輝達延遲交第三季財報，首度示警台灣部分出貨恐違反出口規定並面臨重大罰款。 經濟部表示正聯繫輝達釐清，台美已建出口管制合作機制，數起疑似違規轉運案已進入司法調查。 經濟部研議擴大先進晶片及伺服器出口管制，並要求業者加強盡職調查與合規管理。"
+    },
+    {
+      "id": "ART-dabf207001",
+      "title": "經部表態了！挺「核電重啟」入法：核二乾貯試運完成 核三自主安檢中",
+      "url": "https://news.cnyes.com/news/id/6675680",
+      "source": "鉅亨網（總經）",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "high",
+      "stance": "neutral",
+      "summary": "經濟部支持院會通過核電三原則入法，稱依「核安無虞、核廢有解、社會有共識」穩健推動核電重啟 核三廠再運轉計畫已於9月經核安會審查；核二廠室外乾貯設施完成試運轉，待核發執照後作業 核廢最終處置已成立專案辦公室；經濟部同步加速風電、光電及地熱等綠能，擴大企業綠電供給"
+    },
+    {
+      "id": "ART-af36ba5322",
+      "title": "從光電跨進半導體，山太士(3595)靠探針清潔、抗翹曲等材料配方破解先進封裝與測試難題！｜豐雲學堂2026 年 12 月",
+      "url": "https://news.google.com/rss/articles/CBMivARBVV95cUxOanhLdEcwSldTTVZrRGwzTHlEUE5mZWlBa2R4S3o4Wk9XV1BHb2xyWWxTRWNQTUxKTVlBaVBBMzRxeEFJUnVoakdVYjBVOENPbzBTSVZDd1k0NHgzZW9mT1FULU44VDdteFBreEJSaXViYU5RdnVlYzNIOWIxX3ZqMGNTM1ZQNV9DejVhOGE3SUpTV0NKZzVjUWsyRnRLTFF3WVh5ZTY1Y3d3T05JX1dCSTJiUFJ1TEZzd1IwZnBoeVRobDdqSjlmMGMxWHowNkhQbEQ4MmY4N3FYZV9vQ1V4dkFKSGo1VkNCMEFZZTNOc3lMcHVuQTFhbG9tamNBVGFfQ1dWSHE3WEVwd1dpUTNLdG9ZdzNvR3hUWEpVd18xTkpLM3E1SzNWRUZnRS1WMWx1VW1vUUpOTkQ0cHBObVJkV3VmcE5aM1JrUW56X0VvaFhLcXhCNUYzQzRtSWR4UWVCNkUxQl9NcE9VMHVJeUY3aXB0V2dBcUZIWjd2ZDlNYkxobUhPWjdqTnB3OHlzZG1VNmZJdVFzaFR2SlFSSVJyYTgwbU41NHg5ekhrY2c3M196czI0c3VCeElDSXJ2eGlaelJmbE0xendxMGM3emRSYjFRc053NXlNYXcxNWFRTUZRNGEwREpCUmhfUGxVQUFDcm5CckY4U3gyMmpjc2JCY0lVM0I4cXRrRUw1R1hXbmREV0JqQ3p1MTZfQzZzcENYR2k2OTBvcTdxT0VaRl9Cb21ZMzlCVTZsNERlSA?oc=5",
+      "source": "永豐金證券",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "從光電跨進半導體，山太士(3595)靠探針清潔、抗翹曲等材料配方破解先進封裝與測試難題！｜豐雲學堂2026 年 12 月"
+    },
+    {
+      "id": "ART-e2bd2eb320",
+      "title": "先進封裝設備產業｜2026年需求上修，2027年進入量增週期 獲利看交機與驗收",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE9UUDZHdE5sSXNPN2hXdkFCczdiazZaN2ZIUTdmVlpGdUZLSWZOOGxHMEhzZjMtUmozN2tBNnpXeTYxTTJESThodnRSdUpOREd6ZjJURFJB?oc=5",
+      "source": "優分析 UAnalyze",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "先進封裝設備產業｜2026年需求上修，2027年進入量增週期 獲利看交機與驗收"
+    },
+    {
+      "id": "ART-cb1726e9c0",
+      "title": "【即時新聞】Amtech Systems(ASYS)受惠AI先進封裝強勁需求，積壓訂單翻倍並祭出2500萬美元庫藏股",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNRWNTZ25Vd19wYnNPOTVGZVFSTEZjVElKMGFjU1NTc0xxeC1fQTJ5LWtfZzNaMWNwblN2YU9zaDZOeGpoSk1xd1ZqU2VDVU9kcGJIYW9NQWpSREJMS0hBcFhmaEFQb04xbndBM01YUEJuaGRhNlJWanNwQnZFdDBiYU0tMlZGTnRqdVg0RHhhUU0?oc=5",
+      "source": "CMoney投資網誌",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "【即時新聞】Amtech Systems(ASYS)受惠AI先進封裝強勁需求，積壓訂單翻倍並祭出2500萬美元庫藏股"
+    },
+    {
+      "id": "ART-cd0f7a34e1",
+      "title": "台灣扮關鍵角色！創浦搶攻先進封裝 看好CPO未來5至10年成長",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOd01mcVF5NWc0WjA2OFlFcy1DMGFJYUdaaERxSXVrdGxfUHlRR2tTMmxFNUltZnlqeXZiaFB1Nl9pYnYwN05HOEY3QWRzbzgwVGM0TG9jNGVBQUcySXVVY0tuaDNWbjBGWjIxZ2ViNEdYOWtCTHk1bW9sd0FQY0UyYjFn?oc=5",
+      "source": "壹蘋新聞網",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "台灣扮關鍵角色！創浦搶攻先進封裝 看好CPO未來5至10年成長"
+    },
+    {
+      "id": "ART-405a0a6894",
+      "title": "家登11月營收逼近10億元創新高！產線全面滿載 韓系大客戶明年先進封裝訂單就緒",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1CNG5nWG1sb1VRRHU1TDN5dHAyVlNfWWh3OEg1ak03ZzNqdDE4NUFHVmlhZ0Y2U3E5MlVnUUFrVEdmZy03SWxTTXlCVHpjT1NUeVA0?oc=5",
+      "source": "鏡報",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "家登11月營收逼近10億元創新高！產線全面滿載 韓系大客戶明年先進封裝訂單就緒"
+    },
+    {
+      "id": "ART-a066324c85",
+      "title": "Universal Quantum Joins Japan’s Advanced Packaging Project",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPOTd4RTJfMF9ERGdWSjBaM2RQMEVEZ29oUllTUWlLYVItank1bG1HczVCNFJGcjFFREp0SXZRMDNZTXNsS1VIMzRyUS1abkVsa0lXaG1nenVGaFp6SmdWRzhUc2RIZTN1ZTFJRDR4ZkJzNTNBNGNCLUlJZV84Rk1faWtuZVlTMWpZYTJhSmJ4cUpQbUxTWUhF?oc=5",
+      "source": "The Quantum Insider",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Universal Quantum Joins Japan’s Advanced Packaging Project"
+    },
+    {
+      "id": "ART-a06c378ebc",
+      "title": "Nightfood Holdings Inc. (OTCQB: NGTF) Ramps Up Production Efforts to Meet Increasing Advanced Packaging Demands",
+      "url": "https://news.google.com/rss/articles/CBMijgJBVV95cUxOdFhoRWRxNGZlT1B4U00teGM4ZlZNeVlIV2dQdHBsSzJpMEdVVFdQZE50emNLeGhkb3N0V1pZSXFYNnFXQlA1d25zbzhIT0pxYnVsR2RnTE1ZYkQwVldHdnpIWVRjWndEQWEzZll5aDZSZElFeHJQdG5FUmF5Y2hxTUxfVXZtVFBhWlhGa0JDRjM3QWhaaml1REMyQ2RPUDlQWDRfWXJ3ejRMNGNpXy1FZ01wYXlsX0VTT3Jhbi1YTVpmZnJXb3NrbjQ5SHhhZWI5TU9sY1hIQjVVNmp4QTdvVUJzVmV4RGFJRWcwOV9HQnZyVFZmVTN1dTBnLXROUEFyV0I1SHJMdk92UTJDY1HSAZMCQVVfeXFMTjlPeWtOenRIbU5zNS1OWmlDOXRFcW8xU1FzYS1GeEduT0U4cER5UWdQcHdtTEt1YWpkUk9LS2JCaWNZemF3SlBrYjBJMDZJNU9pNWFiR3d6WDBhZ0VIbzVLWVpHYkZtek5ybXlpZDlhNmJSRmxqbGhIeVlNalRtcHFIWFJRS3pxTHVvdVZaNXVOOHRfdGplVkdMX2FsY2k2SDRiUUVUZTNYQ1lhVmcwTTBjSFNiRHhsbUMzRmMzWS1Pd25Bd3JUdHdZblJ2TmZmbTJuWU9GNlpjNHhBWk1yNWpRWnpIekRLbVFJczJ5Yy1aaFRIYnd3eWEzbW5iN2lIbUxOVFNMMXJSWnVXU3hzdWQ2ejA?oc=5",
+      "source": "The Manila Times",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Nightfood Holdings Inc. (OTCQB: NGTF) Ramps Up Production Efforts to Meet Increasing Advanced Packaging Demands"
+    },
+    {
+      "id": "ART-7f32c1debc",
+      "title": "【即時新聞】天品AI液冷訂單發酵，11月營收0.94億元年增翻倍衝高",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxQSW9EVmVhUDlaXzN3aEFUSDdkeEdaLVF3NjBfRVNxYzNra19ZNlpieDhkX3FMdE92czllMHprZGx4SjFVb2JhVFhaeS1xVlRSR0lmb1F3Zmp2TUFpYkhjVERQcFE4SlRkdmRwR0dSbnNwWk0tT2VUd2RYRnF2dFNUbnNyR2p2aDZ0MmVUTVpsQUw?oc=5",
+      "source": "CMoney投資網誌",
+      "region": "domestic",
+      "sector": "電子零組件",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "【即時新聞】天品AI液冷訂單發酵，11月營收0.94億元年增翻倍衝高"
+    },
+    {
+      "id": "ART-84d5354788",
+      "title": "維爾利(300190.SZ)：陸續推出了液冷系列樣機產品",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5uZnp6UXh1V3BpYktFTHI0Zmt3ZTFSaWN6S0dQR0ZVM0oyaVNKdEVsNk1FRGh1QzlLdzFNWFd3eElna2d4RGY0a2tZeFR6ck9Vcm5Hek9QVk5jdk95djNHS015ckpSWTZfLWc?oc=5",
+      "source": "TradingView",
+      "region": "domestic",
+      "sector": "電子零組件",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "維爾利(300190.SZ)：陸續推出了液冷系列樣機產品"
+    },
+    {
+      "id": "ART-75670f6e7c",
+      "title": "【即時新聞】天品11月營收飆增117%！AI伺服器液冷潔淨訂單大舉挹注",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPNlc4TWxtcWlLR3U3STJUdHA4NzRGMXhHdXg1RG5fazF1ZXRDQVpQQjZNU3AzaTAtZ3lkRGExMG8tcERBbUdQM1FYQUR0RmMteUswNjgwQk83OG5FUlVkZHZnanhVa2xvWHpyb2RhTnVpT3VpNmVCNXdrTm12c2VJUFR5SVMteDd5M1ZDb0NEY2w?oc=5",
+      "source": "CMoney投資網誌",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "【即時新聞】天品11月營收飆增117%！AI伺服器液冷潔淨訂單大舉挹注"
+    },
+    {
+      "id": "ART-61399ed0be",
+      "title": "Delta Electronics November revenue hits second-highest ever; liquid cooling tops 2025 full-year",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPTlByeElYaW9ldllXV2FXTXNuSUp5Skw0ay1icW9TYS1zR0hISjF4emxkVkpTVmZhS0hFbkZSZWZVVFJGdmhFNi1kZjlTWlQ1V3dVQ0s1V3lHLXdIbEN1R3pmRjZsVXdrbUVaUGtDYmFJX2hyaUdxdE1mN2V1NjkxV1NtSFRXdlhnR1VpVzJseXJWYmFTRE5wVzdEdl8?oc=5",
+      "source": "digitimes",
+      "region": "intl",
+      "sector": "電子零組件",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Delta Electronics November revenue hits second-highest ever; liquid cooling tops 2025 full-year"
+    },
+    {
+      "id": "ART-a083384c47",
+      "title": "Managing the Heat of AI: Asia’s Shift Towards Liquid Cooling",
+      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNTjlpWFotdWlMNEtyMzFNY3hvSVRuM0pyRlFpWTlUNTNBYmUzNF9XZWx1bG53MjdPSkwxdHhxbWJZMXN1bFhHck5ubWd4Vk41LXVIMmxHNUxpb0ZCaHR4WXAwS0dYYUhSQnQ3Z1BPUWNkNGpKSkllVWxQYjlwV2p1eDhybmgzQ1BCY1J2YmkxRkZVdHV5d1plbWJnQlJQSUw4Y3dJZ09rSXVMT2R5X3RDUXFWb0FvdTRQaTJKUnJEZw?oc=5",
+      "source": "Telecom Review Asia",
+      "region": "intl",
+      "sector": "電子零組件",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Managing the Heat of AI: Asia’s Shift Towards Liquid Cooling"
+    },
+    {
+      "id": "ART-3ded7c17cf",
+      "title": "Cooler Master & Aleria announce strategic partnership for data centre cooling infrastructure",
+      "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQWnRLVEN1RENxZDNobDYzSUFiUXdmMFRlRW83LVB4UGxDbjRtZXFGQzg4UGdBR1Fkd1c1RkM2VEo3SVZIcm1QZ0hvMEdkYXRTR0JLaU5kcjJtZzRldFE5a1djSTlQWWRhTXJWVkhpSFphUGVNR0hUT3FNdWxEdHMyMHdNR0hzdUJ2UHBEOXhna05JNzVqc19ZUFVRdnh4VXNha3ZOQ2RsLXpjMkhhUGsyTUhJTURWVlpVSVlzVDdvMTNKb0NJYXI5cDBR?oc=5",
+      "source": "Data Centre Solutions",
+      "region": "intl",
+      "sector": "電子零組件",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Cooler Master & Aleria announce strategic partnership for data centre cooling infrastructure"
+    },
+    {
+      "id": "ART-2cbdc9f6c9",
+      "title": "【即時新聞】頎邦矽光子訂單旺到2028年，10日股價強攻漲停140元！",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNbUM5cHhEX3ZlMGpmT3g2R3ZpbjV3dVVYeXpSZHE3R2ZoT2Z0NURWZlZ5aHpVSkZMOXlXdXQ2eG9ZTy1nTDZkdEhXeWdJQnJYX2Rfbm9Rd2JMNTFrLXVsOFJIRi1KVHRTRU1XRUxFYllBWVV6aWtxUEVFNWlpOHFyTUNsMGtEemtNRDFETWY3OFc?oc=5",
+      "source": "CMoney投資網誌",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "【即時新聞】頎邦矽光子訂單旺到2028年，10日股價強攻漲停140元！"
+    },
+    {
+      "id": "ART-6ecf0a707b",
+      "title": "GlobalFoundries secures $300m CHIPS award for silicon photonics",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPLWkxUF9adnFWZjQ2WTZsYjNuU2hvbmgwX2pDWFpDUkZYTnJNekNXYkNLMzVvZmJsTFJrcFU2S2J3cVYyem1OQlRZZEhDOTJIdkxqeTVZSFU3ZlBiMFU4Nkx3YVBoR2pLOTJSRDhvbXJVZDh0R240QU9kemYxc0lwRFpUZDFkUk5mNmVVRFVxZ19KbFItNEpXZHhfVFVJMWx3cGc?oc=5",
+      "source": "Evertiq",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "GlobalFoundries secures $300m CHIPS award for silicon photonics"
+    },
+    {
+      "id": "ART-56d6486ec3",
+      "title": "PsiQuantum and GlobalFoundries expand silicon photonics partnership",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPd3NyMEI1a3p3TjRRZ3pYNW1Zbm83bTEyVWhuTnVyZmJBSXlxeFhlTlpzaDlYQVpRdVNpUHlTenM1LXE3Y2VfWERHeDJsTVJjQV9iQ1RLcm9fNGJobU9iR2tHOThERzlqWjVFS1VxYk5KdThoVEJVaG1LM25iUW1wWVFtby1uTXlFTjRLUXp0aXdSdU5mbHNfeHdlaHUxYkxFdUE?oc=5",
+      "source": "eeNews Europe",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "PsiQuantum and GlobalFoundries expand silicon photonics partnership"
+    },
+    {
+      "id": "ART-dd32762617",
+      "title": "GlobalFoundries Lands $300M From Dept. of Commerce for Silicon Photonics",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQNTdObndrR016YUx2ZVc3MnFiMTBTQ2d0M2x4VTc1dXo5NFZrV1VMemFrS3FTWFRTVFFHNllxNUpCLTNzQkJnU1hUcUZPdmRZaTNfOXNBSFhsbllaX2t5aTRlVzVzTzBhOGV4YVNnLVBkdmJfRGFYb0hTRVRYM0RBZVVQcFZiUDlX?oc=5",
+      "source": "Photonics Spectra",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "GlobalFoundries Lands $300M From Dept. of Commerce for Silicon Photonics"
+    },
+    {
+      "id": "ART-098f7a0661",
+      "title": "Silicon Photonics Debut Year: Game-Changing Opportunities Unfolding for the Domestic Chip Industry Chain?",
+      "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1RVXlhX3dPT1c1TnBjOWs5UEhEVElZNUthSm91TnZMNE14c0VMMXc1RHAzZUxpUEJFTEhobVkxX0lnZ2hwM2lEX2FEYjhtUThXcEgw?oc=5",
+      "source": "eu.36kr.com",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Silicon Photonics Debut Year: Game-Changing Opportunities Unfolding for the Domestic Chip Industry Chain?"
+    },
+    {
+      "id": "ART-f31a7047d5",
+      "title": "Tower Semiconductor: Silicon Photonics Optimism Builds As AI Demand Surges (NASDAQ:TSEM)",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNczBqZHd4VFdFUGJhbDM1YndjaDU4WkN4dGwzeHJpZ0RPcG96b1pNcm11MFV5UUFsWUk0bUV0TWhMNWVXeW14a0pzR1d5ZWp1am9uRGI5VXRkdzRsdnVBbE5ESk9SN1o3XzlFRFB6TnN5dnlOQzBWbjBkWUlYaFgxMUNWenE4NEtCVmpkbW5wQVhpTF93UzVvYWZWVEdNTmVrekxQX2JCRGZUMW5jdTVkMkdaMVk?oc=5",
+      "source": "Seeking Alpha",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "Tower Semiconductor: Silicon Photonics Optimism Builds As AI Demand Surges (NASDAQ:TSEM)"
+    },
+    {
+      "id": "ART-c70d93a75a",
+      "title": "企業加速導入AI代理 十大模型監控工具成防護關鍵",
+      "url": "https://news.google.com/rss/articles/CBMi5gJBVV95cUxPV05DSFU1LXJpbldEM3l5S2w4Vm5MbGFFOG8yRGZCSUE3Zkh5SzRNS2YyUm5valZqQWhvUjVGcUo4OEdzaFBjcWQweGp3Ni01dW9idHVpU1licWZnUXp3UFp3cEtNek94TEdsZk1tWGN0U1RqZzFDTXRROW1OZ3YtdllrTXBxdWxJTnZrQVhxUURqZlh3Q01ncndtZ2pubXluV0diVTNKOXMwT0RhNm41TXBCbjhXcncwQUlUc2NtU1N2VmQycW80cE9mcUkwUmlTbUZCLWhJTTJPWEE3a3lqbV90MDRMTjZKMjdHSTdxOXBXX2wzLV9fa1FuVlhNWFFkblVZYWtyN1YzNXpJbzlFaUt0MnBZc2tXUjY4Ukx2TzlSZmo3QTM4blotZ1U4ek4xOExYejNhd3RmdTktQVBMaWgtcVJZUENhZWpCMlA4c1prY0FmWTY2UXdwcFF5QU11bDY5cUV3?oc=5",
+      "source": "商傳媒",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "企業加速導入AI代理 十大模型監控工具成防護關鍵"
+    },
+    {
+      "id": "ART-9e399bf321",
+      "title": "AI 代理商機大爆發 研調估 2030 年貢獻生成式模型半數營收",
+      "url": "https://news.google.com/rss/articles/CBMi8AJBVV95cUxPSF8weHlHaExGUWxRdDk1NklTS21OZXpyeFBELVhXQVlFVnNuY2lVaVpoZ1NYRTF4cVpYenptSXBKSzdyWkprRDBuN0hILXYzaEpkeHc5NEt3Tk92Qk1DazV4VU5NUjFQT1Baa2FWLU43RDZ6VTdUVW1teG84UVBlTUtoTjZXRmduMVF3eXNVcjl0Z1hTRlNfVzNmTlJXaFpQN3BwRXpTeklyNjd6c3puNGxDNkYzS2FBT3NXSTVFelRibHlpWldLWXRFZXNScmhHSk45WjlBaGlsd1dIZDVBYUJINTdBMTR5QW9hakVTRkxGMUJieWdqUl8yUEQ3UTJxSExsanpoYzRnWEY5UUpYT0hva3hYX1pYYzdGbldfeldCb0xFT0tkRnhVZHlMNDA1cmZKYWxRajgzOFU3bm95QTNlZzE3X0luTEJpVmUxUWlMQW5sSXhQVC1FcHR3SDRlYnROWHJSZ0w4TUlHOTNVdQ?oc=5",
+      "source": "Yahoo股市",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "AI 代理商機大爆發 研調估 2030 年貢獻生成式模型半數營收"
+    },
+    {
+      "id": "ART-675c243ec3",
+      "title": "英國調查 Meta：WhatsApp 擋對手 AI 代理，獨厚自家 Muse",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5VVnNaQVRxMWVJV3RCd3dyQkMybFc2dE84UUF0S3ZCVi12aUtudXExTEUtTjdMTHA5QUN5eEt4QmlNSkpXWjRzOWVlTWIzSUtHTEhHUHpZUXYyRDB3Q1lOd0lPMU8?oc=5",
+      "source": "鏈新聞 ABMedia",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "high",
+      "stance": "neutral",
+      "summary": "英國調查 Meta：WhatsApp 擋對手 AI 代理，獨厚自家 Muse"
+    },
+    {
+      "id": "ART-9cda09cb83",
+      "title": "Meta AI代理Muse登台！功能、費用、使用教學一次看- 科技新聞",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNSHVLWEZTZXhCUVVPaFRYMGhpdTF6WUluVllod2hyLXNoRUhXaERVaWsyUk02UkhKVjFobl9OUTBERUdqU1Jyd2VEeFlhdTFSWkRXTTdvbVNHd1FKWm9WbE93VlV2MlV0ZFdQd2NlTF9ybmk1SjVtYjdjYTF1MWF6NzVscTBUUnNmZjRZSA?oc=5",
+      "source": "PChome Online 新聞",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Meta AI代理Muse登台！功能、費用、使用教學一次看- 科技新聞"
+    },
+    {
+      "id": "ART-8d85d6a987",
+      "title": "IBM 與 Red Hat 修補逾 1,000 個未知漏洞 AI 代理改寫開源安全防線",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9QVG53c1FoNEswdkFFZDdWSEZ3SHFzWjhDS1RQUVNwQ2pQbXc5M2ZUaHZreF9HOXpYM1pQdEtyMXVOTXpHaVAzMk5JN05nS3I1S0d3MlhQM0J3OHdKbG1RWVFJOEthcVU4RlF3a0RRNlI3YUd4UDhLSmw4V0tFcGM?oc=5",
+      "source": "流動日報",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "IBM 與 Red Hat 修補逾 1,000 個未知漏洞 AI 代理改寫開源安全防線"
+    },
+    {
+      "id": "ART-26f7f734b7",
+      "title": "保險比價導入 MCP 技術 AI 代理無痛比價下單免點擊螢幕",
+      "url": "https://news.google.com/rss/articles/CBMi4wJBVV95cUxPQUViOEFGUnVrZzl6OS1uaGVra3NKTmRxajBNSEs2c0ozTXFXcWVqVmt5VFBpc191TzBvVWhob09Za1UzYlRvSjM2R19mdlVmdGREdmx3eUxuMXJqNDQ5RUpYUFVkSUcwcUM5WWo2TW50bUNjNnBxTXNmRVB3ZXBPMnYtSWlDUGxCMTEwRmFQZHZzYTJCMW54b21KZGxqMkQtVkFHMkdaSzlLUHRuUXA1SHZrbE5xcXdGaGtHM1lURjlOazlqeHh4QVktaXBkMGlnbVVxbEd0eWUtdU4xR2FhN1pmdWk3UlJVd09RWm01dnNLMVU3T2Y2QUFSNERDajVtQ2FmMGR4QUNNYmNncFNwblJsdUl6RWRnY2ZqdDFITDJETTRCYy13Ui1PYkhRZTJhVjlHaWZ2X1ZVTm9nYWV1MkFZRTBGbjQ2SUFpR1dpa2h5YUM5WXBPTWJQWS1jT3d2RDhj?oc=5",
+      "source": "Yahoo股市",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "保險比價導入 MCP 技術 AI 代理無痛比價下單免點擊螢幕"
+    },
+    {
+      "id": "ART-44f4ac7ed2",
+      "title": "企業部署AI代理遇資安瓶頸 研究指六成防護機制可重複利用",
+      "url": "https://news.google.com/rss/articles/CBMilgNBVV95cUxOcTVqY3dVZ2s0TUxuaXhrUVdOdkFKSjU1bG4zNE52Nl8zN1ZUTF81Yzl0LVVPZU9OX2MzVGxrWlBTTDY1Vk51MUZxdXdmR2loQ2xVQUhhTm03UUFsaW9nNkprUVltRHFlZUxyaGpBSGFJbnVObEFiTjdlQi0wQzh6Tmstb1ZkU0RlVzNFVWZvMTduRTcyUXZGSndadl8xbHZldzlZYlZvc01BUVZJOUptRERzTDJoSV9US2ZQeG1pdWpaaFBNRUtDWTZDQ01uMHJoMTBKVm5PSzBvalpiQ1ExNzZJLUtZdHMzZ2tYclRxakU5ZmxZVkl6NmZiZzNXcHVBLXB0MmpIaHFpaUpvVVc2MzhkemJwOGstY2FLRldxQ1JwM3dTOU5fSGpYVWJmbEdnUHVIek9pR0hYbGk3SnU2blNpMVQ4eXlnX0dsczByb3VBYkVtcWQ2RFNjRk5aVFlHRGNnUGpUWjFaSDdBS1pDdFVzM0RFdmhrMUt2Q1lLMzkzSmRlb21oWGxHUEhqNVh2Q3dKaVRR?oc=5",
+      "source": "商傳媒",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "企業部署AI代理遇資安瓶頸 研究指六成防護機制可重複利用"
+    },
+    {
+      "id": "ART-afa67d94ee",
+      "title": "解析／從Meta Muse登台看AI代理戰局：電商與隱私業者的權限牆攻防、蘋果與各巨頭下一步？",
+      "url": "https://news.google.com/rss/articles/CBMikgRBVV95cUxQaHBvck9wZ0VMLUxvM2d3UjJlZHM0X0FGdC1xUFYzb0s3UUM3X2ppbkdya3ZlVExGTUxDUmNYWVQwYlQ5aGhybEJiM0FPN0NqaXczd1hyME1NMTh6Z1NnbnhndkxoYmhNa0NwbWlFdmo5X1JUVnhSdjhTd2VvWlF6Z09OYmZTdEdkQ1ZfdHpqaVdlRjBfbnlXODBKdGQwd1lSQlBMaHlkVDdGMEdlaG1EOTk1YWhRNHVna0xhV2tjWHowdVBENUM4RV9CbDgxMGFid2lwVmstbHBxOE93M096Rk9YTjhBVEFzeFNqZE40YTJEV2dxSmEwNVN6LTBfajRLVWNpdzk1ZXNIVVF5bmx1X0xPa2pQbVAxMFpjTmZYSTBldy1tQjc2YXljeWQ3XzBDaTQwbnFnSURYYlpPcHBWNHVYQzVZeFZPUE5YYVhEeElleWlubVVxUGVfNWdlVjhucklVSGNMRnVyMkhJMjBQY3F6U1BIbUNPX09kaTExM2hVOHJDdF9ZR0NVNm5IMkpIbTJVUTJTRWVDcFRHYU5qckxGaFRIVkU0c0FYT0ZXUkZaTFdQNmlOUDZJWWJXNGdIWmFZYkpaVXp6cDVrRmUyZWpZb1d0akVRYklkZ0dlZFFaQnZaN2ttU2lDYkYxYmI5ZDhIWVFuUjVUUHlDN0hHazRHVEdRdFpNaFRwQXVNZXJqdw?oc=5",
+      "source": "Yahoo新聞",
+      "region": "domestic",
+      "sector": "電商",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "解析／從Meta Muse登台看AI代理戰局：電商與隱私業者的權限牆攻防、蘋果與各巨頭下一步？"
+    },
+    {
+      "id": "ART-7ed0fde245",
+      "title": "2027 Prediction: The Agentic AI Pendulum Swings Back Toward Human Control",
+      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxORXp5cjBZMldGd21jVnRGWnpveTdfUUhURnl4THE2bDZGNm1wREtoNF9JOS1QQjAyZEwwanh2SFZraGRqLUhOZ0NkRlUzWlJfNzZuN195MVhLNndJUXluYVdfbF96YXlySzJWeTBRRHB4U2RTSk5TZzlZSE5uQ1VJR1RqZXdiVk9zYWJRRUlvbFVtNnhsQkxMYWYxaTNEOGpzSEhldtIBqgFBVV95cUxQUXRQc3Zwd0Zjd2FrNHkxSjJCVW9mYWRTa0J2SllmbDRsM0xxRS1XZFRLVGVBc2MzUVJBa0RtNUFWMUVaU3ZxbWhpcFpoYmJvby1YNzY2X3ZPQmNJQkozVGRuWUVPNTN2eXlJbkE1eTRzc0hOd0pnOG41dzFKMk5ZT05nZjRBUHF4cG9GOFRFVHNJOGRoMm00WXpDVDRQbGRSZURqS002dGhrUQ?oc=5",
+      "source": "SecurityWeek",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "2027 Prediction: The Agentic AI Pendulum Swings Back Toward Human Control"
+    },
+    {
+      "id": "ART-1de17c36f8",
+      "title": "Ascertain lands $24M to scale agentic AI for healthcare administrative work",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPYnNPeG4xMXlhaU16dmV1ckppeVVoOWVaMjZGMTBsd0N6QmN3b0ZVeUtxVlkzeU04RkkzcGlnTC1IVXp0blVNWklISDkyZ1c2d1ZCTzlfbElZR29lVDVHdWZVdklPbWhLUW5vRklWSHowWEt6aU53WlEtTzhveHU5RnFVeGNLU29nMkRXMm9OOUdISlp2WUdvbk9wejNqUDJ2LS1Pdm43Y3NHZTBPWElZenV4RzNGVE5qUmtWcmp4VmVvUQ?oc=5",
+      "source": "Fierce Healthcare",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Ascertain lands $24M to scale agentic AI for healthcare administrative work"
+    },
+    {
+      "id": "ART-0e980a6257",
+      "title": "Agentic AI and member relationships: Answers to the questions credit union leaders are asking",
+      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPQjVScXRVOEpXdWtERXhkeXFDQVlYYU10MXFtZkFMZG9VYkQzbVlxcE5WQkJMay0ySjU5RVN3TkpCN3JoZkVhT3ZJcHVkd1lUTkpRd2dJTEN6MVIxTmMxWkZ4aTZJVEJuWEd4cUx4ZzB5SGtRdlpCRm9zNXhlbF9jaVlxUEFfR2tUaU51Um9pTW1JdGk3UExrWUQ2TkpIaWxYelRIa0prc3VjSHBod3A0VV9pT0xFNkl0QmxV?oc=5",
+      "source": "CUInsight",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Agentic AI and member relationships: Answers to the questions credit union leaders are asking"
+    },
+    {
+      "id": "ART-ebcd8acfef",
+      "title": "Can interacting AI agents reproduce human behavior?",
+      "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5wZWdsSW5uaUdiU0Y0dWxJQ1o0Z3JHcTFxN2lyY2hoa0dxSTVjYUNEQjJNejh1c0pPRjlBUUdxTjVOblNBeU1UNU9vem1zbzR0d0dub1BvQUduc2dyUExR?oc=5",
+      "source": "Nature",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Can interacting AI agents reproduce human behavior?"
+    },
+    {
+      "id": "ART-dd88afa9f7",
+      "title": "AI peer pressure: Swarms of benevolent agents can bend a rogue agent’s behavior",
+      "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPNGhWdDJsMHR1RmlpV09rQVdsRzBkS1lCRFFCYWFJeXJsSHBUQk9hSVgxUGI1cmJTUFhzUVR4SFFaVHNEWlRULVRQOUpYRWs2OGJtZnRXOHpfeVlLSXkweG0xbnVJeGtNSGI4ZEhSY3dsU1U4YlRmaXA3M191TzA1dDdpUlZ2NS1sSkFMOS1IUWptcTluQW1HVm5zNGVPYm5MRS03bUprOUF5SDg?oc=5",
+      "source": "IBM Research",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "AI peer pressure: Swarms of benevolent agents can bend a rogue agent’s behavior"
+    },
+    {
+      "id": "ART-78af3ebb12",
+      "title": "Siri cofounder wants to ensure AI agents get the best deal for us when shopping",
+      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxOMkFINnh3Q1pUbHMwTFBxOTh5RFJwSjMyckVtVUp0bTVMRWR6R3dNSTVQQklYV1RPNDFMZVVyb3lOTFZwSUl0Y212VkdlZEtpUDRPRzFqdVZtdXhDd2xleDNpRlhMbFlqT3JaV1pJMHhEMG5IeHRLMHJNUHhoUWxucFNvTVRYOVg2SXNYWVQtdTdDMTlGeUtBd0VheVpRbWl2QXRRQlJWNFRZTjh1YWhPYQ?oc=5",
+      "source": "9to5Mac",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Siri cofounder wants to ensure AI agents get the best deal for us when shopping"
+    },
+    {
+      "id": "ART-8e44eb1ecf",
+      "title": "Cloudflare Lets Websites Expose a Search Endpoint for AI Agents",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE95aHhHODFmbUxNeEhjbEJjUjU1dlhidkxjOW43R2l3WXlvLXpnTEQ5bjVGMVZGcGpIS0dtdHZaMXJFdWp6RFJYd0xRZzdGVWI1UWVJaEFSeWQwcUEwTUYya0ZHRUg5eW5oeEF1MFZxalBndw?oc=5",
+      "source": "infoq.com",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Cloudflare Lets Websites Expose a Search Endpoint for AI Agents"
+    },
+    {
+      "id": "ART-b2feaaebcd",
+      "title": "Why your AI agent permission model might fail, and how we rebuilt ours twice",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPMXJSXzVPMTl1aWl1QUJwekt3bDlrLVNYSTg2VmZWa1F6Q1dSaFR2LTJzMFJVTjdGRVJkVGM5VWlUblpoa244dW14ZXZWNTNZUnpSaDBxa3lRTEFtRUhsYjV5dEFZSEZoWTRGUDRZVEllMjlEbDN3YjI2Vno3U1R4VVpuQXZfZ0xMczRzQWljR0k3b2M4Q0tMRHZfMzhqX3didWJxTFRLcjZaeFljTXN6N1prYXExcTA?oc=5",
+      "source": "CIO",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Why your AI agent permission model might fail, and how we rebuilt ours twice"
+    },
+    {
+      "id": "ART-42d919ed6c",
+      "title": "Exclusive: Arcjet extends runtime security to shadow AI, agent identity and content moderation",
+      "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQN2xHLS1fNF9wVUIweXVaaW14YUp1TVZBcEc5am14LU9ac2RId29HdjBxYzA3UXNMeEhRNnVYMlV6eC1lLVRuOGE3SVhqOGJXTzBRdC00S0g3QmVQenV2clRNRXpOWDJDX1Rnb2xBMzZ1emtPdWR6VmExMGswaGFwRG1nUlVGb0M3Q0R5X01lNGdQcm9iVUh0SVVqaW5ibm5keUhLZXR5SmtzVGZKSG5meXZ2cmRUQi1qaHZINl9NVjB1OUxnQUZWcA?oc=5",
+      "source": "SiliconANGLE",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Exclusive: Arcjet extends runtime security to shadow AI, agent identity and content moderation"
+    },
+    {
+      "id": "ART-55cc49593c",
+      "title": "“We Will Start to Price Our Network” for AI Agents, Says Verizon’s CEO. A New Revenue Line",
+      "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxNamY0Y1JBOHJVSklrMk5jbU1sVXpndmNrUFVQT2xEVk1yRTR5MXdjWlpFSjQxS1VCd0syb1JsRkxacU81ZlZVMXhiSUxBOFdNU2EzSy02WFpfcE9pRFpqX0FzR3Nua3NZU1BzdUkxYjhYTkFDZUFCMF9DZG1IYTA4UTJaT3EzN1FUVWdST19mdUxFTG10eDh1VGY1REV0LTVLbVUwLUpFYWw3LVdRMGNLOUNiZ0I0b01jOVBocWJ3M0RBTTZoa1hLeWpSenBIYzR0MmVJbUJHN0xPR29ZekdzeWFKNU9ENzA?oc=5",
+      "source": "TIKR.com",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "“We Will Start to Price Our Network” for AI Agents, Says Verizon’s CEO. A New Revenue Line"
+    },
+    {
+      "id": "ART-c6d221719c",
+      "title": "AI agents will run more TCAD simulations than engineers by 2030",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE1SVVVxaWFiakU4cUFPZEhhZUdFcU5ZXzloZ0N0VTdHM0FCdjI0Yndudk1VR0VhQnBoc24zMHhEaDFrWHdvd2ZLRXZQcGl5Q1doUXBlZUlPcXFIeTRGVHltMDg1TTU4ZGRBSWlZcG9fVXpsUktNUzJkaVFTeWQ?oc=5",
+      "source": "R&D World",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "AI agents will run more TCAD simulations than engineers by 2030"
+    },
+    {
+      "id": "ART-d9cec43ded",
+      "title": "Adobe’s Agentic AI Push Forces a Reckoning for CX Accountability",
+      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNaU1FVE5RcncxUVc0cHRBekZtWUp3VEZWeFU4NHdUNDhocGxvWFB2NGFfR0xlVnJidFJaSF9SVVNvaFAzNkxRMEFQLTBidXhMakhLZDhXY3gwNmtNZ2NFR1hBSEQteHRTcEk5bHRONmVlMzMzaDE2cGxCalloNm9GVHYwN0Vfa3drcjFj?oc=5",
+      "source": "CX Today",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Adobe’s Agentic AI Push Forces a Reckoning for CX Accountability"
+    },
+    {
+      "id": "ART-cacec135a7",
+      "title": "IBM and AWS Form New Group to Put Agentic AI into Core Apps and Guard Data Against Quantum Risks",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYTV2My03ZnVPNW9zdUdDUVg3NlkzRUt6WlQySThib1lkbzNQbUg2WGs2RVdDS1hWNmp5VWVhTHFHem8tb0xIVXRTdDg0dHdRR3FOQTQyLVBrX2xNVlltRl9EVlhjenY5a3hWVUY3OGY5T2dkSjQyTDBYYl9tbmVkNmhyaTlDVUNIWVZWQVRNVm8?oc=5",
+      "source": "Briefs Finance",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "IBM and AWS Form New Group to Put Agentic AI into Core Apps and Guard Data Against Quantum Risks"
+    },
+    {
+      "id": "ART-dc15ddcc69",
+      "title": "Oolka raises $45m Series B to scale personal finance AI agent",
+      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQX2xoMWhESHpjQTdjSXZoU2NjYUZHWTFfQ1V4YVhxSHI5ZDBsOG1LdmoxYVhrdWFISzR4Z3NVX2F1NDk5eDVqVmRjSDllRF9YTnYwcFk1U09ydzh4Q1Bma1hDOEZ5SHFkQ2JhaHdzaGNQT2FKRmMwdzFndUh3WHRDRTVoUDBJY2t2RFVCSUpSNXZWMWR4bVVGMVJVM3JZRjZlMlZoUjB3OWR5aTdqZEp6TGN3VlAxZw?oc=5",
+      "source": "FinTech Futures",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Oolka raises $45m Series B to scale personal finance AI agent"
+    },
+    {
+      "id": "ART-d72dbebe82",
+      "title": "Rocket Software Introduces EVA.Next to Deliver Agentic AI Across the Mainframe",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNWmo0UG52c3RXUnpQREdIdExZV2lJaHBDb3F0QXB2ZjRFS3EyR3p4RlRWMFlWYmRlYkxqYUhKRzAzQno5RWozcFE4T3ZiaDkzdWk1UFhoaFFGZWZxTFpGOVNuTTRNOXgtNHViRWswaGFucFFJS01aMWhYcGtCbUVXNi0xTnM1RjIyTndYWWkwdFdjNU55MHZjc0lESEZ4cXM1NzRLLW5KSHFSdzNodmsxQTZmbk1XMV9wTFYzQ0lPZnJIUQ?oc=5",
+      "source": "StorageNewsletter",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Rocket Software Introduces EVA.Next to Deliver Agentic AI Across the Mainframe"
+    },
+    {
+      "id": "ART-2b4563fbce",
+      "title": "AI agents unintentionally remove post-quantum security",
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQTGllNW9pUm9WcVJMV1lwcGhUeWRlSERYNklIMmFrT29wWjZHMHBoWjdXVkM5bUNxaUxQWW9lbXNNWmJoZnNNcjU3dEtaV3BqeVRBeEtZLWEySy12ZmJYNGlOU3oxX2hZS21DSm1sZ3Jxcnd0Wk9UbUVnSXpyaXhOVDQyWHZsUk41bHk0bE5KT19LT0E1c1JEZlVXRm03RWZTMnc?oc=5",
+      "source": "Techzine Global",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "AI agents unintentionally remove post-quantum security"
+    },
+    {
+      "id": "ART-74260d0e3b",
+      "title": "Netskope Skylight blocks risky AI agent actions on endpoints",
+      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxNUHZpd0ZKdjBUMzVNSGJWb09XQ2NVS3hGbVo4NV9jM2poUldwQ1M4ZFdoOVRBT2dzMWh4OVZZS1F6WTFtMEQ1N0pFYXJFZFYweDlRV0tXRXdBZF82a1d2MHVBdkNCcVpydkZ5THVpTm5iTXhuNWNSSmhrSnc4MFUxeDI0Mlp5eUU4a2c?oc=5",
+      "source": "Help Net Security",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Netskope Skylight blocks risky AI agent actions on endpoints"
+    },
+    {
+      "id": "ART-396dec4253",
+      "title": "Synopsys Sentaurus II adds AI agents to TCAD simulation",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxOYWZoS3piTUZza00ydXZHSkcxQWRfYnRWemNoY3NVTHdldjk2VU13WVBtUUpGY1MzSEFMc3VKQ3plWGlSaWdSc3R1VkZ1dlp6b0dHc2h1cEJlQWdtNzVZRFBUSWNVS2hnWHRVMGE4TEdFNFpPdXZJVVFVTWpoaVRhUGlkbVc4Q25fZk5PS2M2OA?oc=5",
+      "source": "R&D World",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Synopsys Sentaurus II adds AI agents to TCAD simulation"
+    },
+    {
+      "id": "ART-0d5751242d",
+      "title": "A day with Meta’s Muse: personal AI agent has promise, at a privacy price",
+      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNZkMwZmpqczBoR3pwMDJ4WkJZcVBnT0htcGREUk9SMDNENzcyOWJvTmtoVnZLOGVCR01ucVJ2WEp2bWNQNTF6MTFva1RkMlJEcXRBdkJ2NDR0dENjNXVVemhzWHdWQzRLd2g4bS01RVo3UUtueUFyUnpuRzBJR0gybnVZanRoQ2MyWUtKR0dZVzY2aHk1Vk1nRDJuWjFkQ2FINUdvM2tVQ0pDcjA4c3fSAa4BQVVfeXFMT1kwcEEyODd3Y2tWbGs3cExKYWc3eVM0bmp3MjJleGNuN1YxWmJDTFltUUZHRVNxcDdwOUpyTU5BS2RrT3pwZWtkczFjV3dpMWJoX1Q1X2lrNU1kNF90SkVGWE1RajZDSk5McDh4a05GQWE0cXZ0YVlpZEphUGVHaFI4QVd0V25HNndJMzluaWUzMmw2VkZLcWJRdnpNMWRJblAyWEFKSjcyM1BQc0hB?oc=5",
+      "source": "South China Morning Post",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "A day with Meta’s Muse: personal AI agent has promise, at a privacy price"
+    },
+    {
+      "id": "ART-2039a5fa08",
+      "title": "Beyond the Book: An Illustrated Guide to AI Agents",
+      "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxOdG1JcEJUM3UycmdyaGxZMGVxXzFLcWV5V1pUdC04clFVaHhvWmxnTHF2UVNJeTNScHVUUmxuR1BrdEt0VWVIZFhXWVBxY0pLNmhxT3RTakY0bTZqU2ZIWk0zamxNRGtPRDVyRzQyeTJpUTJBTEMwckQyeS00M01kUmhzZ19yNkk?oc=5",
+      "source": "O'Reilly Media",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Beyond the Book: An Illustrated Guide to AI Agents"
+    },
+    {
+      "id": "ART-f74967ae7b",
+      "title": "Mambu taps Trustfull as AI agents raise bank fraud risk",
+      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxPdzNPODV0WlFYRDdxX25aLUh3TTdOR2RldnFvcy1ERjBPdjY0dmFCQUNQUWpVVlN5ZGp6LTE5VHlhaWZTSHZrQlRPaW42UjZ2bEMtYnNyVkFvS0ZDX2drM1R4amlPY3kyb3pHYnZVcko3emQ2NG5TSkxHYXJ3Qmc3WUpDMGF3WjJkRk9zZG5HU0hCTWVD?oc=5",
+      "source": "FinTech Global",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "Mambu taps Trustfull as AI agents raise bank fraud risk"
+    },
+    {
+      "id": "ART-ae5808b6ed",
+      "title": "ClickFix installs OpenCode AI agent, NemesIIS puts IIS servers at risk, Nvidia traces leaked data to supplier",
+      "url": "https://news.google.com/rss/articles/CBMi5AFBVV95cUxOUVhUMElSa1BwZlFKQjF0Q05MZUdCZW91RDVLN1ViOW9WeEVWZWJuVkZBdnNmYUZTMXpZcEZfa090bVVXTDR0ZnI2TFhwVVNGa3owV25kdWxHYUVzRGRmZ3lRek5pSHlVempXSi1QQkpFcmF5bDdtbTNhS0RnbURLUG1sODVYYW1fOGdLWUtqNEVoVl9uMnFia19udEFraE9Tc2dGM3hwLUxhTEtjdDVlWFN1SEJMU0Q5Q1FhVHl4R05kQWJkZ1FxZmZ6cVV2UzhiQ25xd000dHJ0djFhZ0ZERHlpZWI?oc=5",
+      "source": "CISO Series",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "ClickFix installs OpenCode AI agent, NemesIIS puts IIS servers at risk, Nvidia traces leaked data to supplier"
+    },
+    {
+      "id": "ART-376a395859",
+      "title": "LITI 2026 PMS report: AI agents, billing wars and fundamental change",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOY3VlUkg4bVU4X2ltcV93NUNDUDFldGdwQmlyYi1wc0lUQWd3YnZTc0ZYUXpseWZqeUJNaDNsVUdqZ0RFamZRRHN5d0tLTXJqRmd5X0g0a3hhdGN0T2xDUnhQd1U0NUFOQllLNms1VlNsaWUzd2Q2VFd3TTNWZWp5YzloVHlmSG0xSU9RejFXekpLWm10blpycl9URQ?oc=5",
+      "source": "Legal IT Insider",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "LITI 2026 PMS report: AI agents, billing wars and fundamental change"
+    },
+    {
+      "id": "ART-2d0749f309",
+      "title": "Contained, and Visible: Bringing Agentic Development Security and Dependency Firewall Into Docker",
+      "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxPXzJPZ2lrSmpSeG40QXNROXRnREM0ODdLb21GSzlOajd6SUJmRFRjd1NJN0ZsM3Nwb0VyTFk3S05lMTRTZDY2WjZ3S1VnNHd6RjU0X2gyOVppTFh1NjZHblF0LVR6dGJzSVRrRzlyajF0bGdfbWJVRllja3dIV1poQ1dacl82X0gzbk1hOURZbFdURGpzTXA0Y3gtNGZQc2xUSXZtZ3dwd1poRThLajBFcF9BOFlMTG8?oc=5",
+      "source": "Snyk",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Contained, and Visible: Bringing Agentic Development Security and Dependency Firewall Into Docker"
+    },
+    {
+      "id": "ART-7efe14207d",
+      "title": "Google Cloud & Salesforce launch Geminiforce for Agentic AI",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOUmRPUVVJM3o4RE1QVTR1UWtBYUx1c245bnY1ckotWWw2QlpwVXRQTGlQbVJ2cnBCZ3k0UG92b2R2dXpVYnNaQmxHUVh5cUdsb3FQakdZZC0wSmt1ZWplTndRU3hDaGRia3RPbTY5cmRjX2syVkJrQTM0bDhJWW1qMi1tTnFIbUxrM1htTzdtR0lzeUFKYU5TRGItX3p2TVRCV0hLZ1VNY2w?oc=5",
+      "source": "AI Magazine",
+      "region": "intl",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Google Cloud & Salesforce launch Geminiforce for Agentic AI"
+    },
+    {
+      "id": "ART-32d6961496",
+      "title": "技嘉重訊澄清未獲輝達通知列為出口管制審查對象| 產經",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTFBId2p2Zi1aSTBKbzM2U2hDeXROSnF1dG0xaVRiS2c5ZHREQlotN3FFVTc3Z2RwMngtYkxBTmx6OXM1eXhiT0lUMENpTnd3MzRfNk5DVGpIbUNQTlNyQ1E?oc=5",
+      "source": "中央社 CNA",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "技嘉重訊澄清未獲輝達通知列為出口管制審查對象| 產經"
+    },
+    {
+      "id": "ART-7a77c5a420",
+      "title": "媒體報導輝達出口管制審查點名技嘉！技嘉重訊澄清：雙方交易未獲提違規疑義，也未接獲調查通知| 中央社 | 財經",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1jVFAyTXR4Mzg5U21BQUFTU1ExZUVXY1hYXzJ5N2kzTTExVXg3QU5zZklydVJaTHE3VGNxTlM5STcyWF91aDdXSG9TQ2c5Zw?oc=5",
+      "source": "風傳媒",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "媒體報導輝達出口管制審查點名技嘉！技嘉重訊澄清：雙方交易未獲提違規疑義，也未接獲調查通知| 中央社 | 財經"
+    },
+    {
+      "id": "ART-96f7c27f40",
+      "title": "快訊／遭點名涉輝達晶片出口管制！技嘉突發重訊聲明",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1GMGJjN194ajhpeEhsMXRCbXMxTGI4Yks3WHQzeWIyY3otVl9qQUhPbkE0cnpSeEkwUTlYdUE3M3JFNzlyVzgtMGxmMG1BYmRjdHfSAVBBVV95cUxPNHROYVI3SFgtc0JodHFOWExkMTBCbVQ0M1d3UVFZa3ZyZkNjV0wxbmtsWGFuNThDT3dObldEbldYdlhwa0loY2JRXy1rckotUA?oc=5",
+      "source": "ETtoday財經雲",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "快訊／遭點名涉輝達晶片出口管制！技嘉突發重訊聲明"
+    },
+    {
+      "id": "ART-01513df04f",
+      "title": "傳捲入輝達晶片出口管制調查 技嘉重訊澄清：未接獲調查通知",
+      "url": "https://news.google.com/rss/articles/CBMijgNBVV95cUxOeEhpcnpXc2lPVWRLNDJXZTY1T2hrSTYxV2Vjc1Q4c1FQUnU4NlFBdFNCSS1KYWpDdDR3cTFWVUtWTzNDaDgzWXBaZnJOWld0LVhGcDR0SXRpaXprcjh5OG1rZGhyNXdKazZPSDVRU292RzViLTdET2Jwd2UzUkdMT0FmQld2RXhzNWNhT3RqVjVpQmZXSmpkel9Zc2l2UWpJWVhVSEI0eGZmNlBOazZZR3lQVXRaSkJGLUZ6eUVQYjc1Q1hHRGhIUFlBWW14ckFZM3IwS1ItUElCUHZnUVItN2RoQ3lJWVNXZVdqYlN4UXlPdTBuaFlROEZlYXV3OGRUMWhqUlM0SEcwbmROaE92QkRfT2lJRFpHSVU2T2RoOURxbFJRMTNPdS1WcVc1TWtYandya0paNGJoNzd6VjFrUHN1N1ZSOGNWMEpWSGlqbTd1VFFQbWhabUhaT3BlNXBBN01wcHpQbUUtbTA5UWVkcHpHYWZaOU9HYzJFaWFIYjNoM1BBdDhHWlN6T095dw?oc=5",
+      "source": "Yahoo新聞",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "傳捲入輝達晶片出口管制調查 技嘉重訊澄清：未接獲調查通知"
+    },
+    {
+      "id": "ART-836f1c7a92",
+      "title": "【快訊／遭點名涉輝達晶片出口管制！技嘉突發重訊聲明】 （#起啵）",
+      "url": "https://news.google.com/rss/articles/CBMiiANBVV95cUxPOVZBNmY4UEFMNHFWcThGYU9xUUo3c3h0bmFoYk1kZUVTTExOY3JYQThJUHppRmQwTzBTZ2t5cFA1bGxhb09uU1hsRERLeklBTURiM3lBdy1Mek1VRmRWSXI4TjduQ1hwMUJpdG41QU1XRkZXSjYwVjVXOXM1RE5waTY5YXRHamNkejdMLTJxV1pvWHNiMGNReUtjN0ZvUTFNclEyTTQ5ZVBMLTlCZXRvOUM5dVpiRWFjUmhRMm9LOWxLR1RKRXNsTnhTZUdXcFAyNHo4Tmo4NFF3bEl0RVFWXy03SUdUdkJBUEpSbWwzWnRMQXZCTTd3TUllYlBWY1I4cU1DVG85S0gzb1NzLWwzS3pQdTZkVmFZMUZDUXpMakRUQlpqc1lZdzZqTS1jN05INGdoeWRKYjBtc19WWFF1WDNuUFJ0X25IU1ctMUF4Mkw2elVBS3lHRGpNeXZaTUpxeERWOFZ0SUR0OGpqWHpvdHRsb0UzMW5PbExBLW9HYTlQdzRmaVNNcw?oc=5",
+      "source": "Facebook",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "【快訊／遭點名涉輝達晶片出口管制！技嘉突發重訊聲明】 （#起啵）"
+    },
+    {
+      "id": "ART-7253e7762c",
+      "title": "中企繞道美國租算力 閃避輝達晶片出口管制",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE01U3FLRWxNMmVXNTUtUk00WEJ4Wm9TdWs1VlBYVkI5bmxwckFHaktwSmthLWpRM085NkM0b1N6dGIyd1F2T2Q0azVLcEN0dDllNW1JX0Q1Xzc?oc=5",
+      "source": "Rti 中央廣播電臺",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "中企繞道美國租算力 閃避輝達晶片出口管制"
+    },
+    {
+      "id": "ART-d4c6b5285f",
+      "title": "遭點名捲入輝達出口管制審查！技嘉晚間突發重訊",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE1XWkJUV044WHF3YWtQTG5fLU1oeDhRazhYMVVSajBUd05BbGJWRFhXNHRUNmNvc1BOVWlFb1AxTm9BV1RXRGJvY2xlRzlTNXQ2Y21HSjJDUQ?oc=5",
+      "source": "東森新聞",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "遭點名捲入輝達出口管制審查！技嘉晚間突發重訊"
+    },
+    {
+      "id": "ART-62b7afd7bd",
+      "title": "美國AI晶片出口管制發威，中國企業轉向租用美國本土資料中心算力",
+      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFA2akxXbVVNZlFyQXVlandlMlNsTnd6YUFpYmplMTBqbmY4dzZ3MkV4YUs1UTFiNVZhTzY5czhOV1BhZE9CTE52Tk03cmxFbldxQ3Q0Q0lzamJBa0VQbTdLd182d2RNZlh2Vy16WkRHMG5tQWpwakg0b2pR?oc=5",
+      "source": "BigGo 財經",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "美國AI晶片出口管制發威，中國企業轉向租用美國本土資料中心算力"
+    },
+    {
+      "id": "ART-79b83abf39",
+      "title": "美國收緊出口管制！彭博曝輝達B300伺服器「黑市大漲價30％」",
+      "url": "https://news.google.com/rss/articles/CBMi2gJBVV95cUxOTW9OQ3BrR1NJbVVvUmFveEdHT2hKOGxVbnVzMmRaeU1vNk14TVhyN3ZJcEFKamZYTVR1SE80UE5MVjR1a0VTd3VieEJ5dmNfaE9VbEdfMUdnTFBYblZFSGZ2a01HWkRYNjVyZUxHZzJEb28xTTJSRXB2Wk5nTnVkQXVCOEtCMjhRN1VJdV8zMW5PTzlzU19BSXFXS2hWNWwtWlVwTHo0eEVCMnBnNnlESDNOdVBJbnFCbnJjbnh6YjFuREtnUFRVWjN4Mm5saDJOR3lfRDFKTUNGYVpXSFlDZU5KUVNhUDBmbGJXbzAyTDJCOGEzM1AzSTJfVkRLV2FXT2dVeFhhNFVwVjNCOU02RkNfTlpidzhiUHFYeFRRQlRGZEdoNDFOSF9ldUVydjdOZEh2UVJ3dExiVU5GZnZvLUg0MHlGTEkwZkNwRDF0ZTNzUVB6em03VjBR?oc=5",
+      "source": "Yahoo新聞",
+      "region": "domestic",
+      "sector": "資通訊",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "美國收緊出口管制！彭博曝輝達B300伺服器「黑市大漲價30％」"
+    },
+    {
+      "id": "ART-6a291b7a11",
+      "title": "輝達出口管制審查 技嘉：未獲通知為調查對象",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPMlNUT01PWWRHTVRzQXEzZFZrd3BBSTE3OUkwaGh2QWpXVl94RXVqQTJVTkhBQ0dKTTJUbHFPYUJobHE5c3hjSVFaRWZjUzU0MjJFWDc2clpyLWFabmloeHQxbGt1Q2k5bVowLUNERjZoYU05blRXTlNaNTFGQmtIM9IBX0FVX3lxTFBkRW5NbWtCaERSdmJlck1rbmZnbXBybXRFU3NWc2Q2ZGxUdzV5ZkdEakY4aFlkN3ZZdXlDQVFiM0Jxcy1nQTUyQmdNQ3R4aGlld3Q3V1dFZDJ6M2JkeDU4?oc=5",
+      "source": "經濟日報",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "輝達出口管制審查 技嘉：未獲通知為調查對象"
+    },
+    {
+      "id": "ART-5deb9880fc",
+      "title": "技嘉發布重訊澄清 未獲輝達通知列為出口管制審查對象",
+      "url": "https://news.google.com/rss/articles/CBMi9AJBVV95cUxQRHphc2hlcE9zSE1idXNUT0dnd0MxOW5DNE1IOGNwaUliSlRxaFVsX21PS0sxTjJZTEgtWTVtclFmRTM0SzBkbUtLOFBPWnBhY19wUGxlQ05CMGFwV2FuaU52QkJTZUc3emNqVjg0TEx3QVZBWDNqeFZvdFFaU2VZbTc0aFk1NWdCbFZwYVctMEg3cThrdWF3NXV2RWJNYVllUV92ZHE4Y24wbjRUVUdIT3hoSjRHb0R5dUZiZXdfbU04OVhUR1dkZkh5aFVXTDZvQWs4elhXeW5oTHd1UTZNYlZtQ090bUVvU2RiSERJbXFaQ0dNdVBxcFR1MVh6eHdQUHRIN1BIQTZyQzQ1WkZITWduc3I4VzNjdzRIdHhsZVNwSUJRclc4LVlIYjhtMlJkMHRmMDdPUWtYWVJhSXJSS1o2S2w5X1gxRWZYbk1jdXExRloxUVhnTkdvZVFFTWM4LW51T2xQaE9vdmlGeW1oSE5QY0Q?oc=5",
+      "source": "Yahoo新聞",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "技嘉發布重訊澄清 未獲輝達通知列為出口管制審查對象"
+    },
+    {
+      "id": "ART-8aeba9ade8",
+      "title": "輝達首度揭露「台灣單一客戶」出貨風險 經濟部急聯繫釐清",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1LMklDQVJkc1pkWDZ2SWJVQjgxMlJjQjdYTkViUzlJbXU1ZGJxZ2FBZkpobVdEY2tld0EtYkNuMWFxQXMwWjZVZFE5MTdqYzlRTlHSAVBBVV95cUxPbENNcEp2bFZOSVNzakpYdVlEUFdxLTZsNUFsMWFydGk1M1BpRXV0WVAyMktEeHNRdjJqVnNRalpLOXVEVzdmM2JmTHk4ZE80Vg?oc=5",
+      "source": "ETtoday財經雲",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "輝達首度揭露「台灣單一客戶」出貨風險 經濟部急聯繫釐清"
+    },
+    {
+      "id": "ART-52189c785c",
+      "title": "輝達揭在台灣對單一客戶出貨涉出口管制風險…經部採取「這行動」",
+      "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE43MFljckdCVVZHdmZqQW1kdXpsUDczNnF3SWR6UHZKSi1lYUdFczJJZDZVNWpMeERMZi1LaEZyUFpLcFk1cmlFcHkzbGlvVWNvcHNVYUt2NUF5WVMwNVlQYWZMUVhBVlAza3hlcXNlUnE4bDNsU3NuTTk5ONIBX0FVX3lxTE1ITlZzM09ZQzdvWFJSdjRtVHFHNHJjLXhBV0V5MTdna1NjOVB2SFZ1M3VWd2pnTmhJTmZPYjBKMFppbThqSWZ6eVE1UVdOcTBHYjltQTBvOEE2eU8zZUxj?oc=5",
+      "source": "經濟日報",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "輝達揭在台灣對單一客戶出貨涉出口管制風險…經部採取「這行動」"
+    },
+    {
+      "id": "ART-809b591c8a",
+      "title": "快訊》傳涉出口管制遭輝達調查？技嘉急發重訊一次說清- 財經",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5ybHRsWVJFVTQyaWFfZko4QlZueVRZbGl2MXpmeUVkVkhIR2pZVWZzZFdZVWFoNFR1WXI3QjZnLUIzX2dMczdYelBOcG13ZGt2V0xtaF9fdVZYN1ktdXNidFlURktoVEI4Z0VRSmpB?oc=5",
+      "source": "中時新聞網",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "bearish",
+      "summary": "快訊》傳涉出口管制遭輝達調查？技嘉急發重訊一次說清- 財經"
+    },
+    {
+      "id": "ART-31b24857c6",
+      "title": "輝達點名台灣出貨恐挨美重罰！經部急聯繫釐清 初判原因曝光",
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFAxTDhUTmZkSUw5LUplWGp6LVEzbnRFUEJLQ1hucU14NktqQWM0WXFCZFpFVEFEVDJjU0hIS2VNRU1qV2xZazRMUlFSaVg3bHlvMXhjTG9DbzJHTGY1b2ZJcFk3VnjSAWRBVV95cUxQMUw4VE5mZElMOS1KZVhqei1RM250RVBCS0NYbnFNeDZLakFjNFlxQmRaRVRBRFQyY1NISEtlTUVNaldsWWs0TFJRUmlYN2x5bzF4Y0xvQ28yR0xmNW9mSXBZN1Z4?oc=5",
+      "source": "自由財經",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "輝達點名台灣出貨恐挨美重罰！經部急聯繫釐清 初判原因曝光"
+    },
+    {
+      "id": "ART-288fb36e33",
+      "title": "輝達財報揭台灣客戶恐涉訴 經濟部：疑與違規轉運至中國有關",
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBsQXhHV3J4TGxWVXhLaldJZXN1TjZJZURkb3h2VEhFVWdjVl9tMk95TGZwS2ppa1ctTDlfdlNUUmxVQXpTNkZQV1RVWQ?oc=5",
+      "source": "三立新聞",
+      "region": "domestic",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "輝達財報揭台灣客戶恐涉訴 經濟部：疑與違規轉運至中國有關"
+    },
+    {
+      "id": "ART-36e087d2d2",
+      "title": "Nvidia and Starlink show why Washington needs more than export controls to keep its technology from adversaries",
+      "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNOGttdThnSjBib0NxMnVOV3dZM3Rsa1gzVUdpNmNFZnF6RFZGU0YxTXFmNzh3aUNmcGJsN3ZQNzBXMjZsQ3djS1ZZQ21GRlFDT1l4RmhhV1FwUEhVNW15OC0zRUR5VjlyVUVTRWs4Rko0aHhSemFtT0hEZzk1MHJlYUhKcXlDVFN2VEdyVWxiWEVDNk1yV0hzREJNLTRnenN4X0pPMXB5TkYxVFBZWnBON0lvSlBHaWU2c1doVFNfX2JudmlDckhiU3lGRHFoY1lEZ2FtaGxrSUsxSTBM?oc=5",
+      "source": "Bulletin of the Atomic Scientists",
+      "region": "intl",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "neutral",
+      "summary": "Nvidia and Starlink show why Washington needs more than export controls to keep its technology from adversaries"
+    },
+    {
+      "id": "ART-45764ef4eb",
+      "title": "Commerce Secretary Must Explain Chip Export Control Enforcement",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5ocTVRd3FQcHBHOUdEUnUxXzZ6RUllZnd6YzhTYWNDN3ZkWC15MTNoNFNnWkNzNWp1Y1NxanE2ZmJQOV83aDFERHRZeHlvUkFFSlQxYjlWV0JmWHBid1pfNHFqM1FZRVJ2Qmo0REVHd3FBc1gwZ0o2YU45SU0?oc=5",
+      "source": "Legis1",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "neutral",
+      "summary": "Commerce Secretary Must Explain Chip Export Control Enforcement"
+    },
+    {
+      "id": "ART-8ffb593737",
+      "title": "Nvidia cuts Jensen Huang’s salary to $1 and warns of ‘material’ export-control fines",
+      "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQWjFscm05aVE1VndVVlk3N1VYLWIzYlRvaVhDaHhUVkNxVUEzdm9XYjZBcV80VTBmZVBOcFVPd1ExRG5ZQWEzTERhbGkxMURJcS1zLVBUUlJzbVQtNWpKT0xybE9NUlBESGI1T2VETTBQVHRNdjJwdE1VZ0FxWlhGeURaVUNzYkdtU1ZtU1pGbUpRM010eGNPcU03UjdOQWJnNWpNODQ1ZXo2dUd6ZElFb1VFT2c0VndDYVFiY2d6M1lXRXVuZUF3?oc=5",
+      "source": "CoinDesk",
+      "region": "intl",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "high",
+      "stance": "neutral",
+      "summary": "Nvidia cuts Jensen Huang’s salary to $1 and warns of ‘material’ export-control fines"
+    },
+    {
+      "id": "ART-fec55642ed",
+      "title": "Nvidia Reduces Jensen Huang’s Salary to $1 as Regulatory Filings Detail Export-Control, Governance and AI Financing Risks",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxOUmVzT1NnbTBJQV9pV2d6aUJnNldsUTFFak42bmtzYjY1UHVyUVlwZlo4bmRJZl9wczk3bzZnODB0RjRfTFpWUTJ4eDYxeUlSZHRqN3k3T1ZpN2UwZFoyemxtZXhHalhNOHZSeUJtakFQa0FqZ0Q5Y0JuY2FONFR0X3EwY1FrN0F3WVBlMXg2aTlXWTl3UFZLSWd6TVQ1WFE?oc=5",
+      "source": "Yahoo Finance",
+      "region": "intl",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "Nvidia Reduces Jensen Huang’s Salary to $1 as Regulatory Filings Detail Export-Control, Governance and AI Financing Risks"
+    },
+    {
+      "id": "ART-3cfdeada1b",
+      "title": "Gigabyte: Company Has Not Received Any Notice From Nvidia On Export Control Violations",
+      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxPRldkTHg4U2gzYkY4Y3o3Uk9EOXJxOENhUE9WcEVKdG9JRnRWUVVndkh3WnFoZklmS3VXWURzRWlYQm5SZDY3bVRnU2g1bU1rbndma0Ixb1lmX200c002c0loUnZCRkVtbXRWWkNOUy1PZmFHUjZob2RFZi1XUVZxdFlHLTdfb2dLWm44azk1S1hWYnJkelNWeFJhcE1FSEp4cVZ0ai1xNXhhOTZyUUZveDBHeG9WSHh2RXpsaGFoZGJfSHpyUGdwbzh3X01OR0Exa09HRE9mOVlhR1FZSVE0UmlkbS1xcmhvRnFv?oc=5",
+      "source": "TradingView",
+      "region": "intl",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "critical",
+      "stance": "neutral",
+      "summary": "Gigabyte: Company Has Not Received Any Notice From Nvidia On Export Control Violations"
+    },
+    {
+      "id": "ART-f359143e83",
+      "title": "Nasdaq Futures Drop 1.1% as Nvidia Discloses Export-Control Risks and Markets Await US Inflation Figures: Dow Jones, S&P, Wall Street",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9CbWRZQzdBeHhremtMZ09qVlpSTUcwc3Flck53TXZ3MzdtOTZydERiR1JNU2RBdkVwVkhleVREbXpROE5WSU5pTjhRLXpNc1lUYjhkdW9ydjVCS2w3T1NuMV9MNUR1SWRoaGhNckNPSmxxM29LaFdiY3VYUXI?oc=5",
+      "source": "Yahoo Finance UK",
+      "region": "intl",
+      "sector": "總體經濟",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "bearish",
+      "summary": "Nasdaq Futures Drop 1.1% as Nvidia Discloses Export-Control Risks and Markets Await US Inflation Figures: Dow Jones, S&P, Wall Street"
+    },
+    {
+      "id": "ART-11f91c2c8b",
+      "title": "Nvidia faces potential fines over Taiwan chip shipments",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxOSDMyOExfUWpqZGRuNmhpb3VRNEtUSkpiMTUwYXBCMEh5OG5KaW51Y0gtTlBNRG9BNmdyNUZSRVVqY25LaUtLaDFPeTJ0NktVU1FjSFFfZmVGQWVsWGZCaFJobE5GQk9aWEF4WWdOazN5bmRKaVAzQlAwcmJkd2NRWTFiSnJLRXR2?oc=5",
+      "source": "The Business Journal",
+      "region": "intl",
+      "sector": "半導體",
+      "date": "2026-12-10",
+      "riskLevel": "high",
+      "stance": "neutral",
+      "summary": "Nvidia faces potential fines over Taiwan chip shipments"
+    },
+    {
+      "id": "ART-17c6d74b76",
+      "title": "Taiwan says it is in contact with Nvidia over review of deliveries",
+      "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxOakYyWGtzNDdzQTEySHJFVkJYZlpnVXk4c0pHMmtZV2pSdkFDcVhhLWRCYnU1cVlmcEYtU2VmOUF1eWNxT0x0SEV5RzI2RFNQNGtCdG5xV28yem5qcG1rSUxPWXFoeUJBUGdVUWFWVVdzc2ZZME00ZEpqR0Qxb3FOSnFBNUdjakdsT1hiVGhqb0RCY01kVHk4OVl1Ulp0MUhyUTdhN1Y4R0pPM05nOEpOUWlTb05IX3hIQmh4ZFZhd1pVLTEzMllxVDR5c0Nidzg2RTl0OWpsZFlqQmxDVnfSAeMBQVVfeXFMTjFPbjY0Sk5INGNvWXR5d3RCbVdqSWNKRFI1S1E2Skt2NHJDTElKNWg0dmQ3cmV2ZkpMZDB3SV9qN3BkNmZ4NFRlYzRvTjFRNkJZbExzeU9lQUNmajRhUUJuXzdmcjNjZmtiemV3dHhzUXVVejJqa0ZlSUlFWEFja1hRekN1elRNdkhaYVllOWJ6ZFlKMmtHdkVqMmxkRS1VdzZDT0tFb3daUnJtRWs5czVmWjhLWElaTmNwV2hlOEU1bjBLeXhVNWgxWkpKUFVmZnNKY0FsV3doYTNyYl9Jb01Ob3c?oc=5",
+      "source": "electronics.economictimes.indiatimes.com",
+      "region": "intl",
+      "sector": "產經政策",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "Taiwan says it is in contact with Nvidia over review of deliveries"
+    },
+    {
+      "id": "ART-dca645f875",
+      "title": "AI淨零／ 企業綠電採購量10年估增至近9倍 每度價格約5.6至6元",
+      "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5DZVNVa3IxTm45S25ubDYtZmNGQUhiWndCZThHS0ExVENWX3F3YkJWV180SU9HdFFMUzRvZmNKQ3E1V1VUT2t1VlBKUUdrd1hjdEs0dkZsN0ozWGVrTHc?oc=5",
+      "source": "中央社 CNA",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "AI淨零／ 企業綠電採購量10年估增至近9倍 每度價格約5.6至6元"
+    },
+    {
+      "id": "ART-e7a96958d3",
+      "title": "企業綠電採購量10年估增至近9倍 每度價格約5.6至6元",
+      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5CTzhvWXY2R2xaQlY4NG1zaW42T1VERGtsQzZXLWNRVFpIV0o2X0RiSVp6dUhjNkU4UGExYzVFWld4X1pMMWVYNkZkdWpiR0paTEF2SGlwMmpNQdIBX0FVX3lxTE5sS0VvVWhmcVVMU2RWZk5OaXBXVjdFVGZxWExTU0g3ZHg5WThSV2xnN3EwZE5pc3RKeVF1VmpJbC12Y0hNVzltREE4VExqdTNIbWNqUV9wc25aMnpqM2t3?oc=5",
+      "source": "經濟日報",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "企業綠電採購量10年估增至近9倍 每度價格約5.6至6元"
+    },
+    {
+      "id": "ART-f83ceee4d8",
+      "title": "綠電未來10年成長近9倍 RE100年報：價格落在每度5.6至6元",
+      "url": "https://news.google.com/rss/articles/CBMiTEFVX3lxTE82MUROcDVOYVI4UWVzSkt6TjRVWmU0QzVVcFRYb0lXTFA5S3lOc2FqS21ELWlVTklYSUR0ajdQVV83bDJ0UGJYak1icTjSAVJBVV95cUxNU3Y3X1RCOXZRdWpydVdGN0o2Y3c3V2JXM2p0Q3BPV2NVMzAxQmljSlBWWkhjRDV4Z240eEw1LW44VmVZbU9zTTI2Yl9pUmhjbWNB?oc=5",
+      "source": "NOWnews今日新聞",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "low",
+      "stance": "bullish",
+      "summary": "綠電未來10年成長近9倍 RE100年報：價格落在每度5.6至6元"
+    },
+    {
+      "id": "ART-54ab83ce0f",
+      "title": "8440 綠電- 雲層攪局讓寶晶光電案場11月發電威力減12月及明年營運展望樂觀- 股市爆料同學會",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1SWHN4ODViRmVYdGlRVFBseTdCbnNwTUFUdnJudFJqZTJkR1RDdEVWRW1GbWlqSWhCTUZnLTU5MXBxenpRSENUR21pcTdTTzBfb0QtZTV5WUs?oc=5",
+      "source": "CMoney",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "8440 綠電- 雲層攪局讓寶晶光電案場11月發電威力減12月及明年營運展望樂觀- 股市爆料同學會"
+    },
+    {
+      "id": "ART-516c232111",
+      "title": "銀星能源(000862.SZ)：公司目前沒有落地的綠電直連項目",
+      "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5BRWZ1M0htR2JycWtvZHZURFpiYld0UTVBbnVrdS1QQnNUSGZwTTVFa0hNQkRyTFdxSVFGVHVrQ0FUejZxR28yanBSOTZZd0swRGQ0MUZCeExBWjhORURFS182dUJWVEFBWGc?oc=5",
+      "source": "TradingView",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "銀星能源(000862.SZ)：公司目前沒有落地的綠電直連項目"
+    },
+    {
+      "id": "ART-732465de1f",
+      "title": "8440 綠電- 核電重回電力供需規畫時程曝光核廢處理與國際接軌- 股市爆料同學會",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBpNWktYm1TdkY3QnY5UWdWNldXeGVNRnJObXROMEVqemoyRklnak5oZm1XZ3Y3X3hYcjRVcGJ0YmoxbFpNS0ZEdkRhQ08xTnNLTmRpZzZWSDE?oc=5",
+      "source": "CMoney",
+      "region": "domestic",
+      "sector": "能源電力",
+      "date": "2026-12-10",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "8440 綠電- 核電重回電力供需規畫時程曝光核廢處理與國際接軌- 股市爆料同學會"
+    },
     {
       "id": "ART-5eebf5c03d",
       "title": "Baseus’ solar-powered dash cam watches your parked car for two weeks, inside and out",
@@ -3855,6 +5091,30 @@
       "riskLevel": "medium",
       "stance": "neutral",
       "summary": "《櫃買市場券商賣超比前30名 3-1》綠電(-95.42)"
+    },
+    {
+      "id": "ART-e132bc1aea",
+      "title": "NIO Inc. (NIO) latest stock news and headlines – Yahoo Finance",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTFBQSzlHdFB4SGU4U1JkTWxoSHgzd0wyR1JPaDhuSDFkVFBRaFpXaklYWEt5cUQ2YjJZN2JhMkx3NXk5ald1LUVnd29kQW9pQzFvNEpXb2l5QQ?oc=5",
+      "source": "Yahoo Finance Singapore",
+      "region": "intl",
+      "sector": "車輛",
+      "date": "2026-12-09",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "NIO Inc. (NIO) latest stock news and headlines – Yahoo Finance"
+    },
+    {
+      "id": "ART-d22d42cb7a",
+      "title": "台積電低碳電力新布局 點火CCS產業鏈",
+      "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE1feEVTY3ZlbVI3blQ5WkZ1N2Iyak5iTUJhV0tWYzlKbjdIZHZZQ1dJaC1PZjkzeWhLVXUwMXc5V3FTbGowR3FFZmgyTlcyVi0xUlhGSXhEMHI?oc=5",
+      "source": "自由時報",
+      "region": "domestic",
+      "sector": "半導體",
+      "date": "2026-12-09",
+      "riskLevel": "medium",
+      "stance": "neutral",
+      "summary": "台積電低碳電力新布局 點火CCS產業鏈"
     },
     {
       "id": "ART-a100091aa2",
