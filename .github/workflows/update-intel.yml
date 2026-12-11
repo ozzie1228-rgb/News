@@ -2,6 +2,8 @@ name: 抓取產業輿情並部署
 
 on:
   schedule:
+    # GitHub 排程（UTC）為「盡力執行」，高負載時可能延遲或略過；
+    # 建議另以外部排程（cron-job.org）呼叫 workflow_dispatch，見 README「三、可靠排程」。
     - cron: "7,37 * * * *"
   workflow_dispatch: {}
   push:
@@ -14,8 +16,8 @@ on:
       - ".github/workflows/update-intel.yml"
 
 permissions:
-  contents: write
-  pages: write
+  contents: write   # 推送資料分支 intel-data
+  pages: write      # 部署 GitHub Pages
   id-token: write
 
 concurrency:
@@ -25,10 +27,12 @@ concurrency:
 jobs:
   fetch-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    env:
+      DATA_BRANCH: intel-data
     steps:
       - uses: actions/checkout@v6
 
@@ -40,21 +44,34 @@ jobs:
       - name: 安裝套件
         run: pip install -r requirements.txt
 
+      # 歷史資料存放在獨立分支 intel-data（只保留最新一版），
+      # 不再提交到 main：避免多次上傳時互相衝突，也避免儲存庫無限膨脹。
+      - name: 取回歷史資料
+        run: |
+          if git fetch --depth=1 origin "$DATA_BRANCH" 2>/dev/null; then
+            git show "origin/$DATA_BRANCH:archive.json" > /tmp/archive.json && mv /tmp/archive.json data/archive.json
+            echo "已取回 $DATA_BRANCH 分支歷史資料"
+          else
+            echo "尚無 $DATA_BRANCH 分支，使用 main 既有資料（首次執行）"
+          fi
+
       - name: 抓取情資並計算議題指標
         run: python scripts/fetch_intel.py
 
-      - name: 提交資料更新
+      - name: 保存歷史資料到 intel-data 分支
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name  "intel-bot"
-          git config user.email "intel-bot@users.noreply.github.com"
-          git add data/
-          if git diff --cached --quiet; then
-            echo "資料無變動"
-          else
-            git commit -m "data: 情資更新 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
-            git pull --rebase --autostash origin main
-            git push
-          fi
+          mkdir -p /tmp/store && cd /tmp/store
+          git init -q -b "$DATA_BRANCH"
+          cp "$GITHUB_WORKSPACE/data/archive.json" "$GITHUB_WORKSPACE/data/intel_latest.json" .
+          git add .
+          git -c user.name="intel-bot" -c user.email="intel-bot@users.noreply.github.com" \
+            commit -qm "data: $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do
+            git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$DATA_BRANCH" && break
+            echo "推送失敗，第 $i 次重試"; sleep 5
+          done
 
       - name: 組裝網站
         run: |
@@ -67,5 +84,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+      # GitHub 端偶發「找不到 github-pages artifact／Fetching artifact metadata failed」，自動等待後重試一次
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      - name: 等待後重試部署
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v5
