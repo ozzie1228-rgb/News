@@ -1,0 +1,123 @@
+{
+  "_說明": "議題類型偵測詞與因應範本。系統依報導內容判定議題類型，為每個議題與每則重點新聞自動帶出早期預警指標與因應對策；config/analysis.json 的分析師研判會優先顯示。可依單位權責修改 owner 與 task。",
+  "types": {
+    "export_control": {
+      "label": "出口管制與制裁",
+      "terms": ["出口管制", "實體清單", "制裁", "禁運", "外國直接產品規則", "管制清單", "export control", "export controls", "export curbs", "entity list", "sanction", "sanctions", "BIS", "OFAC", "foreign direct product rule", "chip curbs"],
+      "triggers": ["美國 BIS／OFAC 於聯邦公報發布正式規則或清單更新", "主要客戶、供應商或同業被列入實體清單", "中國或其他國家宣布反制措施（出口限制、不可靠實體清單）"],
+      "actions": [
+        { "phase": "24 小時內", "owner": "法務與情資組", "task": "比對最新管制清單與 ECCN 分類，標記受影響之產品、料號與客戶。" },
+        { "phase": "72 小時內", "owner": "業務與供應鏈", "task": "盤點終端用途與客戶 KYC，評估須申請許可或暫停出貨之訂單。" },
+        { "phase": "1 週內", "owner": "經營層與財務", "task": "估算營收曝險比例，決定替代市場策略與對外說明口徑。" }
+      ]
+    },
+    "tariff": {
+      "label": "關稅與貿易救濟",
+      "terms": ["關稅", "對等關稅", "232", "301", "反傾銷", "反補貼", "原產地", "反規避", "小額包裹", "tariff", "tariffs", "reciprocal tariff", "section 232", "section 301", "anti-dumping", "countervailing", "rules of origin", "de minimis", "trade deal"],
+      "triggers": ["USTR／商務部公告稅率、適用品項或生效日", "豁免清單或協議稅率調整", "主要出口市場啟動反傾銷、反規避調查"],
+      "actions": [
+        { "phase": "24 小時內", "owner": "關務", "task": "依 HS code 試算稅負變化，列出受影響品項與出口金額。" },
+        { "phase": "72 小時內", "owner": "業務", "task": "與主要客戶協商價格與貿易條件（Incoterms）分攤方式。" },
+        { "phase": "2 週內", "owner": "策略規劃", "task": "評估生產基地調整、原產地合規與第三地布局可行性。" }
+      ]
+    },
+    "supply_chain": {
+      "label": "供應鏈中斷與產能",
+      "terms": ["缺料", "斷鏈", "交期", "停工", "停產", "產能吃緊", "良率", "地震", "火災", "缺貨", "供不應求", "shortage", "shortages", "disruption", "lead time", "outage", "shutdown", "yield", "capacity constraint", "bottleneck", "supply crunch"],
+      "triggers": ["關鍵供應商發布停工、良率或交期延長公告", "關鍵料件交期延長超過 2 週或報價連續上漲", "替代料或第二供應商認證進度落後"],
+      "actions": [
+        { "phase": "24 小時內", "owner": "採購", "task": "確認關鍵料件庫存天數、在途量與供應商最新交期。" },
+        { "phase": "72 小時內", "owner": "供應鏈管理", "task": "啟動第二供應商與安全庫存機制，排定優先供貨客戶。" },
+        { "phase": "1 週內", "owner": "業務", "task": "評估出貨影響並主動通知客戶，調整交期承諾。" }
+      ]
+    },
+    "energy_cost": {
+      "label": "能源與碳成本",
+      "terms": ["電價", "綠電", "碳費", "碳定價", "碳邊境", "CBAM", "限電", "停電", "備轉容量", "再生能源憑證", "electricity price", "power shortage", "power outage", "carbon price", "carbon tax", "blackout", "grid", "energy cost"],
+      "triggers": ["電價費率審議結果或碳費費率公告", "備轉容量率連續低於 6% 或發生區域停電", "歐盟 CBAM 申報與憑證價格變動"],
+      "actions": [
+        { "phase": "72 小時內", "owner": "廠務與 ESG", "task": "試算年度電費、綠電憑證與碳成本缺口。" },
+        { "phase": "2 週內", "owner": "財務", "task": "評估長期購電協議（CPPA）、儲能與節能投資效益。" },
+        { "phase": "1 季內", "owner": "經營層", "task": "將能源與碳成本納入資本支出、定價與產能規劃。" }
+      ]
+    },
+    "cyber": {
+      "label": "資安事件",
+      "terms": ["資安", "勒索軟體", "駭客", "資料外洩", "漏洞", "零時差", "網攻", "ransomware", "data breach", "cyberattack", "cyber attack", "hack", "hacked", "vulnerability", "zero-day", "supply chain attack", "CVE"],
+      "triggers": ["同業、客戶或供應商遭網攻或資料外洩", "官方發布重大漏洞通報（CVE／KEV）且影響自身系統", "客戶或主管機關要求資安稽核"],
+      "actions": [
+        { "phase": "24 小時內", "owner": "資安", "task": "比對受影響系統與修補狀態，必要時隔離對外服務。" },
+        { "phase": "72 小時內", "owner": "資安與 IT", "task": "盤點第三方連線、供應商帳號與特權權限。" },
+        { "phase": "1 週內", "owner": "法遵", "task": "檢視通報義務、合約責任與客戶溝通內容。" }
+      ]
+    },
+    "regulation": {
+      "label": "法規與監管",
+      "terms": ["法規", "草案", "監管", "立法", "罰款", "裁罰", "反壟斷", "反托拉斯", "調查", "AI 法案", "AI Act", "regulation", "regulator", "antitrust", "probe", "investigation", "fine", "compliance", "legislation", "lawsuit", "ruling"],
+      "triggers": ["法案三讀、公告施行日或子法發布", "主管機關裁罰或調查範圍擴大", "同業提出訴訟、申訴或公開因應措施"],
+      "actions": [
+        { "phase": "72 小時內", "owner": "法遵", "task": "解讀條文與施行時程，盤點適用之產品、流程與資料。" },
+        { "phase": "2 週內", "owner": "產品與業務", "task": "評估必要之產品、契約與作業流程調整。" },
+        { "phase": "1 個月內", "owner": "經營層", "task": "建立合規追蹤機制並納入年度風險清單。" }
+      ]
+    },
+    "geopolitics": {
+      "label": "地緣政治",
+      "terms": ["台海", "兩岸", "軍演", "戰爭", "衝突", "紅海", "南海", "封鎖", "地緣政治", "中東", "烏克蘭", "geopolitical", "Taiwan Strait", "military drills", "blockade", "conflict", "war", "Red Sea", "Middle East", "Ukraine"],
+      "triggers": ["軍事演習、封鎖或衝突升級消息", "航運運價或保險費率急升、航線改道", "主要國家發布旅遊、投資或撤僑警示"],
+      "actions": [
+        { "phase": "24 小時內", "owner": "情資組", "task": "彙整官方與外媒訊息，更新情境研判與影響範圍。" },
+        { "phase": "72 小時內", "owner": "供應鏈與物流", "task": "評估替代航線、庫存緩衝與關鍵物料備援。" },
+        { "phase": "1 週內", "owner": "經營層", "task": "檢視並演練營運持續計畫（BCP）與溝通機制。" }
+      ]
+    },
+    "technology": {
+      "label": "技術路線與標準",
+      "terms": ["量產", "新製程", "標準", "技術突破", "規格", "新一代", "試產", "發表", "mass production", "roadmap", "standard", "breakthrough", "next-generation", "unveil", "launch", "prototype", "spec"],
+      "triggers": ["國際大廠公布量產時程或規格", "標準組織發布新規範或認證要求", "競爭者產品實測、送樣或客戶認證結果"],
+      "actions": [
+        { "phase": "1 週內", "owner": "技術情資", "task": "比對國際技術路線與自身研發、專利布局進度。" },
+        { "phase": "2 週內", "owner": "研發與業務", "task": "確認客戶導入時程，規劃送樣、合作或授權策略。" },
+        { "phase": "1 季內", "owner": "經營層", "task": "調整研發投資重點與策略合作對象。" }
+      ]
+    },
+    "market": {
+      "label": "市場需求與價格",
+      "terms": ["需求", "訂單", "營收", "漲價", "跌價", "庫存", "報價", "出貨", "財測", "資本支出", "demand", "orders", "revenue", "price hike", "price cut", "inventory", "shipments", "guidance", "capex", "earnings"],
+      "triggers": ["主要客戶或雲端大廠調整財測、資本支出", "產品報價連續 2 週同向變動", "通路或客戶庫存天數偏離常態"],
+      "actions": [
+        { "phase": "72 小時內", "owner": "業務", "task": "更新主要客戶需求與訂單能見度。" },
+        { "phase": "1 週內", "owner": "財務", "task": "調整營收、毛利預估與敏感度分析。" },
+        { "phase": "2 週內", "owner": "生管", "task": "調整產能配置與庫存策略。" }
+      ]
+    },
+    "macro_finance": {
+      "label": "總經與金融",
+      "terms": ["利率", "升息", "降息", "通膨", "匯率", "新台幣", "美元", "日圓", "衰退", "聯準會", "央行", "公債殖利率", "interest rate", "rate cut", "rate hike", "inflation", "currency", "Fed", "Federal Reserve", "recession", "bond yield", "dollar"],
+      "triggers": ["主要央行利率決議或政策轉向訊號", "新台幣匯率單週波動超過 2%", "CPI、PMI、就業等關鍵數據大幅偏離預期"],
+      "actions": [
+        { "phase": "72 小時內", "owner": "財務", "task": "評估匯率與利率敏感度，檢視避險部位。" },
+        { "phase": "1 週內", "owner": "業務", "task": "檢視報價幣別、收款條件與價格調整空間。" },
+        { "phase": "1 個月內", "owner": "經營層", "task": "更新年度預算與投資計畫之總經假設。" }
+      ]
+    },
+    "policy_opportunity": {
+      "label": "政策與補助機會",
+      "terms": ["補助", "獎勵", "租稅抵減", "投資抵減", "徵件", "計畫申請", "晶片法案", "產業創新條例", "subsidy", "subsidies", "incentive", "tax credit", "grant", "grants", "CHIPS Act", "funding program"],
+      "triggers": ["主管機關公告申請辦法、資格與截止日", "預算審議或法案通過", "同業申請獲補助或成立聯盟"],
+      "actions": [
+        { "phase": "1 週內", "owner": "計畫與研發", "task": "評估申請資格、題目適配度與配合款需求。" },
+        { "phase": "2 週內", "owner": "財務", "task": "試算補助效益、自籌比例與現金流。" },
+        { "phase": "截止日前", "owner": "專案窗口", "task": "完成計畫書與申請文件，安排審查簡報。" }
+      ]
+    }
+  },
+  "default": {
+    "label": "一般監測",
+    "triggers": ["主管機關或主要企業發布正式公告", "外媒與國內立場出現明顯分歧", "單日報導量明顯高於近期平均"],
+    "actions": [
+      { "phase": "72 小時內", "owner": "情資組", "task": "彙整重點報導與各方立場，判斷是否需提升監測等級。" },
+      { "phase": "1 週內", "owner": "相關業務單位", "task": "評估對自身業務、客戶與供應鏈之影響。" }
+    ]
+  }
+}
