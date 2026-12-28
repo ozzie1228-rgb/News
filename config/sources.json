@@ -6,12 +6,12 @@
   "heatScale": 10,
   "heatThreshold": 70,
   "enrich": {
-    "_說明": "摘要補全：解碼 Google News 連結並讀取原文頁面描述／導言。每次依高風險、最新優先處理，未完成者下次續補。",
+    "_說明": "摘要補全：解碼 Google News 連結並讀取原文頁面描述／導言。每次最多 900 則，依高風險、最新優先處理，未完成者下次續補。",
     "enabled": true,
-    "maxPerRun": 400,
+    "maxPerRun": 900,
     "maxTries": 3,
-    "timeBudgetSec": 540,
-    "workers": 6,
+    "timeBudgetSec": 840,
+    "workers": 8,
     "gnBatch": 20,
     "gnInterval": 0.3
   },
