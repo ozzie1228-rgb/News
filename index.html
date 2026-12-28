@@ -314,7 +314,7 @@
         <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-[18px] font-semibold text-[#0F172A]">內外媒體報導立場對照</h2>
-            <p class="card-sub">並列國際外媒、國內財經媒體與社群論壇之報導角度，研判資訊落差與盲點</p>
+            <p class="card-sub">並列國際外媒、台灣媒體、陸港媒體與社群自媒體之報導角度，研判內外資訊落差與兩岸敘事差異；來源依可信度分 A／B／C 三級</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <label for="compare-event-select" class="text-[14px] font-medium text-[#64748B] shrink-0">研析議題</label>
@@ -343,19 +343,26 @@
               <option value="risk">風險優先</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
             <select id="feed-sector" onchange="renderFeedView()" class="field" aria-label="產業"><option value="ALL">全部產業</option></select>
             <select id="feed-region" onchange="renderFeedView()" class="field" aria-label="來源類型">
               <option value="ALL">全部來源類型</option>
               <option value="intl">國際外媒</option>
-              <option value="domestic">國內財經媒體</option>
-              <option value="social">社群論壇（未經查證）</option>
+              <option value="domestic">台灣媒體</option>
+              <option value="china">陸港媒體</option>
+              <option value="social">社群自媒體（未經查證）</option>
             </select>
             <select id="feed-stance" onchange="renderFeedView()" class="field" aria-label="立場">
               <option value="ALL">全部立場</option>
               <option value="bearish">偏空／警訊</option>
               <option value="neutral">中性</option>
               <option value="bullish">偏多／正向</option>
+            </select>
+            <select id="feed-tier" onchange="renderFeedView()" class="field" aria-label="來源可信度">
+              <option value="ALL">全部可信度</option>
+              <option value="AB">僅 A／B 級（排除轉載與自媒體）</option>
+              <option value="A">僅 A 級權威來源</option>
+              <option value="C">僅 C 級（轉載／自媒體）</option>
             </select>
             <select id="feed-risk" onchange="renderFeedView()" class="field" aria-label="風險">
               <option value="ALL">全部風險等級</option>
@@ -371,7 +378,10 @@
             <button data-action="kw-new" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-[#CBD5E1] hover:border-[#1D4ED8] text-[14px] font-medium text-[#1D4ED8] bg-white"><i data-lucide="plus" class="w-3 h-3"></i>新增追蹤詞</button>
           </div>
           <div class="flex items-center justify-between text-[14px] text-[#64748B] pt-3 border-t border-[#F1F5F9]">
-            <span>共 <strong id="feed-count" class="text-[#0F172A] tnum">0</strong> 則情資<span id="feed-count-sub"></span></span>
+            <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span>共 <strong id="feed-count" class="text-[#0F172A] tnum">0</strong> 則情資<span id="feed-count-sub"></span></span>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="feed-merge" checked onchange="renderFeedView()" class="accent-[#1D4ED8]">合併同一事件的多家報導</label>
+            </span>
             <button data-action="reset-feed" class="btn btn-sm btn-quiet"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>重設篩選</button>
           </div>
         </div>
@@ -450,6 +460,8 @@
         <div>
           <label class="field-label" for="kw-aliases">同義詞／英文別名（逗號分隔，選填）</label>
           <input type="text" id="kw-aliases" placeholder="例如：CoWoS, advanced packaging, HBM4" class="field" />
+          <label class="field-label mt-3" for="kw-exclude">排除詞（逗號分隔，選填）</label>
+          <input type="text" id="kw-exclude" placeholder="例如：olive oil, 汽油每公升（含任一排除詞的報導不計入）" class="field" />
           <p class="text-[13px] text-[#64748B] mt-1.5 leading-relaxed">中文詞以字串包含比對；英文詞以完整單字比對（可含複數 s）。過短或泛用的詞（如 AI、EV）易產生雜訊，建議搭配專有名詞。</p>
           <p id="kw-preview" class="text-[13px] mt-1.5 text-[#1D4ED8]"></p>
         </div>
@@ -533,7 +545,7 @@
   "meta": { "lastSync": "2026-12-09T14:00:00+08:00", "sourceNote": "選填：資料來源說明" },
   "articles": [{
     "id": "ART-001", "title": "…", "url": "https://（原始報導網址）",
-    "source": "CNBC", "region": "intl | domestic | social",
+    "source": "CNBC", "region": "intl | domestic | china | social", "tier": "A | B | C",
     "sector": "半導體", "date": "2026-12-09",
     "riskLevel": "critical | high | medium | low",
     "stance": "bearish | neutral | bullish", "summary": "…"
@@ -594,9 +606,24 @@ const STANCE = {
 };
 const REGION = {
   intl:     { label: "國際外媒" },
-  domestic: { label: "國內媒體" },
-  social:   { label: "社群・未查證" }
+  domestic: { label: "台灣媒體" },
+  china:    { label: "陸港媒體" },
+  social:   { label: "社群自媒體・未查證" }
 };
+const TIER = {
+  A: { label: "A 權威", title: "A 級：官方、通訊社、權威財經或產業專業媒體", cls: "b-low" },
+  B: { label: "B 主流", title: "B 級：主流媒體", cls: "b-mute" },
+  C: { label: "C 轉載", title: "C 級：聚合轉載、投資部落格、新聞稿或自動生成內容，請審慎引用", cls: "b-high" }
+};
+function tierBadge(t) { const x = TIER[t] || TIER.B; return `<span class="badge ${x.cls}" title="${x.title}">${x.label}</span>`; }
+function credBadge(ev) {
+  const c = ev.credibility || {};
+  if (!c.level) return "";
+  if (c.needsVerification) return `<span class="badge b-crit" title="近 3 日僅有低可信或單一來源報導，風險已暫降一級">待查證</span>`;
+  const cls = c.level === "高" ? "b-low" : c.level === "中" ? "b-med" : "b-high";
+  return `<span class="badge ${cls}" title="近 3 日 A/B 級來源 ${c.abSources ?? 0} 家（A 級 ${c.aSources ?? 0} 家）">可信度${c.level}</span>`;
+}
+function fmtTime(a) { return a.ts ? a.ts.slice(5, 16).replace("T", " ") : a.date; }
 const STATUSES = ["待研判", "持續監控", "已啟動因應", "已結案"];
 
 const DEFAULT_KEYWORDS = [
@@ -710,7 +737,7 @@ function normalizeData(raw) {
   const nums = v => arr(v).map(Number).filter(Number.isFinite);
   const str = (v, d = "") => (v == null ? d : String(v));
   const sector = s => SECTOR_MIGRATE[s] || str(s, "未分類");
-  const link = a => ({ title: str(a?.title, "(無標題)"), source: str(a?.source, "未知來源"), date: str(a?.date).slice(0, 10), url: str(a?.url) });
+  const link = a => ({ title: str(a?.title, "(無標題)"), source: str(a?.source, "未知來源"), date: str(a?.date).slice(0, 10), url: str(a?.url), tier: TIER[a?.tier] ? a.tier : "B" });
   const persp = p => ({ stance: STANCE[p?.stance] ? p.stance : "neutral", summary: str(p?.summary), articles: arr(p?.articles).map(link) });
 
   const events = raw.events.map((e, i) => ({
@@ -722,6 +749,8 @@ function normalizeData(raw) {
     velocity: num(e?.velocity, 0),
     impactScore: num(e?.impactScore, 50),
     narrativeGapScore: num(e?.narrativeGapScore, 0),
+    crossStraitGapScore: num(e?.crossStraitGapScore, 0),
+    credibility: e?.credibility && typeof e.credibility === "object" ? { level: str(e.credibility.level), abSources: num(e.credibility.abSources, 0), aSources: num(e.credibility.aSources, 0), needsVerification: !!e.credibility.needsVerification } : {},
     history7d: nums(e?.history7d),
     dailyCounts: nums(e?.dailyCounts),
     forecast72h: nums(e?.forecast72h),
@@ -731,6 +760,7 @@ function normalizeData(raw) {
     perspectives: {
       intl: persp(e?.perspectives?.intl),
       domestic: persp(e?.perspectives?.domestic),
+      china: persp(e?.perspectives?.china),
       social: {
         sentimentTemp: str(e?.perspectives?.social?.sentimentTemp, "—"),
         riskNote: str(e?.perspectives?.social?.riskNote),
@@ -763,7 +793,11 @@ function normalizeData(raw) {
       region: REGION[a?.region] ? a.region : "domestic", sector: sector(a?.sector),
       date: str(a?.date).slice(0, 10), riskLevel: RISK[a?.riskLevel] ? a.riskLevel : "medium",
       stance: STANCE[a?.stance] ? a.stance : "neutral", summary: str(a?.summary),
-      issues: arr(a?.issues).map(x => str(x)), official: !!a?.official
+      issues: arr(a?.issues).map(x => str(x)), official: !!a?.official,
+      sumState: ["ok", "partial", "pending", "none"].includes(a?.sumState) ? a.sumState : (a?.summary ? "ok" : "none"),
+      viaGoogle: !!a?.viaGoogle,
+      tier: TIER[a?.tier] ? a.tier : "B", ts: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(a?.ts || "") ? a.ts : "",
+      storyId: str(a?.storyId) || null, storySize: num(a?.storySize, 1)
     };
   });
 
@@ -831,17 +865,19 @@ function articleText(a) {
 }
 function kwTerms(kw) { return [kw.name, ...(kw.aliases || [])].map(t => String(t).trim()).filter(Boolean); }
 function buildMatcher(kw) {
-  const key = JSON.stringify(kwTerms(kw));
+  const key = JSON.stringify([kwTerms(kw), kw.exclude || []]);
   if (matcherCache.has(key)) return matcherCache.get(key);
-  const tests = kwTerms(kw).map(term => {
+  const mk = term => {
     const lower = term.toLowerCase();
     if (/^[\x20-\x7e]+$/.test(term)) {
       const re = new RegExp(`(^|[^a-z0-9])${escRe(lower)}(e?s)?(?=$|[^a-z0-9])`);
       return s => re.test(s);
     }
     return s => s.includes(lower);
-  });
-  const fn = s => tests.some(t => t(s));
+  };
+  const tests = kwTerms(kw).map(mk);
+  const excl = (kw.exclude || []).map(t => String(t).trim()).filter(Boolean).map(mk);
+  const fn = s => tests.some(t => t(s)) && !excl.some(t => t(s));
   matcherCache.set(key, fn);
   return fn;
 }
@@ -875,6 +911,8 @@ function computeAlerts() {
     if (m.cross.state === "above") reasons.push({ code: "above", sev: "high", text: `熱度 ${m.cur} 已破門檻 ${m.th}` });
     else if (m.cross.state === "will") reasons.push({ code: `will${m.cross.hours}`, sev: m.cross.hours <= 24 ? "high" : "medium", text: `預估 +${m.cross.hours}H 突破門檻 ${m.th}` });
     if (ev.narrativeGapScore >= CONFIG.gapAlert) reasons.push({ code: "gap", sev: "medium", text: `內外觀點分歧 ${ev.narrativeGapScore}` });
+    if (ev.crossStraitGapScore >= CONFIG.gapAlert) reasons.push({ code: "cngap", sev: "medium", text: `兩岸敘事落差 ${ev.crossStraitGapScore}` });
+    if (reasons.length && ev.credibility?.needsVerification) reasons.push({ code: "verify", sev: "medium", text: "僅低可信來源・待查證" });
     if (!reasons.length) return;
     const sev = reasons.reduce((s, r) => SEV_RANK[r.sev] > SEV_RANK[s] ? r.sev : s, "medium");
     alerts.push({
@@ -1125,14 +1163,14 @@ function renderDataNotice() {
   icons();
 }
 function renderCoverage() {
-  const sets = { intl: new Set(), domestic: new Set(), social: new Set() };
+  const sets = { intl: new Set(), domestic: new Set(), china: new Set(), social: new Set() };
   appData.articles.forEach(a => sets[a.region]?.add(a.source));
-  appData.events.forEach(ev => ["intl", "domestic", "social"].forEach(r => ev.perspectives[r].articles.forEach(x => sets[r].add(x.source))));
+  appData.events.forEach(ev => ["intl", "domestic", "china", "social"].forEach(r => (ev.perspectives[r]?.articles || []).forEach(x => sets[r].add(x.source))));
   document.getElementById("sb-coverage").innerHTML = `
     ${(appData.meta.sourceStatus || []).length ? (() => { const st = appData.meta.sourceStatus; const ok = st.filter(x => x.ok).length; const bad = st.filter(x => !x.ok).map(x => `${x.name}：${x.error || "失敗"}`).join("\n");
       return `<div class="flex justify-between" title="${esc(bad || "全部來源正常")}"><span>本次抓取</span><span class="badge ${ok === st.length ? "b-low" : ok ? "b-high" : "b-crit"} tnum">${ok}/${st.length} 正常</span></div>`; })() : ""}
     <div class="font-semibold text-[#475569]">來源涵蓋（近 7 日資料）</div>
-    ${[["intl", "國際外媒"], ["domestic", "國內產經媒體"], ["social", "社群論壇"]].map(([k, l]) =>
+    ${[["intl", "國際外媒"], ["domestic", "台灣媒體"], ["china", "陸港媒體"], ["social", "社群自媒體"]].map(([k, l]) =>
       `<div class="flex justify-between"><span>${l}</span><span class="tnum text-[#0F172A] font-medium">${sets[k].size} 個</span></div>`).join("")}`;
 }
 function updateSidebarCounts() {
@@ -1415,7 +1453,7 @@ function renderOverviewEventsTable() {
         <td class="whitespace-nowrap">${riskBadge(ev.riskLevel)}</td>
         <td class="whitespace-nowrap"><span class="tag">${esc(ev.sector)}</span></td>
         <td class="min-w-[280px]">
-          <div class="flex flex-wrap items-center gap-1.5 mb-1">${ev.emerging ? `<span class="badge b-crit">新興議題</span>` : ev.group ? `<span class="text-[12px] text-[#94A3B8]">${esc(ev.group)}</span>` : ""}${issueChips(ev.playbook.issues.map(i => i.key))}</div>
+          <div class="flex flex-wrap items-center gap-1.5 mb-1">${ev.emerging ? `<span class="badge b-crit">新興議題</span>` : ev.group ? `<span class="text-[12px] text-[#94A3B8]">${esc(ev.group)}</span>` : ""}${credBadge(ev)}${issueChips(ev.playbook.issues.map(i => i.key))}</div>
           <button data-action="select-event" data-id="${esc(ev.id)}" class="font-medium text-[#0F172A] text-[15px] leading-snug text-left hover:text-[#1D4ED8]">${esc(ev.title)}</button>
           ${art ? `<a ${linkAttrs(art.url)} class="flex items-center gap-1 text-[13px] text-[#64748B] hover:text-[#1D4ED8] mt-1">
               <span class="truncate max-w-[420px]">${esc(art.source)}｜${esc(art.title)}</span>
@@ -1550,7 +1588,7 @@ function renderLinks(list, social = false) {
         <span>${esc(a.title)}</span><i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0 text-[#94A3B8] group-hover:text-[#1D4ED8]"></i>
       </div>
       <div class="mt-1.5 flex items-center justify-between text-[13px] text-[#64748B] tnum">
-        <span class="font-medium text-[#475569]">${esc(a.source)}${social ? `<span class="text-[#B45309]">・未查證</span>` : ""}</span>
+        <span class="font-medium text-[#475569] inline-flex items-center gap-1.5">${tierBadge(a.tier)}${esc(a.source)}${social ? `<span class="text-[#B45309]">・未查證</span>` : ""}</span>
         <span>${esc(a.date)}</span>
       </div>
     </a>`).join("");
@@ -1573,25 +1611,28 @@ function renderCompareView(eventId) {
 
   box.innerHTML = `
     <div class="card p-5">
-      <div class="flex flex-wrap items-center gap-2 mb-2">${riskBadge(ev.riskLevel)}<span class="tag">${esc(ev.sector)}</span><span class="text-[14px] text-[#64748B]">${esc(ev.id)}${ev.stageLabel ? `・${esc(ev.stageLabel)}` : ""}</span></div>
+      <div class="flex flex-wrap items-center gap-2 mb-2">${riskBadge(ev.riskLevel)}${credBadge(ev)}<span class="tag">${esc(ev.sector)}</span><span class="text-[14px] text-[#64748B]">${esc(ev.id)}${ev.stageLabel ? `・${esc(ev.stageLabel)}` : ""}</span></div>
       <h3 class="text-[19px] font-semibold text-[#0F172A] leading-snug">${esc(ev.title)}</h3>
-      <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[14px]">
+      <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 text-[14px]">
         <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">國際外媒</span>${stanceBadge(p.intl.stance)}</div>
-        <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">國內媒體</span>${stanceBadge(p.domestic.stance)}</div>
+        <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">台灣媒體</span>${stanceBadge(p.domestic.stance)}</div>
+        <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">陸港媒體</span>${p.china.articles.length ? stanceBadge(p.china.stance) : `<span class="badge b-mute">無報導</span>`}</div>
         <div class="inset px-3 py-2.5 flex items-center justify-between"><span class="text-[#64748B]">社群情緒</span><span class="badge b-high">${esc(p.social.sentimentTemp)}</span></div>
       </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-      ${col("國際外媒觀點", "globe", stanceBadge(p.intl.stance), p.intl.summary, renderLinks(p.intl.articles), "相關原文")}
-      ${col("國內財經媒體觀點", "landmark", stanceBadge(p.domestic.stance), p.domestic.summary, renderLinks(p.domestic.articles), "相關原文")}
-      ${col("社群論壇反應", "messages-square", `<span class="badge b-high">未經查證</span>`, p.social.riskNote, renderLinks(p.social.articles, true), "討論串")}
+    <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-5">
+      ${col("國際外媒觀點", "globe", stanceBadge(p.intl.stance), p.intl.summary, renderLinks(p.intl.articles), "相關原文（A/B 級優先）")}
+      ${col("台灣媒體觀點", "landmark", stanceBadge(p.domestic.stance), p.domestic.summary, renderLinks(p.domestic.articles), "相關原文（A/B 級優先）")}
+      ${col("陸港媒體觀點", "flag", p.china.articles.length ? stanceBadge(p.china.stance) : `<span class="badge b-mute">無報導</span>`, p.china.summary, renderLinks(p.china.articles), "相關原文（含官媒）")}
+      ${col("社群與自媒體反應", "messages-square", `<span class="badge b-high">未經查證</span>`, p.social.riskNote, renderLinks(p.social.articles, true), "貼文／文章")}
     </div>
 
     <div class="card p-5 border-l-4 !border-l-[#1D4ED8]">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <h3 class="text-[15px] font-semibold text-[#0F172A]">報導觀點差異研判</h3>
-        <span class="badge ${gapCls} tnum">立場分歧指數 ${ev.narrativeGapScore} / 100</span>
+        <span class="flex flex-wrap gap-2"><span class="badge ${gapCls} tnum" title="國際外媒與台灣媒體之立場差距">內外分歧 ${ev.narrativeGapScore} / 100</span>
+        <span class="badge ${ev.crossStraitGapScore >= CONFIG.gapAlert ? "b-crit" : "b-mute"} tnum" title="陸港媒體與台灣媒體之立場差距">兩岸敘事落差 ${ev.crossStraitGapScore} / 100</span></span>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="inset p-3.5"><div class="text-[14px] font-semibold text-[#0F172A] mb-1.5">主要觀點差異</div><p class="text-[14px] text-[#475569] leading-relaxed">${esc(ev.narrativeGap.diagnosis) || "—"}</p></div>
@@ -1606,7 +1647,9 @@ function renderCompareView(eventId) {
 /* ==================================================================
  * 12. VIEW 3：情資檢索
  * ================================================================== */
-const debouncedFeed = debounce(() => renderFeedView(), 150);
+const debouncedFeed = debounce(() => renderFeedView(), 200);
+const FEED_PAGE = 60;
+let feedLimit = FEED_PAGE, feedSig = "";
 
 function renderFeedKeywordPills() {
   const container = document.getElementById("feed-keyword-pills");
@@ -1642,7 +1685,8 @@ function jumpToFeedWithKeyword(kwId) {
 }
 function resetFeedFilters(shouldRender = true) {
   ["feed-search"].forEach(id => document.getElementById(id).value = "");
-  ["feed-sector", "feed-region", "feed-stance", "feed-risk", "feed-period"].forEach(id => document.getElementById(id).value = "ALL");
+  ["feed-sector", "feed-region", "feed-stance", "feed-risk", "feed-period", "feed-tier"].forEach(id => document.getElementById(id).value = "ALL");
+  document.getElementById("feed-merge").checked = true;
   document.getElementById("feed-sort").value = "date";
   activeFeedKeywordId = null;
   if (shouldRender) { renderFeedKeywordPills(); renderFeedView(); }
@@ -1652,6 +1696,22 @@ function highlight(text, q) {
   if (!q) return safe;
   const re = new RegExp(escRe(esc(q)), "gi");
   return safe.replace(re, m => `<mark class="hl">${m}</mark>`);
+}
+/* 摘要一律完整呈現，不做截斷；摘要不完整或尚缺時，明確說明並提供原文連結 */
+function summaryBlockHTML(a, q) {
+  const link = safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="link whitespace-nowrap">閱讀原文全文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 inline -mt-0.5"></i></a>` : "";
+  if (a.summary) {
+    const tail = a.sumState === "partial" ? `<span class="text-[13px] text-[#64748B]">（摘要未完，完整內容請見原文）</span> ${link}` : "";
+    return `<div class="inset p-3 mb-3">
+      <div class="text-[13px] font-semibold text-[#475569] mb-1">核心摘要</div>
+      <p class="text-[14px] text-[#334155] leading-relaxed whitespace-normal break-words">${highlight(a.summary, q)} ${tail}</p>
+    </div>`;
+  }
+  const msg = a.sumState === "pending"
+    ? (a.viaGoogle ? "此則來自 Google News，系統正在解析原始報導並補抓摘要，將於後續更新補上。" : "系統正在補抓此則摘要，將於後續更新補上。")
+    : "原始報導未提供可擷取的摘要。";
+  return `<div class="inset p-3 mb-3 text-[14px] text-[#64748B] leading-relaxed grid grid-cols-[auto_1fr] gap-x-2">
+    <i data-lucide="${a.sumState === "pending" ? "loader" : "file-question"}" class="w-4 h-4 mt-1"></i><span>${msg} ${link}</span></div>`;
 }
 function articlePlaybookHTML(a) {
   const types = appData.issueTypes || {};
@@ -1677,6 +1737,8 @@ function renderFeedView() {
   const risk = document.getElementById("feed-risk").value;
   const period = document.getElementById("feed-period").value;
   const sort = document.getElementById("feed-sort").value;
+  const tierF = document.getElementById("feed-tier").value;
+  const merge = document.getElementById("feed-merge").checked;
   const ref = refDate();
   const since = period === "ALL" ? null : addDays(ref, -(parseInt(period, 10) - 1));
   const kwObj = activeFeedKeywordId ? keywordsList.find(k => k.id === activeFeedKeywordId) : null;
@@ -1687,23 +1749,44 @@ function renderFeedView() {
     if (region !== "ALL" && a.region !== region) return false;
     if (stance !== "ALL" && a.stance !== stance) return false;
     if (risk !== "ALL" && a.riskLevel !== risk) return false;
+    if (tierF === "AB" && a.tier === "C") return false;
+    if ((tierF === "A" || tierF === "C") && a.tier !== tierF) return false;
     if (since && (a.date < since || a.date > ref)) return false;
     if (kwMatch && !kwMatch(articleText(a))) return false;
     if (q && !`${a.title} ${a.summary} ${a.source} ${a.sector}`.toLowerCase().includes(q)) return false;
     return true;
   }).sort((a, b) => {
-    if (sort === "risk") return (RISK[b.riskLevel].rank - RISK[a.riskLevel].rank) || b.date.localeCompare(a.date);
-    return (newArticleIds.has(b.id) - newArticleIds.has(a.id)) || b.date.localeCompare(a.date) || (RISK[b.riskLevel].rank - RISK[a.riskLevel].rank);
+    const tb = (b.ts || b.date), ta = (a.ts || a.date);
+    if (sort === "risk") return (RISK[b.riskLevel].rank - RISK[a.riskLevel].rank) || tb.localeCompare(ta);
+    return (newArticleIds.has(b.id) - newArticleIds.has(a.id)) || tb.localeCompare(ta) || (RISK[b.riskLevel].rank - RISK[a.riskLevel].rank);
   });
 
-  document.getElementById("feed-count").textContent = filtered.length;
+  // 同一事件歸併：每個事件只顯示一則（篩選結果中可信度最高、最新者），其餘列為「其他媒體報導」
+  const members = new Map();
+  if (merge) {
+    filtered.forEach(a => { if (a.storyId && a.storySize > 1) { if (!members.has(a.storyId)) members.set(a.storyId, []); members.get(a.storyId).push(a); } });
+  }
+  const tierRank = { A: 0, B: 1, C: 2 };
+  const shownList = merge ? filtered.filter(a => {
+    const m = a.storyId && members.get(a.storyId);
+    if (!m || m.length < 2) return true;
+    const rep = [...m].sort((x, y) => (tierRank[x.tier] - tierRank[y.tier]) || (y.ts || y.date).localeCompare(x.ts || x.date))[0];
+    return rep.id === a.id;
+  }) : filtered;
+
+  document.getElementById("feed-count").textContent = merge && shownList.length !== filtered.length ? `${shownList.length} 個事件（${filtered.length}` : filtered.length;
+  if (merge && shownList.length !== filtered.length) document.getElementById("feed-count").textContent += " 則報導）";
+  const sig = JSON.stringify([q, sector, region, stance, risk, period, sort, activeFeedKeywordId, tierF, merge]);
+  if (sig !== feedSig) { feedSig = sig; feedLimit = FEED_PAGE; }
+  const total = shownList.length;
   document.getElementById("feed-count-sub").textContent = kwObj ? `（關鍵字：${kwObj.name}）` : "";
   const container = document.getElementById("feed-results");
   if (!filtered.length) {
     container.innerHTML = `<div class="lg:col-span-2 card p-12 text-center text-[#64748B]"><p class="text-[15px]">查無符合條件的情資，請調整篩選條件。</p><button data-action="reset-feed" class="btn btn-sm mt-3">重設篩選</button></div>`;
     return;
   }
-  container.innerHTML = filtered.map(a => {
+  container.innerHTML = shownList.slice(0, feedLimit).map(a => {
+    const others = merge && a.storyId ? (members.get(a.storyId) || []).filter(x => x.id !== a.id) : [];
     const kws = articleKeywords(a);
     const hl = kwObj && kws.some(k => k.id === kwObj.id);
     const isNew = newArticleIds.has(a.id);
@@ -1715,25 +1798,26 @@ function renderFeedView() {
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div class="flex flex-wrap items-center gap-1.5">
               ${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}<span class="tag">${esc(a.sector)}</span>
-              <span class="tag ${a.region === "social" ? "!bg-[#FFFBEB] !text-[#B45309]" : ""}">${REGION[a.region].label}</span>
+              <span class="tag ${a.region === "social" ? "!bg-[#FFFBEB] !text-[#B45309]" : a.region === "china" ? "!bg-[#FEF2F2] !text-[#991B1B]" : ""}">${REGION[a.region].label}</span>${tierBadge(a.tier)}
               ${isNew ? `<span class="badge b-crit">新進</span>` : isToday ? `<span class="badge b-med">基準日</span>` : ""}
             </div>
-            <span class="text-[13px] text-[#64748B] tnum">${esc(a.date)}</span>
+            <span class="text-[13px] text-[#64748B] tnum" title="發布時間（台北）">${esc(fmtTime(a))}</span>
           </div>
           <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug mb-2.5"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${highlight(a.title, qRaw)}</a></h3>
-          ${a.summary ? `<div class="inset p-3 mb-3">
-            <div class="text-[13px] font-semibold text-[#475569] mb-1">核心摘要</div>
-            <p class="text-[14px] text-[#334155] leading-relaxed">${highlight(a.summary, qRaw)}</p>
-          </div>` : ""}
+          ${summaryBlockHTML(a, qRaw)}
           ${articlePlaybookHTML(a)}
           ${kws.length ? `<div class="flex flex-wrap items-center gap-1.5 mb-3">${kws.map(k => `<button data-action="feed-kw" data-id="${esc(k.id)}" class="badge b-med hover:!bg-[#DBEAFE]"># ${esc(k.name)}</button>`).join("")}</div>` : ""}
+          ${others.length ? `<details class="mb-3 text-[14px]">
+            <summary class="cursor-pointer select-none text-[#1D4ED8] font-medium">另有 ${others.length} 家媒體報導同一事件</summary>
+            <ul class="mt-2 space-y-1.5">${others.map(o => `<li class="flex flex-wrap items-center gap-1.5">${tierBadge(o.tier)}<span class="tag">${REGION[o.region].label}</span><a ${linkAttrs(o.url)} class="hover:text-[#1D4ED8]">${esc(o.source)}：${esc(o.title)}</a><span class="text-[12px] text-[#94A3B8] tnum">${esc(fmtTime(o))}</span></li>`).join("")}</ul>
+          </details>` : ""}
         </div>
         <div class="flex items-center justify-between pt-3 border-t border-[#F1F5F9] text-[14px]">
           <div class="flex items-center gap-3"><span class="font-medium text-[#334155]">${esc(a.source)}</span><span class="${st.color} font-medium">${st.label}</span></div>
           ${safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="inline-flex items-center gap-1 link">檢視原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>` : `<span class="text-[#94A3B8]">無有效連結</span>`}
         </div>
       </article>`;
-  }).join("");
+  }).join("") + (total > feedLimit ? `<div class="lg:col-span-2 text-center py-2"><button data-action="feed-more" class="btn">再顯示 ${Math.min(FEED_PAGE, total - feedLimit)} 則（尚有 ${total - feedLimit} 則）</button></div>` : "");
   icons();
 }
 
@@ -1742,7 +1826,7 @@ function renderFeedView() {
  * ================================================================== */
 function keywordsDiffer() {
   if (!serverKeywords) return false;
-  const pick = l => JSON.stringify(l.map(k => [k.id, k.name, k.aliases, k.sector, k.threshold, k.active, k.group || "", k.impact ?? null]));
+  const pick = l => JSON.stringify(l.map(k => [k.id, k.name, k.aliases, k.exclude || [], k.sector, k.threshold, k.active, k.group || "", k.impact ?? null]));
   return pick(serverKeywords) !== pick(keywordsList);
 }
 function saveKeywords() {
@@ -1812,9 +1896,10 @@ function renderKeywordsView() {
 function updateKwPreview() {
   const name = document.getElementById("kw-name").value.trim();
   const aliases = document.getElementById("kw-aliases").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
+  const exclude = document.getElementById("kw-exclude").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean);
   const el = document.getElementById("kw-preview");
   if (!name && !aliases.length) { el.textContent = ""; return; }
-  const n = appData.articles.filter(a => buildMatcher({ name, aliases })(articleText(a))).length;
+  const n = appData.articles.filter(a => buildMatcher({ name, aliases, exclude })(articleText(a))).length;
   el.textContent = `即時試算：目前情資庫可命中 ${n} 則`;
 }
 function openKeywordModal(editId = null) {
@@ -1824,6 +1909,7 @@ function openKeywordModal(editId = null) {
   document.getElementById("keyword-modal-title").textContent = kw ? "編輯追蹤關鍵字" : "新增追蹤關鍵字";
   document.getElementById("kw-name").value = kw?.name || "";
   document.getElementById("kw-aliases").value = (kw?.aliases || []).join(", ");
+  document.getElementById("kw-exclude").value = (kw?.exclude || []).join(", ");
   document.getElementById("kw-sector").value = kw?.sector && SECTORS.includes(kw.sector) ? kw.sector : SECTORS[1];
   document.getElementById("kw-threshold").value = kw?.threshold || 2;
   document.getElementById("kw-group").value = kw?.group || "";
@@ -1836,6 +1922,7 @@ function handleSaveKeyword(e) {
   const editId = document.getElementById("kw-edit-id").value;
   const name = document.getElementById("kw-name").value.trim();
   const aliases = [...new Set(document.getElementById("kw-aliases").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean))];
+  const exclude = [...new Set(document.getElementById("kw-exclude").value.split(/[,，、]/).map(s => s.trim()).filter(Boolean))];
   const sector = document.getElementById("kw-sector").value;
   const threshold = Math.min(100, Math.max(1, parseInt(document.getElementById("kw-threshold").value, 10) || 2));
   const group = document.getElementById("kw-group").value.trim();
@@ -1846,11 +1933,11 @@ function handleSaveKeyword(e) {
 
   if (editId) {
     const idx = keywordsList.findIndex(k => k.id === editId);
-    if (idx > -1) keywordsList[idx] = { ...keywordsList[idx], name, aliases, sector, threshold, group, impact };
+    if (idx > -1) keywordsList[idx] = { ...keywordsList[idx], name, aliases, exclude, sector, threshold, group, impact };
     showToast(`已更新追蹤關鍵字「${name}」`, "success");
   } else {
     const id = `KW-${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
-    keywordsList.unshift({ id, group, name, aliases, sector, threshold, impact, active: true });
+    keywordsList.unshift({ id, group, name, aliases, exclude, sector, threshold, impact, active: true });
     showToast(`已新增「${name}」並完成即時比對`, "success");
   }
   closeModal();
@@ -1948,7 +2035,7 @@ function renderPlaybookView() {
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-3 border-b border-[#F1F5F9]">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              ${riskBadge(ev.riskLevel)}${ev.emerging ? `<span class="badge b-crit">新興議題</span>` : ""}<span class="tag">${esc(ev.sector)}</span>
+              ${riskBadge(ev.riskLevel)}${credBadge(ev)}${ev.emerging ? `<span class="badge b-crit">新興議題</span>` : ""}<span class="tag">${esc(ev.sector)}</span>
               <span class="badge ${m.cross.cls}">${m.cross.text}</span>${issueChips(ev.playbook.issues.map(i => i.key))}
               <span class="text-[14px] text-[#64748B] tnum">目前 ${m.cur ?? "—"}・72H 峰值 ${m.peak ?? "—"}・門檻 ${m.th}</span>
             </div>
@@ -2032,7 +2119,8 @@ function generateMarkdownBriefing() {
     md += `### [${mdText(ev.id)}] ${mdText(ev.title)}\n\n`;
     md += `- **風險等級**：${RISK[ev.riskLevel].label}｜**階段**：${mdText(ev.stageLabel) || "—"}｜**產業**：${mdText(ev.sector)}｜**處理進度**：${saved.status || "待研判"}\n`;
     md += `- **熱度判讀**：目前 ${m.cur ?? "—"}，72H 預估峰值 ${m.peak ?? "—"}（門檻 ${m.th}）→ ${m.cross.text}；聲量增速 ${signed(ev.velocity)}，產業影響 ${ev.impactScore}\n`;
-    md += `- **報導立場**：外媒 ${STANCE[p.intl.stance].label}｜國內 ${STANCE[p.domestic.stance].label}｜社群 ${mdText(p.social.sentimentTemp)}（立場分歧指數 ${ev.narrativeGapScore}）\n`;
+    md += `- **報導立場**：外媒 ${STANCE[p.intl.stance].label}｜台灣 ${STANCE[p.domestic.stance].label}｜陸港 ${p.china.articles.length ? STANCE[p.china.stance].label : "無報導"}｜社群 ${mdText(p.social.sentimentTemp)}（內外分歧 ${ev.narrativeGapScore}、兩岸敘事落差 ${ev.crossStraitGapScore}）\n`;
+    if (ev.credibility?.level) md += `- **情資可信度**：${ev.credibility.level}（近 3 日 A/B 級來源 ${ev.credibility.abSources} 家，其中 A 級 ${ev.credibility.aSources} 家）${ev.credibility.needsVerification ? "；**僅低可信來源，待查證，風險已暫降一級**" : ""}\n`;
     if (ev.narrativeGap.diagnosis) md += `- **觀點差異**：${mdText(ev.narrativeGap.diagnosis)}\n`;
     if (ev.narrativeGap.blindSpot) md += `- **資訊盲點**：${mdText(ev.narrativeGap.blindSpot)}\n`;
     if (ev.narrativeGap.strategicImplication) md += `- **研析建議**：${mdText(ev.narrativeGap.strategicImplication)}\n`;
@@ -2043,7 +2131,7 @@ function generateMarkdownBriefing() {
       ev.playbook.actions.forEach(a => md += `  - 〔${mdText(a.phase)}／${mdText(a.owner)}〕${mdText(a.task)}\n`);
     }
     if (saved.note && saved.note.trim()) md += `- **內部研判備註**：${mdText(saved.note.trim())}${saved.updatedAt ? `（${fmtTPE(new Date(saved.updatedAt))}）` : ""}\n`;
-    const refs = [...p.intl.articles.map(a => ({ ...a, t: "外媒" })), ...p.domestic.articles.map(a => ({ ...a, t: "國內" })), ...p.social.articles.map(a => ({ ...a, t: "社群・未查證" }))];
+    const refs = [...p.intl.articles.map(a => ({ ...a, t: "外媒" })), ...p.domestic.articles.map(a => ({ ...a, t: "台灣" })), ...p.china.articles.map(a => ({ ...a, t: "陸港" })), ...p.social.articles.map(a => ({ ...a, t: "社群・未查證" }))].map(a => ({ ...a, t: `${a.t}・${a.tier || "B"} 級` }));
     if (refs.length) {
       md += `- **參考來源**：\n`;
       refs.forEach(a => md += `  - 〔${a.t}〕${mdText(a.source)}：${mdLink(a.title, a.url)}（${mdText(a.date)}）\n`);
@@ -2062,7 +2150,7 @@ function generateMarkdownBriefing() {
   md += `\n---\n\n## 四、高關注度情資索引\n\n`;
   const hi = appData.articles.filter(a => a.riskLevel === "critical" || a.riskLevel === "high").sort((a, b) => b.date.localeCompare(a.date));
   if (!hi.length) md += `無。\n`;
-  hi.forEach(a => md += `- **〔${RISK[a.riskLevel].label}／${mdText(a.sector)}／${mdText(a.source)}${a.region === "social" ? "・未查證" : ""}〕** ${mdLink(a.title, a.url)}（${mdText(a.date)}）\n  - ${mdText(a.summary)}\n`);
+  hi.forEach(a => md += `- **〔${RISK[a.riskLevel].label}／${mdText(a.sector)}／${mdText(a.source)}${a.region === "social" ? "・未查證" : ""}〕** ${mdLink(a.title, a.url)}（${mdText(a.date)}）\n` + (a.summary ? `  - ${mdText(a.summary)}${a.sumState === "partial" ? "（部分摘要，詳見原文）" : ""}\n` : ""));
 
   md += `\n---\n\n## 附註\n\n- 熱度指數依每日報導篇數換算（0–100），72H 預估為近 4 日趨勢之阻尼外推；文章風險與立場為規則式初判，請以原文為準。預警規則（警戒門檻、觀點分歧 ≥ ${CONFIG.gapAlert}、關鍵字當日命中 ≥ 門檻）。\n- 社群論壇內容未經查證，僅作輿情溫度參考。\n`;
   return md;
@@ -2139,6 +2227,7 @@ const ACTIONS = {
   "download-md": () => { downloadBlob(document.getElementById("markdown-output").value, `產業輿情研析簡報_${ymdTPE(new Date())}.md`, "text/markdown;charset=utf-8"); showToast("已下載 Markdown 簡報", "success"); },
   "kpi-feed-today": () => { resetFeedFilters(false); document.getElementById("feed-period").value = "1"; renderFeedKeywordPills(); renderFeedView(); switchView("feed"); },
   "kpi-playbook": () => switchView("playbook"),
+  "feed-more": () => { feedLimit += FEED_PAGE; renderFeedView(); },
   "toggle-alerts-all": () => { alertsExpanded = !alertsExpanded; renderAlertsBoard(); icons(); },
   "toggle-overview-all": () => { overviewShowAll = !overviewShowAll; renderOverviewEventsTable(); },
   "kpi-forecast": () => { const ev = sortedEvents().find(e => eventMetrics(e).cross.state !== "below"); if (ev) selectEvent(ev.id); document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "center" }); },
@@ -2173,7 +2262,7 @@ function bindGlobalEvents() {
   document.addEventListener("input", e => {
     const t = e.target.closest("[data-pb-note]");
     if (t) debouncedNoteSave(t.dataset.pbNote, t.value, t);
-    if (e.target.id === "kw-name" || e.target.id === "kw-aliases") updateKwPreview();
+    if (["kw-name", "kw-aliases", "kw-exclude"].includes(e.target.id)) updateKwPreview();
   });
   window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (PAGE_TITLES[v] && v !== currentView) switchView(v, false); });
   window.addEventListener("storage", e => { if (e.key === LS.acks) renderAlertSurfaces(); });

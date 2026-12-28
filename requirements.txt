@@ -1,2 +1,5 @@
 feedparser==6.0.11
 requests==2.32.3
+googlenewsdecoder==0.2.2
+selectolax==1.0.2
+h2>=4.1

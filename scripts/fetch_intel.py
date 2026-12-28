@@ -36,6 +36,10 @@ from urllib.parse import parse_qsl, quote_plus, urlencode, urlsplit, urlunsplit
 import feedparser
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from enrich import canonical_gn_safe, enrich_articles, finalize_summary, is_gn, lead_from_html  # noqa: E402
+from sourcing import SourceRegistry, cluster_stories, domain_of, keyword_matcher  # noqa: E402
+
 TPE = timezone(timedelta(hours=8))
 UA = "IndustryIntelBot/2.0 (+https://github.com; RSS reader for industry monitoring)"
 ARCHIVE_DAYS = 14
@@ -160,10 +164,23 @@ def http_get(url: str, timeout=20, retries=2):
     raise last
 
 
-def base_item(src, title, url, date, summary=""):
-    return {"title": title, "url": url, "source": src["name"], "date": date, "summary": summary,
+def to_tpe_iso(value) -> str | None:
+    try:
+        if isinstance(value, (int, float)):
+            dt = datetime.fromtimestamp(value, tz=timezone.utc)
+        elif value:
+            dt = datetime.fromtimestamp(calendar.timegm(value), tz=timezone.utc)
+        else:
+            return None
+        return dt.astimezone(TPE).isoformat(timespec="minutes")
+    except Exception:
+        return None
+
+
+def base_item(src, title, url, date, summary="", ts=None):
+    return {"title": title, "url": url, "source": src["name"], "date": date, "summary": summary, "sumOk": False,
             "region": src.get("region", "domestic"), "sectorHint": src.get("sectorHint"),
-            "official": bool(src.get("official"))}
+            "official": bool(src.get("official")), "domain": domain_of(url), "ts": ts}
 
 
 def parse_feed(src: dict, content: bytes, since: str):
@@ -172,19 +189,29 @@ def parse_feed(src: dict, content: bytes, since: str):
         raise ValueError(f"無法解析 feed：{feed.bozo_exception}")
     items = []
     for e in feed.entries[: src.get("maxItems", 40)]:
-        date = to_tpe_date(e.get("published_parsed") or e.get("updated_parsed"))
+        pp = e.get("published_parsed") or e.get("updated_parsed")
+        date = to_tpe_date(pp)
         if not date or date < since:
             continue
         title = clean_text(e.get("title", ""))
-        it = base_item(src, title, e.get("link", ""), date, clean_text(e.get("summary", ""), 160))
+        it = base_item(src, title, e.get("link", ""), date, ts=to_tpe_iso(pp))
+        # 摘要：先用 RSS 描述；若來源已截斷，改用 RSS 全文（content:encoded）的導言段落
+        text, ok = finalize_summary(e.get("summary", ""), title)
+        if not ok and e.get("content"):
+            lead, lead_ok = finalize_summary(lead_from_html(e["content"][0].get("value", ""), title), title)
+            if lead and (lead_ok or len(lead) > len(text)):
+                text, ok = lead, lead_ok
+        it["summary"], it["sumOk"] = text, ok
         if src.get("type") == "google_news":
             src_tag = e.get("source") or {}
+            if src_tag.get("href"):
+                it["domain"] = domain_of(src_tag["href"])
             if src_tag.get("title"):
                 it["source"] = src_tag["title"]
                 suffix = f" - {it['source']}"
                 if title.endswith(suffix):
                     it["title"] = title[: -len(suffix)]
-            it["summary"] = ""  # Google News 摘要僅重複標題
+            it["summary"], it["sumOk"] = "", False  # Google News 不提供摘要，之後解碼原文補抓
         if it["title"] and it["url"]:
             items.append(it)
     return items
@@ -199,8 +226,10 @@ def parse_cnyes(src: dict, content: bytes, since: str):
         date = to_tpe_date(ts) if ts else None
         if not date or date < since or not n.get("newsId"):
             continue
-        items.append(base_item(src, clean_text(n.get("title", "")), f"https://news.cnyes.com/news/id/{n['newsId']}",
-                               date, clean_text(n.get("summary", ""), 160)))
+        title = clean_text(n.get("title", ""))
+        it = base_item(src, title, f"https://news.cnyes.com/news/id/{n['newsId']}", date, ts=to_tpe_iso(ts))
+        it["summary"], it["sumOk"] = finalize_summary(n.get("summary", ""), title)
+        items.append(it)
     return items
 
 
@@ -214,8 +243,9 @@ def parse_federal_register(src: dict, content: bytes, since: str):
             continue
         kind = kinds.get(d.get("type"), d.get("type") or "")
         title = clean_text(d.get("title", ""))
-        items.append(base_item(src, f"[{kind}] {title}" if kind else title, d.get("html_url", ""), date,
-                               clean_text(d.get("abstract") or "", 200)))
+        it = base_item(src, f"[{kind}] {title}" if kind else title, d.get("html_url", ""), date)
+        it["summary"], it["sumOk"] = finalize_summary(d.get("abstract") or "", title)
+        items.append(it)
     return items
 
 
@@ -350,29 +380,45 @@ def forecast(hist):
     return out, up, lo
 
 
-def region_view(arts, since3):
+def region_view(arts, since3, weight=lambda t: 1.0):
     recent = [a for a in arts if a["date"] >= since3] or arts[:5]
     if not recent:
         return None
     cnt = {k: sum(1 for a in recent if a["stance"] == k) for k in STANCE_SCORE}
-    score = sum(STANCE_SCORE[a["stance"]] for a in recent) / len(recent)
+    wsum = sum(weight(a.get("tier", "B")) for a in recent) or 1
+    score = sum(STANCE_SCORE[a["stance"]] * weight(a.get("tier", "B")) for a in recent) / wsum  # 依可信度加權
     stance = "bearish" if score <= -0.2 else "bullish" if score >= 0.2 else "neutral"
     return {"stance": stance, "score": score, "n": len(recent), "cnt": cnt}
 
 
 def build_event(spec, arts, ctx):
     ref, playbooks, types = ctx["ref"], ctx["playbooks"], ctx["playbooks"]["types"]
-    arts = sorted(arts, key=lambda a: a["date"], reverse=True)
+    arts = sorted(arts, key=lambda a: (a.get("ts") or a["date"]), reverse=True)
     days = day_list(ref, 7)
-    counts = [sum(1 for a in arts if a["date"] == d) for d in days]
+    tw = ctx["registry"].weight
+    # 以「滾動 24 小時」分桶（非日曆日），避免清晨資料尚少時熱度與預警全面下滑
+    now = ctx["now"]
+    def age_bucket(a):
+        t = a.get("_t")
+        if t is None:
+            try:
+                t = datetime.fromisoformat(a["ts"]) if a.get("ts") else datetime.fromisoformat(a["date"] + "T12:00:00+08:00")
+            except ValueError:
+                t = now
+            a["_t"] = t
+        h = (now - t).total_seconds() / 3600
+        return 6 - int(max(h, 0) // 24)  # 6 = 近 24 小時
+    buckets = [age_bucket(a) for a in arts]
+    counts = [sum(1 for b in buckets if b == i) for i in range(7)]
+    wcounts = [round(sum(tw(a.get("tier", "B")) for a, b in zip(arts, buckets) if b == i), 2) for i in range(7)]
 
     # 相對熱度：議題有 ≥4 日基準資料時，依自身常態量放大換算尺度，避免大議題永遠滿格
     scale = spec.get("heatScale") or ctx["defaults"]["heatScale"]
     base_days = [d for d in day_list(ref, 14)[:7] if d >= ctx["collect_start"]]
     if len(base_days) >= 4:
-        baseline = sum(sum(1 for a in arts if a["date"] == d) for d in base_days) / len(base_days)
+        baseline = sum(sum(tw(a.get("tier", "B")) for a in arts if a["date"] == d) for d in base_days) / len(base_days)
         scale = max(scale, baseline * 1.4)
-    hist = [heat_of(c, scale) for c in counts]
+    hist = [heat_of(c, scale) for c in wcounts]  # 熱度依可信度加權（C 級聚合／自媒體權重較低）
 
     recent3, prev3 = sum(counts[-3:]), sum(counts[-6:-3])
     velocity = max(-300, min(300, round((recent3 - prev3) / max(prev3, 5) * 100)))
@@ -381,9 +427,21 @@ def build_event(spec, arts, ctx):
     since3 = days[-3]
     recent_arts = [a for a in arts if a["date"] >= since3]
 
-    by_region = {r: [a for a in arts if a["region"] == r] for r in ("intl", "domestic", "social")}
-    views = {r: region_view(by_region[r], since3) for r in by_region}
+    by_region = {r: [a for a in arts if a["region"] == r] for r in ("intl", "domestic", "china", "social")}
+    views = {r: region_view(by_region[r], since3, tw) for r in by_region}
     gap = round(abs(views["intl"]["score"] - views["domestic"]["score"]) * 50) if views["intl"] and views["domestic"] else 0
+    gap_cn = round(abs(views["china"]["score"] - views["domestic"]["score"]) * 50) if views["china"] and views["domestic"] else 0
+
+    # 交叉佐證：近 3 日不同 A/B 級來源數
+    recent_ab = {a["source"] for a in arts if a["date"] >= since3 and a.get("tier") in ("A", "B")}
+    recent_a = {a["source"] for a in arts if a["date"] >= since3 and a.get("tier") == "A"}
+    recent_c = sum(1 for a in arts if a["date"] >= since3 and a.get("tier") == "C")
+    if len(recent_a) >= 1 and len(recent_ab) >= 3:
+        cred = "高"
+    elif recent_a or len(recent_ab) >= 2:
+        cred = "中"
+    else:
+        cred = "低"
 
     # 風險判定：需「熱度高」且「有實質訊號」才列高風險，避免全面告警
     crit_share = sum(1 for a in recent_arts if a["riskLevel"] == "critical") / len(recent_arts) if recent_arts else 0
@@ -399,6 +457,10 @@ def build_event(spec, arts, ctx):
         risk = "medium"
     else:
         risk = "low"
+    verify = False
+    if risk in ("critical", "high") and cred == "低":
+        # 僅有低可信或單一來源：降一級並標示待查證，避免以轉載、自媒體內容觸發高風險
+        risk, verify = ("high" if risk == "critical" else "medium"), True
     an = spec.get("analysis") or {}
     risk = an.get("riskOverride") or risk
 
@@ -450,32 +512,56 @@ def build_event(spec, arts, ctx):
         return f"近 3 日 {v['n']} 則：偏空 {c['bearish']}、中性 {c['neutral']}、偏多 {c['bullish']}（規則式初判）。最新：{by_region[r][0]['title']}"
 
     def links(r):
-        return [{k: a[k] for k in ("title", "source", "date", "url")} for a in by_region[r][:4]]
+        # 代表報導：近 3 日 A 級 → B 級 → 其餘，同級取最新；同一事件只列一則
+        rank = {"A": 0, "B": 1, "C": 2}
+        pool = sorted(by_region[r], key=lambda a: (a["date"] < since3, rank.get(a.get("tier"), 1), -(datetime.fromisoformat(a["ts"]).timestamp() if a.get("ts") else 0)))
+        out, seen_t = [], set()
+        for a in pool:
+            k = norm_title(a["title"])[:24]
+            if k in seen_t:
+                continue
+            seen_t.add(k)
+            out.append({**{k2: a[k2] for k2 in ("title", "source", "date", "url")}, "tier": a.get("tier", "B")})
+            if len(out) == 4:
+                break
+        return out
 
     if views["intl"] and views["domestic"]:
         auto_diag = (f"外媒整體{STANCE_LABEL[views['intl']['stance']]}、國內媒體整體{STANCE_LABEL[views['domestic']['stance']]}；"
                      + ("兩者立場明顯分歧，建議比對原文確認落差來源。" if gap >= 65 else "兩者立場大致一致。"))
     else:
         auto_diag = "外媒或國內報導量不足，尚無法比較立場落差。"
+    if views["china"] and views["domestic"]:
+        auto_diag += (f"陸港媒體整體{STANCE_LABEL[views['china']['stance']]}"
+                      + ("，與國內敘事明顯不同，宜留意對岸政策訊號與輿論操作。" if gap_cn >= 65 else "。"))
+    if verify:
+        auto_diag += "（注意：近 3 日僅有低可信或單一來源報導，風險等級已暫降，待權威來源證實。）"
     issue_labels = "、".join(types[k]["label"] for k in issues) or "一般監測"
     auto_impl = (f"本議題近期以「{issue_labels}」面向為主"
                  + ("，熱度已高於門檻，建議 24–72 小時內完成影響盤點。" if above else
                     "，預估 72 小時內可能升破門檻，建議提前準備因應。" if peak >= th else
                     "，建議持續觀察並留意早期預警指標。"))
     sv = views["social"]
+    # 議題標題取近期 A/B 級來源報導（非投資專欄或轉載）
+    recent_pool = [a for a in arts[:60] if a.get("region") != "social"]
+    headline = next((a for a in recent_pool if a.get("tier") == "A"), None) or \
+        next((a for a in recent_pool if a.get("tier") == "B"), None) or (arts[0] if arts else None)
 
     return {
         "id": spec["id"],
         "keywordId": spec.get("keywordId"),
         "group": spec.get("group", ""),
         "emerging": bool(spec.get("emerging")),
-        "title": an.get("title") or spec.get("title") or (f"{spec['name']}：{arts[0]['title']}" if arts else spec["name"]),
+        "title": an.get("title") or spec.get("title") or (f"{spec['name']}：{headline['title']}" if headline else spec["name"]),
         "sector": spec.get("sector", "未分類"),
         "riskLevel": risk,
         "stageLabel": stage,
         "velocity": velocity,
         "impactScore": spec.get("impact", 60),
         "narrativeGapScore": gap,
+        "crossStraitGapScore": gap_cn,
+        "credibility": {"level": cred, "abSources": len(recent_ab), "aSources": len(recent_a), "lowTierItems": recent_c, "needsVerification": verify},
+        "weightedCounts": wcounts,
         "history7d": hist,
         "dailyCounts": counts,
         "forecast72h": fc, "forecastUpper": up, "forecastLower": lo,
@@ -483,7 +569,8 @@ def build_event(spec, arts, ctx):
         "perspectives": {
             "intl": {"stance": views["intl"]["stance"] if views["intl"] else "neutral", "summary": summary("intl", "外媒"), "articles": links("intl")},
             "domestic": {"stance": views["domestic"]["stance"] if views["domestic"] else "neutral", "summary": summary("domestic", "國內"), "articles": links("domestic")},
-            "social": {"sentimentTemp": f"{STANCE_LABEL[sv['stance']]}（{sv['n']} 則）" if sv else "無資料", "riskNote": summary("social", "社群"), "articles": links("social")},
+            "china": {"stance": views["china"]["stance"] if views["china"] else "neutral", "summary": summary("china", "陸港媒體"), "articles": links("china")},
+            "social": {"sentimentTemp": f"{STANCE_LABEL[sv['stance']]}（{sv['n']} 則）" if sv else "無資料", "riskNote": summary("social", "社群／自媒體"), "articles": links("social")},
         },
         "narrativeGap": {
             "diagnosis": an.get("diagnosis") or auto_diag,
@@ -507,6 +594,7 @@ def main():
     ap.add_argument("--root", default=".")
     ap.add_argument("--sources", default="config/sources.json")
     ap.add_argument("--all-queries", action="store_true", help="本次查詢所有議題（不輪詢）")
+    ap.add_argument("--no-enrich", action="store_true", help="略過摘要補全（本機測試用）")
     args = ap.parse_args()
     root = Path(args.root)
 
@@ -540,7 +628,8 @@ def main():
     status += status2
 
     clf = Classifier(taxonomy, playbooks)
-    kw_matchers = [(kw, make_matcher([kw["name"], *kw.get("aliases", [])])) for kw in keywords]
+    registry = SourceRegistry(load_json(root / "config/source_registry.json", {}))
+    kw_matchers = [(kw, keyword_matcher(kw, make_tests)) for kw in keywords]
 
     by_url = {a["urlKey"]: a for a in old}
     by_title = {norm_title(a["title"]): k for k, a in by_url.items()}
@@ -565,10 +654,11 @@ def main():
         by_url[key] = {
             "id": "ART-" + hashlib.sha1(key.encode()).hexdigest()[:10],
             "urlKey": key, "title": it["title"], "url": it["url"], "source": it["source"],
-            "region": clf.region(it["source"], it["region"]), "sector": sector or "產經政策",
+            "region": it["region"], "qRegion": it["region"], "domain": it.get("domain", ""), "ts": it.get("ts"),
+            "sector": sector or "產經政策",
             "date": it["date"], "riskLevel": risk, "stance": stance, "issues": issues,
             "official": it.get("official", False),
-            "summary": "" if it["summary"] == it["title"] else it["summary"],
+            "summary": it["summary"], "sumOk": it["sumOk"],
             "firstSeen": now.isoformat(timespec="seconds"),
         }
         if tkey:
@@ -576,6 +666,45 @@ def main():
         added += 1
 
     articles = sorted(by_url.values(), key=lambda a: (a["date"], a["firstSeen"]), reverse=True)
+
+    # 舊資料轉換：移除先前版本加上的「…」截斷，標記待補全
+    for a in articles:
+        if "sumOk" not in a:
+            was_cut = a.get("summary", "").rstrip().endswith("…")
+            a["summary"], ok = finalize_summary(a.get("summary", ""), a["title"])
+            a["sumOk"] = ok and not was_cut
+
+    # 摘要補全：解碼 Google News 連結、讀取原文頁面（有數量與時間上限，未完成者下次續補）
+    window = (now - timedelta(days=cfg.get("publishDays", 7))).strftime("%Y-%m-%d")
+    enrich_cfg = cfg.get("enrich", {})
+    if enrich_cfg.get("enabled", True) and not args.no_enrich:
+        est = enrich_articles(articles, window, enrich_cfg)
+        print(f"摘要補全：候選 {est['candidates']}、Google News 解碼 {est['gnDecoded']}（失敗 {est['gnFailed']}）、"
+              f"補上摘要 {est['filled']}、未成功 {est['failed']}")
+        status.append({"name": "摘要補全", "ok": True, "items": est["filled"], "detail": est})
+
+    # 解碼後與直接來源重複者標記 dupOf（保留於歷史以免重複抓取，但不發布、不計入議題）
+    seen_url = {}
+    for a in sorted(articles, key=lambda x: (is_gn(x.get("gnUrl") or x["url"]) or bool(x.get("gnUrl")), x["firstSeen"])):
+        k = canonical_gn_safe(a["url"])
+        if k in seen_url and seen_url[k] is not a:
+            a["dupOf"] = seen_url[k]["id"]
+            keep = seen_url[k]
+            if not keep.get("sumOk") and a.get("sumOk"):
+                keep["summary"], keep["sumOk"] = a["summary"], True
+        else:
+            seen_url[k] = a
+            a.pop("dupOf", None)
+
+    for a in articles:  # 來源地區與可信度（解碼後可得真實網域，故每次重判）
+        if not is_gn(a["url"]):
+            a["domain"] = domain_of(a["url"])
+        base = a.get("qRegion") or a.get("region", "domestic")
+        a.setdefault("qRegion", base if base in ("domestic", "intl") else "domestic")
+        a["region"], a["tier"] = registry.classify(a["source"], a.get("domain", ""), a["qRegion"])
+        if a.get("official"):
+            a["tier"] = "A"
+
     for a in articles:  # 補齊舊資料欄位並重新比對（詞庫可能已變更）
         text = f"{a['title']} {a.get('summary', '')}".lower()
         if "issues" not in a:
@@ -583,9 +712,10 @@ def main():
         a.setdefault("official", False)
         a["kw"] = [kw["id"] for kw, m in kw_matchers if m(text)]
     save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"), "articles": articles}, pretty=False)
+    articles = [a for a in articles if not a.get("dupOf")]
 
     collect_start = min((a["firstSeen"][:10] for a in articles), default=ref)
-    ctx = {"ref": ref, "playbooks": playbooks, "collect_start": collect_start,
+    ctx = {"ref": ref, "now": now, "playbooks": playbooks, "collect_start": collect_start, "registry": registry,
            "defaults": {"heatScale": cfg.get("heatScale", 10), "heatThreshold": cfg.get("heatThreshold", 70)}}
 
     events = []
@@ -600,8 +730,10 @@ def main():
     primary_issue = lambda a: (a.get("issues") or ["default"])[0]
     groups = defaultdict(list)
     for a in articles:
-        if a["date"] >= since3 and not a["kw"] and a["riskLevel"] in ("critical", "high"):
+        if a["date"] >= since3 and not a["kw"] and a["riskLevel"] in ("critical", "high") and a["region"] != "social":
             groups[(a["sector"], primary_issue(a))].append(a)
+    # 新興議題須至少 2 家 A/B 級來源，避免單一轉載或自媒體觸發
+    groups = {k: v for k, v in groups.items() if len({a["source"] for a in v if a.get("tier") in ("A", "B")}) >= 2}
     min_n = cfg.get("emergingMinArticles", 3)
     emerging = sorted(((k, v) for k, v in groups.items() if len(v) >= (min_n if k[1] != "default" else min_n * 2)),
                       key=lambda kv: -len(kv[1]))
@@ -616,8 +748,20 @@ def main():
         ev["narrativeGap"]["blindSpot"] = "此議題尚未納入追蹤關鍵字，建議評估是否新增。代表性報導：" + "；".join(a["title"][:40] for a in hot[:3])
         events.append(ev)
 
-    window = (now - timedelta(days=cfg.get("publishDays", 7))).strftime("%Y-%m-%d")
-    published = [{k: v for k, v in a.items() if k not in ("urlKey", "firstSeen", "kw")} for a in articles if a["date"] >= window]
+    pub_arts = [a for a in articles if a["date"] >= window]
+    n_stories = cluster_stories(pub_arts)
+    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t")
+    max_tries = int(enrich_cfg.get("maxTries", 3))
+
+    def pub(a):
+        o = {k: v for k, v in a.items() if k not in hidden}
+        tries = (a.get("enrich") or {}).get("tries", 0)
+        o["sumState"] = ("ok" if a.get("sumOk") else "partial" if a.get("summary")
+                         else "pending" if tries < max_tries else "none")
+        if is_gn(a["url"]):
+            o["viaGoogle"] = True
+        return o
+    published = [pub(a) for a in pub_arts]
     ok = sum(1 for s in status if s["ok"])
     n_emg = len(events) - len(keywords)
     out = {
@@ -625,6 +769,9 @@ def main():
             "lastSync": now.isoformat(timespec="seconds"),
             "sourceNote": f"本次 {ok}/{len(status)} 個來源成功、新增 {added} 則；追蹤議題 {len(keywords)} 個、新興議題 {n_emg} 個。立場與風險為規則式初判，請以原文為準。",
             "sourceStatus": status,
+            "stories": n_stories,
+            "tierCounts": dict(Counter(a.get("tier", "B") for a in pub_arts)),
+            "regionCounts": dict(Counter(a["region"] for a in pub_arts)),
         },
         "issueTypes": {**{k: {"label": v["label"], "triggers": v["triggers"], "actions": v["actions"]} for k, v in playbooks["types"].items()},
                        "general": {k: playbooks["default"][k] for k in ("label", "triggers", "actions")}},
