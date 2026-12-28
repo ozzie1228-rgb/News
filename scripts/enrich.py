@@ -219,8 +219,9 @@ def _decode_gn_batch(urls, interval):
         return dec.decode_google_news_urls(urls, interval=interval)
 
 
-def enrich_articles(articles, window_start: str, cfg: dict, log=print) -> dict:
-    """就地更新 articles（summary、sumOk、url、gnUrl、enrich）。回傳統計。"""
+def enrich_articles(articles, window_start: str, cfg: dict, log=print, candidates=None) -> dict:
+    """就地更新 articles（summary、sumOk、url、gnUrl、enrich）。回傳統計。
+    candidates：指定要補抓的報導（例如十大要聞候選）；未指定時依高風險、最新排序。"""
     max_n = int(cfg.get("maxPerRun", 300))
     max_tries = int(cfg.get("maxTries", 3))
     budget = float(cfg.get("timeBudgetSec", 480))
@@ -230,10 +231,12 @@ def enrich_articles(articles, window_start: str, cfg: dict, log=print) -> dict:
     t_end = time.time() + budget
     stats = {"candidates": 0, "gnDecoded": 0, "gnFailed": 0, "filled": 0, "failed": 0, "stoppedGN": False}
 
-    cand = [a for a in articles
+    pool = articles if candidates is None else candidates
+    cand = [a for a in pool
             if a.get("date", "") >= window_start and not a.get("sumOk")
             and (a.get("enrich") or {}).get("tries", 0) < max_tries]
-    cand.sort(key=lambda a: (RISK_RANK.get(a.get("riskLevel"), 0), a.get("date", "")), reverse=True)
+    if candidates is None:
+        cand.sort(key=lambda a: (RISK_RANK.get(a.get("riskLevel"), 0), a.get("date", "")), reverse=True)
     cand = cand[:max_n]
     stats["candidates"] = len(cand)
     if not cand:

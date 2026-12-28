@@ -39,6 +39,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enrich import canonical_gn_safe, enrich_articles, finalize_summary, is_gn, lead_from_html  # noqa: E402
 from sourcing import SourceRegistry, cluster_stories, domain_of, keyword_matcher  # noqa: E402
+from priority import enrich_candidates, score_articles, select_top  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
 UA = "IndustryIntelBot/2.0 (+https://github.com; RSS reader for industry monitoring)"
@@ -674,12 +675,40 @@ def main():
             a["summary"], ok = finalize_summary(a.get("summary", ""), a["title"])
             a["sumOk"] = ok and not was_cut
 
-    # 摘要補全：解碼 Google News 連結、讀取原文頁面（有數量與時間上限，未完成者下次續補）
     window = (now - timedelta(days=cfg.get("publishDays", 7))).strftime("%Y-%m-%d")
     enrich_cfg = cfg.get("enrich", {})
+    top_cfg = cfg.get("top", {})
+    kw_info = {kw["id"]: (kw["name"], kw.get("impact", 60)) for kw in keywords}
+    issue_labels = {k: v["label"] for k, v in playbooks["types"].items()}
+
+    def prepare():
+        """來源判讀 → 議題比對 → 同一事件歸併 → 重要性評分（解碼網址後需重跑）"""
+        for a in articles:
+            if not is_gn(a["url"]):
+                a["domain"] = domain_of(a["url"])
+            base = a.get("qRegion") or a.get("region", "domestic")
+            a.setdefault("qRegion", base if base in ("domestic", "intl") else "domestic")
+            a["region"], a["tier"] = registry.classify(a["source"], a.get("domain", ""), a["qRegion"])
+            if a.get("official"):
+                a["tier"] = "A"
+            text = f"{a['title']} {a.get('summary', '')}".lower()
+            if "issues" not in a:
+                a["issues"] = clf.issues(text) or (["general"] if a.get("riskLevel") in ("critical", "high") else [])
+            a.setdefault("official", False)
+            a["kw"] = [kw["id"] for kw, m in kw_matchers if m(text)]
+        live = [a for a in articles if a["date"] >= window and not a.get("dupOf")]
+        n = cluster_stories(live)
+        score_articles(live, now, kw_info, issue_labels)
+        return live, n
+
+    pub_arts, n_stories = prepare()
+
+    # 摘要補全：只針對「重要且緊急」排名前段的事件（非全部新聞），確保十大要聞皆有摘要
     if enrich_cfg.get("enabled", True) and not args.no_enrich:
-        est = enrich_articles(articles, window, enrich_cfg)
-        print(f"摘要補全：候選 {est['candidates']}、Google News 解碼 {est['gnDecoded']}（失敗 {est['gnFailed']}）、"
+        cands = enrich_candidates(pub_arts, now, n_stories=int(enrich_cfg.get("topStories", 40)),
+                                  window_h=float(top_cfg.get("windowHours", 48)))
+        est = enrich_articles(articles, window, enrich_cfg, candidates=cands)
+        print(f"摘要補全（十大要聞候選）：候選 {est['candidates']}、Google News 解碼 {est['gnDecoded']}（失敗 {est['gnFailed']}）、"
               f"補上摘要 {est['filled']}、未成功 {est['failed']}")
         status.append({"name": "摘要補全", "ok": True, "items": est["filled"], "detail": est})
 
@@ -696,22 +725,12 @@ def main():
             seen_url[k] = a
             a.pop("dupOf", None)
 
-    for a in articles:  # 來源地區與可信度（解碼後可得真實網域，故每次重判）
-        if not is_gn(a["url"]):
-            a["domain"] = domain_of(a["url"])
-        base = a.get("qRegion") or a.get("region", "domestic")
-        a.setdefault("qRegion", base if base in ("domestic", "intl") else "domestic")
-        a["region"], a["tier"] = registry.classify(a["source"], a.get("domain", ""), a["qRegion"])
-        if a.get("official"):
-            a["tier"] = "A"
-
-    for a in articles:  # 補齊舊資料欄位並重新比對（詞庫可能已變更）
-        text = f"{a['title']} {a.get('summary', '')}".lower()
-        if "issues" not in a:
-            a["issues"] = clf.issues(text) or (["general"] if a.get("riskLevel") in ("critical", "high") else [])
-        a.setdefault("official", False)
-        a["kw"] = [kw["id"] for kw, m in kw_matchers if m(text)]
-    save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"), "articles": articles}, pretty=False)
+    pub_arts, n_stories = prepare()
+    top10 = select_top(pub_arts, now, n=int(top_cfg.get("count", 10)), window_h=float(top_cfg.get("windowHours", 48)),
+                       kw_info=kw_info, max_per_topic=int(top_cfg.get("maxPerTopic", 2)))
+    print(f"十大要聞：選出 {len(top10)} 則（皆附摘要）")
+    save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"),
+               "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons")} for a in articles]}, pretty=False)
     articles = [a for a in articles if not a.get("dupOf")]
 
     collect_start = min((a["firstSeen"][:10] for a in articles), default=ref)
@@ -748,16 +767,12 @@ def main():
         ev["narrativeGap"]["blindSpot"] = "此議題尚未納入追蹤關鍵字，建議評估是否新增。代表性報導：" + "；".join(a["title"][:40] for a in hot[:3])
         events.append(ev)
 
-    pub_arts = [a for a in articles if a["date"] >= window]
-    n_stories = cluster_stories(pub_arts)
-    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t")
-    max_tries = int(enrich_cfg.get("maxTries", 3))
+    pub_arts = [a for a in pub_arts if not a.get("dupOf")]
+    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t", "_age", "_reasons")
 
     def pub(a):
         o = {k: v for k, v in a.items() if k not in hidden}
-        tries = (a.get("enrich") or {}).get("tries", 0)
-        o["sumState"] = ("ok" if a.get("sumOk") else "partial" if a.get("summary")
-                         else "pending" if tries < max_tries else "none")
+        o["sumState"] = "ok" if a.get("sumOk") else "partial" if a.get("summary") else "none"
         if is_gn(a["url"]):
             o["viaGoogle"] = True
         return o
@@ -770,6 +785,7 @@ def main():
             "sourceNote": f"本次 {ok}/{len(status)} 個來源成功、新增 {added} 則；追蹤議題 {len(keywords)} 個、新興議題 {n_emg} 個。立場與風險為規則式初判，請以原文為準。",
             "sourceStatus": status,
             "stories": n_stories,
+            "top10": top10,
             "tierCounts": dict(Counter(a.get("tier", "B") for a in pub_arts)),
             "regionCounts": dict(Counter(a["region"] for a in pub_arts)),
         },

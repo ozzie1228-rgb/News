@@ -1113,9 +1113,11 @@
     "name": "缺工與人才",
     "aliases": [
       "缺工",
-      "移工",
       "人才短缺",
       "半導體人才",
+      "引進移工",
+      "移工政策",
+      "外籍勞工政策",
       "labor shortage",
       "talent shortage"
     ],
@@ -1123,7 +1125,11 @@
     "threshold": 2,
     "impact": 60,
     "active": true,
-    "exclude": []
+    "exclude": [
+      "記者會",
+      "爆炸案",
+      "宿舍安檢"
+    ]
   },
   {
     "id": "KW-58",
