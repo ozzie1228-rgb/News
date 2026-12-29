@@ -38,7 +38,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enrich import canonical_gn_safe, enrich_articles, finalize_summary, is_gn, lead_from_html  # noqa: E402
-from sourcing import SourceRegistry, cluster_stories, domain_of, keyword_matcher  # noqa: E402
+from sourcing import SourceRegistry, clean_title, cluster_stories, domain_of, keyword_matcher, suffix_counts  # noqa: E402
 from priority import enrich_candidates, score_articles, select_by_sector, select_top  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
@@ -632,6 +632,10 @@ def main():
     registry = SourceRegistry(load_json(root / "config/source_registry.json", {}))
     kw_matchers = [(kw, keyword_matcher(kw, make_tests)) for kw in keywords]
 
+    # 標題尾綴（網站名、欄目）以語料頻率判定；先清理再去重，同一報導較易比對
+    tcounts = suffix_counts([a["title"] for a in old] + [it["title"] for it in raw])
+    for it in raw:
+        it["title"] = clean_title(it["title"], it["source"], tcounts)
     by_url = {a["urlKey"]: a for a in old}
     by_title = {norm_title(a["title"]): k for k, a in by_url.items()}
     added = 0
@@ -687,6 +691,7 @@ def main():
     def prepare():
         """來源判讀 → 議題比對 → 同一事件歸併 → 重要性評分（解碼網址後需重跑）"""
         for a in articles:
+            a["title"] = clean_title(a["title"], a["source"], tcounts)
             if not is_gn(a["url"]):
                 a["domain"] = domain_of(a["url"])
             base = a.get("qRegion") or a.get("region", "domestic")
@@ -790,13 +795,35 @@ def main():
     pub_arts = [a for a in pub_arts if not a.get("dupOf")]
     hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t", "_age", "_reasons")
 
+    GN_PREFIX = "https://news.google.com/rss/articles/"
+
     def pub(a):
-        o = {k: v for k, v in a.items() if k not in hidden}
-        o["sumState"] = "ok" if a.get("sumOk") else "partial" if a.get("summary") else "none"
-        if is_gn(a["url"]):
-            o["viaGoogle"] = True
+        """精簡發布欄位：省略預設值與前端不需要的欄位，Google News 轉址以短碼表示（前端還原）。"""
+        o = {k: v for k, v in a.items() if k not in hidden and k not in ("domain", "sumOk")}
+        st = "ok" if a.get("sumOk") else "partial" if a.get("summary") else None
+        if st:
+            o["sumState"] = st
+        if not o.get("summary"):
+            o.pop("summary", None)
+        for k in ("issues",):
+            if not o.get(k):
+                o.pop(k, None)
+        if not o.get("official"):
+            o.pop("official", None)
+        if (o.get("storySize") or 1) <= 1:
+            o.pop("storySize", None)
+            o.pop("storyId", None)
+        if o["url"].startswith(GN_PREFIX):
+            o["url"] = "gn:" + o["url"][len(GN_PREFIX):].split("?")[0]
         return o
-    published = [pub(a) for a in pub_arts]
+
+    # 分段發布：核心檔（近 coreHours 小時情資＋議題＋十大／各產業要聞）先載入，完整 7 日情資另檔背景載入
+    core_h = float(cfg.get("coreHours", 48))
+    core_ids = {a["id"] for a in pub_arts if a.get("_age", 999) <= core_h}
+    top_ids = {t["id"] for t in top10} | {t["id"] for v in sector_top.values() for t in v}
+    published_core = [pub(a) for a in pub_arts if a["id"] in core_ids or a["id"] in top_ids]
+    published_rest = [pub(a) for a in pub_arts if not (a["id"] in core_ids or a["id"] in top_ids)]
+    published = published_core
     ok = sum(1 for s in status if s["ok"])
     n_emg = len(events) - len(keywords)
     out = {
@@ -817,7 +844,10 @@ def main():
         "events": events,
         "articles": published,
     }
+    out["meta"]["articlesFull"] = {"url": "intel_articles.json", "count": len(published_core) + len(published_rest),
+                                   "coreHours": core_h, "coreCount": len(published_core)}
     save_json(root / "data/intel_latest.json", out, pretty=False)
+    save_json(root / "data/intel_articles.json", {"lastSync": out["meta"]["lastSync"], "articles": published_rest}, pretty=False)
     dist = Counter(e["riskLevel"] for e in events)
     print(f"完成：新增 {added} 則，發布 {len(published)} 則；議題 {len(events)} 個（風險分布 {dict(dist)}）；來源成功 {ok}/{len(status)}")
     if ok == 0 and status:

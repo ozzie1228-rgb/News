@@ -1,0 +1,5 @@
+# 由 GitHub Actions 產生，存於 intel-data 分支
+data/archive.json
+data/intel_latest.json
+data/intel_articles.json
+scripts/__pycache__/

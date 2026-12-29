@@ -173,6 +173,7 @@
       <div class="space-y-1.5">
         <div class="flex justify-between"><span>資料基準時間</span><span id="sb-sync" class="tnum text-[#0F172A] font-medium">—</span></div>
         <div class="flex justify-between"><span>最後檢查</span><span id="sb-checked" class="tnum text-[#0F172A] font-medium">—</span></div>
+        <div class="flex justify-between"><span>情資範圍</span><span id="sb-range" class="tnum text-[#0F172A] font-medium">—</span></div>
       </div>
       <div class="flex items-center gap-2">
         <label for="auto-refresh" class="shrink-0">自動更新</label>
@@ -673,7 +674,8 @@ const LS = {
   keywords: "intel_platform_keywords_v3",
   keywordsOld: "intel_platform_keywords_v2",
   acks: "intel_platform_alert_acks_v1",
-  prefs: "intel_platform_prefs_v1"
+  prefs: "intel_platform_prefs_v1",
+  seenLists: "intel_platform_seen_lists_v1"
 };
 
 let appData = null;
@@ -756,6 +758,7 @@ function noData() { return dataMode === "NODATA"; }
 /* ==================================================================
  * 3. 資料正規化（容錯匯入）
  * ================================================================== */
+function expandUrl(u) { return u.startsWith("gn:") ? "https://news.google.com/rss/articles/" + u.slice(3) : u; }
 function normalizeData(raw) {
   if (!raw || !Array.isArray(raw.events) || !Array.isArray(raw.articles)) {
     throw new Error("JSON 須包含 events 與 articles 陣列");
@@ -817,7 +820,7 @@ function normalizeData(raw) {
     if (seen.has(id)) id = `${id}-${i}`;
     seen.add(id);
     return {
-      id, title: str(a?.title, "(無標題)"), url: str(a?.url), source: str(a?.source, "未知來源"),
+      id, title: str(a?.title, "(無標題)"), url: expandUrl(str(a?.url)), source: str(a?.source, "未知來源"),
       region: REGION[a?.region] ? a.region : "domestic", sector: sector(a?.sector),
       date: str(a?.date).slice(0, 10), riskLevel: RISK[a?.riskLevel] ? a.riskLevel : "medium",
       stance: STANCE[a?.stance] ? a.stance : "neutral", summary: str(a?.summary),
@@ -851,7 +854,9 @@ function normalizeData(raw) {
     if (items.length) sectorTop[str(sec)] = items;
   });
   const rule = raw.meta?.sectorTopRule || {};
+  const af = raw.meta?.articlesFull;
   return { meta: { lastSync: raw.meta?.lastSync ?? null, sourceNote: str(raw.meta?.sourceNote), sourceStatus: arr(raw.meta?.sourceStatus), top10, sectorTop,
+    articlesFull: af && typeof af === "object" && /^[\w.-]+\.json$/.test(String(af.url || "")) ? { url: String(af.url), count: num(af.count, 0), coreHours: num(af.coreHours, 48) } : null,
     sectorTopRule: { perSector: num(rule.perSector, 5), windowHours: num(rule.windowHours, 24), minScore: num(rule.minScore, 50) } }, issueTypes, events, articles };
 }
 
@@ -1040,6 +1045,7 @@ async function loadInitialData() {
   refreshAllViews();
   switchView(PAGE_TITLES[hashView] ? hashView : "overview", false);
   setAutoRefresh(prefs.autoRefresh ?? 5, true);
+  loadFullArticles();
 }
 
 function setData(data, mode, label) {
@@ -1065,6 +1071,7 @@ async function refreshData(manual = false) {
     const fresh = alertsCache.filter(a => !prevAlertIds.has(a.id) && !acks.has(a.id));
     newAlertIds = new Set(fresh.map(a => a.id));
     renderAlertSurfaces();
+    loadFullArticles();
     if (newArticleIds.size) showToast(`新進 ${newArticleIds.size} 則情資`, "success");
     else if (manual) showToast("資料已是最新", "info");
     if (wasLive && fresh.length) notifyDesktop(fresh);
@@ -1072,6 +1079,31 @@ async function refreshData(manual = false) {
     updateDataStatus();
     loadError = err.message;
     if (manual) showToast(`無法讀取 ${CONFIG.dataUrl}（${err.message}）`, "error");
+  }
+}
+
+/* 分段載入：先以核心檔（近 48 小時）顯示，背景載入完整 7 日情資後合併 */
+let fullState = "none";   // none | loading | done | error
+async function loadFullArticles() {
+  const af = appData?.meta?.articlesFull;
+  if (!af || dataMode !== "LIVE") { fullState = "none"; updateDataStatus(); return; }
+  fullState = "loading"; updateDataStatus();
+  const syncAtStart = appData.meta.lastSync;
+  try {
+    const base = CONFIG.dataUrl.replace(/[^/]*$/, "");
+    const raw = await fetchJSON(base + af.url);
+    if (appData.meta.lastSync !== syncAtStart) return;  // 期間已更新，交由下一輪載入
+    const rest = normalizeData({ events: [], articles: Array.isArray(raw.articles) ? raw.articles : [] }).articles;
+    const have = new Set(appData.articles.map(a => a.id));
+    appData.articles = appData.articles.concat(rest.filter(a => !have.has(a.id)));
+    fullState = "done";
+    matcherCache.clear();
+    const keepFeedLimit = feedLimit;
+    refreshFeedSectorOptions(); renderFeedKeywordPills(); renderFeedView(); renderKeywordsView(); renderAlertSurfaces(); renderCoverage();
+    feedLimit = keepFeedLimit;
+    updateDataStatus();
+  } catch (e) {
+    fullState = "error"; updateDataStatus();
   }
 }
 
@@ -1135,7 +1167,7 @@ function renderTop10() {
       <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[15px] font-bold tnum ${i < 3 ? "bg-[#FEF2F2] text-[#B91C1C]" : "bg-[#F1F5F9] text-[#475569]"}">${i + 1}</div>
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-          ${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span><span class="tag">${esc(a.sector)}</span>
+          ${newBadge(t.id)}${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span><span class="tag">${esc(a.sector)}</span>
           <span class="text-[13px] text-[#64748B] tnum">${esc(fmtTime(a))}・${esc(a.source)}</span>
           <span class="ml-auto text-[12px] text-[#94A3B8] tnum" title="重要性與急迫性綜合評分">評分 ${t.score}</span>
         </div>
@@ -1151,6 +1183,15 @@ function renderTop10() {
   }).join("");
 }
 let sectorTab = null;
+/* 新進榜：與「上次離開頁面時」看到的十大要聞／各產業要聞相比 */
+const seenAtLoad = new Set(store.get(LS.seenLists, { ids: [] }).ids || []);
+const hadSeenBefore = seenAtLoad.size > 0;
+function listIds() {
+  return [...(appData?.meta?.top10 || []).map(t => t.id), ...Object.values(appData?.meta?.sectorTop || {}).flat().map(t => t.id)];
+}
+function isNewOnList(id) { return hadSeenBefore && !seenAtLoad.has(id); }
+function saveSeenLists() { const ids = listIds(); if (ids.length) store.set(LS.seenLists, { ids, at: new Date().toISOString() }); }
+const newBadge = id => isNewOnList(id) ? `<span class="badge b-crit pulse" title="上次瀏覽後新進入榜單">新進榜</span>` : "";
 function newsItemHTML(t, a, rankLabel, compact) {
   const link = safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="link whitespace-nowrap">閱讀原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 inline -mt-0.5"></i></a>` : "";
   const inTop = (appData.meta.top10 || []).some(x => x.id === t.id);
@@ -1158,7 +1199,7 @@ function newsItemHTML(t, a, rankLabel, compact) {
     <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[15px] font-bold tnum ${rankLabel <= 3 && !compact ? "bg-[#FEF2F2] text-[#B91C1C]" : "bg-[#F1F5F9] text-[#475569]"}">${rankLabel}</div>
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-        ${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span>${compact ? "" : `<span class="tag">${esc(a.sector)}</span>`}
+        ${newBadge(t.id)}${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span>${compact ? "" : `<span class="tag">${esc(a.sector)}</span>`}
         ${compact && inTop ? `<span class="badge b-crit" title="同時列入十大重要緊急情資">十大要聞</span>` : ""}
         <span class="text-[13px] text-[#64748B] tnum">${esc(fmtTime(a))}・${esc(a.source)}</span>
         <span class="ml-auto text-[12px] text-[#94A3B8] tnum" title="重要性與急迫性綜合評分">評分 ${t.score}</span>
@@ -1193,7 +1234,7 @@ function renderSectorTop() {
   if (!sectorTab || !withNews.includes(sectorTab)) sectorTab = withNews[0];
   tabs.innerHTML = withNews.map(k => `<button data-action="sector-tab" data-sector="${esc(k)}" role="tab" aria-selected="${k === sectorTab}"
     class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[14px] font-medium border transition-colors ${k === sectorTab ? "bg-[#1D4ED8] text-white border-[#1D4ED8]" : "bg-white text-[#334155] border-[#E2E8F0] hover:border-[#1D4ED8] hover:text-[#1D4ED8]"}">
-    ${esc(k)}<span class="tnum text-[12px] opacity-80">${st[k].length}</span></button>`).join("");
+    ${esc(k)}<span class="tnum text-[12px] opacity-80">${st[k].length}</span>${st[k].some(t => isNewOnList(t.id)) ? `<span class="dot bg-red-500" title="有新進榜"></span>` : ""}</button>`).join("");
   const empty = SECTORS.filter(k => !withNews.includes(k));
   none.textContent = empty.length ? `今日未達門檻（不列出）：${empty.join("、")}` : "";
   list.innerHTML = st[sectorTab].map((t, i) => { const a = byId.get(t.id); return a ? newsItemHTML(t, a, i + 1, true) : ""; }).join("");
@@ -1238,6 +1279,11 @@ function updateDataStatus() {
   const fr = document.getElementById("sb-fresh");
   fr.className = `badge ${f.cls}`; fr.textContent = f.text;
   document.getElementById("sb-sync").textContent = fmtTPE(syncDate);
+  const af = appData.meta.articlesFull;
+  document.getElementById("sb-range").textContent = !af ? `${appData.articles.length} 則`
+    : fullState === "done" ? `7 日・${appData.articles.length} 則`
+    : fullState === "loading" ? `近 ${af.coreHours} 小時（7 日載入中…）`
+    : fullState === "error" ? `近 ${af.coreHours} 小時（7 日載入失敗）` : `近 ${af.coreHours} 小時`;
   document.getElementById("sb-checked").textContent = lastCheckedAt ? fmtTPE(lastCheckedAt).slice(11) : "—";
   document.getElementById("last-sync-time").textContent = syncDate ? `${fmtTPE(syncDate)}（台北）` : "—";
 
@@ -1905,7 +1951,8 @@ function renderFeedView() {
   const sig = JSON.stringify([q, sector, region, stance, risk, period, sort, activeFeedKeywordId, tierF, merge]);
   if (sig !== feedSig) { feedSig = sig; feedLimit = FEED_PAGE; }
   const total = shownList.length;
-  document.getElementById("feed-count-sub").textContent = kwObj ? `（關鍵字：${kwObj.name}）` : "";
+  document.getElementById("feed-count-sub").textContent = (kwObj ? `（關鍵字：${kwObj.name}）` : "")
+    + (appData.meta.articlesFull && fullState !== "done" ? `（目前為近 ${appData.meta.articlesFull.coreHours} 小時資料，完整 7 日${fullState === "error" ? "載入失敗" : "載入中…"}）` : "");
   const container = document.getElementById("feed-results");
   if (!filtered.length) {
     container.innerHTML = `<div class="lg:col-span-2 card p-12 text-center text-[#64748B]"><p class="text-[15px]">查無符合條件的情資，請調整篩選條件。</p><button data-action="reset-feed" class="btn btn-sm mt-3">重設篩選</button></div>`;
@@ -2424,7 +2471,9 @@ function bindGlobalEvents() {
   });
   window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (PAGE_TITLES[v] && v !== currentView) switchView(v, false); });
   window.addEventListener("storage", e => { if (e.key === LS.acks) renderAlertSurfaces(); });
+  window.addEventListener("pagehide", saveSeenLists);
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveSeenLists();
     if (!document.hidden && dataMode === "LIVE" && prefs.autoRefresh && lastCheckedAt && Date.now() - lastCheckedAt > prefs.autoRefresh * 60000) refreshData(false);
   });
 }

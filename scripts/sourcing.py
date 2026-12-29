@@ -137,3 +137,61 @@ def cluster_stories(articles, threshold=0.5, max_df=150):
             articles[k]["storyId"] = sid
             articles[k]["storySize"] = len(members)
     return len(groups)
+
+
+# ----------------------------------------------------------------------------
+# 標題清理：移除網站名稱與欄目尾綴（如「- 日報」「| 國際焦點 | 國際」「- 股市爆料同學會」）
+# ----------------------------------------------------------------------------
+_SUFFIX_RE = re.compile(r"(?:\s*[|｜]\s*|\s*[-–—]\s+|\s*[-–—](?=[^\s\-–—]{1,16}$)|\s+_\s+)([^|｜\-–—]{1,18})\s*$")
+SECTION_WORDS = {
+    "新聞", "日報", "國際", "財經", "產業", "科技", "兩岸", "產經", "全球", "上市櫃", "etf", "要聞", "焦點", "即時", "政治",
+    "生活", "社會", "證券", "股市", "國際焦點", "全球財經", "財經焦點", "產業熱點", "期貨", "基金", "理財", "房市", "能源",
+    "專題", "觀點", "評論", "社論", "論壇", "影音", "頭條", "台股", "美股", "陸股", "港股", "外匯", "總經", "商情", "趨勢",
+    "news", "business", "markets", "technology", "tech", "world", "asia", "finance", "economy",
+}
+
+
+def title_suffix(title: str):
+    m = _SUFFIX_RE.search(title or "")
+    return (m.group(1).strip(), m.start()) if m else (None, None)
+
+
+def suffix_counts(titles):
+    c = defaultdict(int)
+    for t in titles:
+        for _ in range(3):
+            seg, pos = title_suffix(t)
+            if not seg:
+                break
+            c[seg.lower()] += 1
+            t = t[:pos]
+    return c
+
+
+def clean_title(title: str, source: str, counts: dict, min_freq: int = 8) -> str:
+    """依「來源名稱相符、常見欄目詞、語料中重複出現 ≥ min_freq 次」判定為尾綴並移除（最多 3 層）。"""
+    t = (title or "").strip()
+    src = (source or "").lower()
+    src_core = re.sub(r"[（(].*?[)）]", "", src).strip()
+    for _ in range(3):
+        seg, pos = title_suffix(t)
+        if not seg:
+            break
+        s = seg.lower()
+        head = t[:pos].strip()
+        if len(head) < 8:
+            break
+        is_pipe = t[pos:].lstrip()[:1] in ("|", "｜")
+        boiler = (s in SECTION_WORDS or (src_core and (s in src or src_core in s))
+                  or counts.get(s, 0) >= min_freq
+                  or (is_pipe and len(seg) <= 10))  # 「| 欄目」「| 作者」等短的直線分隔段，多為版位標示
+        if not boiler:
+            break
+        t = head
+    # 結尾括號標示來源或欄目，如「[經濟日報]」「【財經】」
+    m = re.search(r"\s*[\[【〔]([^\]】〕]{1,12})[\]】〕]\s*$", t)
+    if m and len(t[:m.start()].strip()) >= 8:
+        seg = m.group(1).strip().lower()
+        if seg in SECTION_WORDS or (src_core and (seg in src or src_core in seg)) or counts.get(seg, 0) >= min_freq or "日報" in seg or "新聞" in seg:
+            t = t[:m.start()]
+    return t.rstrip(" -–—|｜_")
