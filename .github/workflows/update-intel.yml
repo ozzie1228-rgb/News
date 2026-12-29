@@ -2,11 +2,16 @@ name: 抓取產業輿情並部署
 
 on:
   schedule:
-    # GitHub 排程（UTC）為「盡力執行」，高負載時常被延遲或略過（實測每 30 分鐘設定僅約每 4–11 小時執行一次）。
-    # 改為每 10 分鐘一個觸發點以提高實際執行次數；同時間只執行一個，多餘的會被合併。
-    # 要確保每 30 分鐘必定更新，仍建議以外部排程（cron-job.org）呼叫 workflow_dispatch，見 README「三、可靠排程」。
-    - cron: "3-59/10 * * * *"
-  workflow_dispatch: {}
+    # 每日台灣時間約 07:00 更新一次（GitHub 排程使用 UTC：22:43 UTC = 台灣 06:43）。
+    # GitHub 排程為「盡力執行」，偶有延遲或略過，故於上午另設數個備援觸發點；
+    # 每次執行前先檢查「今天 06:30 後是否已更新」，已更新即略過，確保一天只更新一次。
+    - cron: "43 22 * * *"   # 06:43 主要觸發
+    - cron: "13 23 * * *"   # 07:13 備援
+    - cron: "43 23 * * *"   # 07:43 備援
+    - cron: "43 0 * * *"    # 08:43 備援
+    - cron: "43 2 * * *"    # 10:43 備援
+    - cron: "43 5 * * *"    # 13:43 備援（最後一次）
+  workflow_dispatch: {}     # 手動執行（Actions 頁面 Run workflow）不受每日一次限制
   push:
     branches: [main]
     paths:
@@ -26,7 +31,37 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    # 只在排程觸發時檢查：今天（台灣時間）06:30 之後已更新過就略過
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != "schedule" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          last=$(curl -fsSL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/intel-data/intel_latest.json?t=$(date +%s)" \
+                 | python3 -c "import json,sys; print(json.load(sys.stdin)['meta']['lastSync'])" 2>/dev/null || echo "")
+          python3 - "$last" >> "$GITHUB_OUTPUT" <<'PY'
+          import sys, datetime as dt
+          tz = dt.timezone(dt.timedelta(hours=8))
+          now = dt.datetime.now(tz)
+          cut = now.replace(hour=6, minute=30, second=0, microsecond=0)
+          try:
+              last = dt.datetime.fromisoformat(sys.argv[1])
+          except ValueError:
+              last = None
+          done = last is not None and now >= cut and last >= cut
+          print("skip=" + ("true" if done else "false"))
+          print(f"今日更新檢查：上次更新 {sys.argv[1] or '無'}，{'已更新，略過' if done else '需要更新'}", file=sys.stderr)
+          PY
+
   fetch-and-deploy:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:

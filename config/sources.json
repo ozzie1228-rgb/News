@@ -19,10 +19,11 @@
   "googleNews": {
     "enabled": true,
     "days": 3,
-    "maxItems": 25,
-    "rotation": 2,
+    "maxItems": 40,
+    "rotation": 1,
     "alwaysImpactAtLeast": 90,
-    "workers": 3
+    "workers": 3,
+    "_說明": "每日更新一次，故每次查詢全部追蹤議題（rotation 1），每組最多 40 則、回溯 days 日。"
   },
   "feeds": [
     {

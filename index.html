@@ -179,8 +179,7 @@
         <label for="auto-refresh" class="shrink-0">自動更新</label>
         <select id="auto-refresh" class="field !h-8 !text-[13px] !px-2" onchange="setAutoRefresh(this.value)">
           <option value="0">關閉</option>
-          <option value="5">每 5 分鐘</option>
-          <option value="15">每 15 分鐘</option>
+          <option value="60">每 60 分鐘</option>
           <option value="30">每 30 分鐘</option>
         </select>
       </div>
@@ -267,7 +266,7 @@
           <div class="px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="card-title flex items-center gap-2"><span id="alert-live-dot" class="dot bg-red-600"></span>即時預警判讀</h2>
-              <p class="card-sub">依規則自動判定：高風險等級、熱度已破或 72H 內將破警戒門檻、內外觀點分歧、追蹤關鍵字當日達門檻、更新後新進高風險情資</p>
+              <p class="card-sub">依規則自動判定：高風險等級、熱度已破或 72H 內將破警戒門檻、內外觀點分歧、追蹤關鍵字聲量異常升高、更新後新進高風險情資</p>
             </div>
             <div class="flex items-center gap-2">
               <label class="inline-flex items-center gap-1.5 text-[14px] text-[#64748B]"><input type="checkbox" id="show-acked" onchange="renderAlertsBoard()" class="accent-[#1D4ED8]"> 顯示已讀</label>
@@ -362,7 +361,7 @@
             </div>
             <select id="feed-period" onchange="renderFeedView()" class="field" aria-label="期間">
               <option value="ALL">全部期間</option>
-              <option value="1">僅基準日（今日）</option>
+              <option value="1">近 24 小時</option>
               <option value="3">近 3 日</option>
               <option value="7">近 7 日</option>
             </select>
@@ -422,7 +421,7 @@
         <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-[18px] font-semibold text-[#0F172A]">追蹤關鍵字與詞典管理</h2>
-            <p class="card-sub">比對標題與摘要（不分大小寫；英文詞以完整單字比對，避免「EV」誤中「revenue」）。門檻以「基準日當日命中篇數」判定，近 7 日動能由情資庫日期即時計算；變更儲存於本機瀏覽器。</p>
+            <p class="card-sub">比對標題與摘要（不分大小寫；英文詞以完整單字比對，避免「EV」誤中「revenue」）。預警條件為「近 24 小時命中篇數達門檻，且為近 6 日日均的 1.5 倍以上」（以每日 07:00 更新時間為基準），近 7 日動能依每 24 小時分段計算；變更儲存於本機瀏覽器。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button data-action="kw-new" class="btn btn-primary"><i data-lucide="plus" class="w-3.5 h-3.5"></i>新增追蹤關鍵字</button>
@@ -441,7 +440,7 @@
           <div class="overflow-x-auto">
             <table class="tbl">
               <thead><tr>
-                <th>狀態</th><th>關鍵字與別名</th><th>分組／產業</th><th class="text-center">當日命中 / 門檻</th><th class="text-center">累計</th><th>近 7 日動能</th><th>最新命中報導</th><th class="text-right">管理</th>
+                <th>狀態</th><th>關鍵字與別名</th><th>分組／產業</th><th class="text-center">近 24 小時命中 / 門檻</th><th class="text-center">累計</th><th>近 7 日動能</th><th>最新命中報導</th><th class="text-right">管理</th>
               </tr></thead>
               <tbody id="keywords-tbody"></tbody>
             </table>
@@ -509,7 +508,7 @@
             <select id="kw-sector" class="field"></select>
           </div>
           <div>
-            <label class="field-label" for="kw-threshold">當日預警門檻（篇）</label>
+            <label class="field-label" for="kw-threshold">24 小時預警門檻（篇）</label>
             <input type="number" id="kw-threshold" min="1" max="100" value="2" required class="field tnum" />
           </div>
         </div>
@@ -564,7 +563,7 @@
         <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 overflow-y-auto text-[14px] text-[#334155] leading-relaxed space-y-3">
-        <p>本頁由儲存庫內的 GitHub Actions（.github/workflows/update-intel.yml）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁「自動更新」時會重新讀取並對新進情資與新觸發預警示警。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
+        <p>本頁由儲存庫內的 GitHub Actions（.github/workflows/update-intel.yml）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁資料每日台灣時間約 07:00 更新一次；開著頁面時可設定「自動更新」定時檢查是否有新資料。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
         <ul class="list-disc pl-5 space-y-1">
           <li><code class="tag">data/intel_latest.json</code>：情資與議題（必要）</li>
           <li><code class="tag">data/keywords.json</code>：追蹤詞庫；每個啟用的關鍵字即為一個監測議題，並自動向 Google News 查詢中英文報導</li>
@@ -610,8 +609,8 @@ const CONFIG = {
   quadrantX: 40,          // 聲量增速分界（%）
   quadrantY: 70,          // 產業影響分界
   gapAlert: 65,           // 觀點分歧警示門檻
-  freshWarnHours: 2,      // 超過即標示「注意」
-  freshStaleHours: 6,     // 超過即標示「逾時」
+  freshWarnHours: 26,     // 每日 07:00 更新一次：超過 26 小時未更新標示「注意」
+  freshStaleHours: 32,    // 超過 32 小時（錯過一次每日更新）標示「逾時」
   tz: "Asia/Taipei"
 };
 
@@ -702,7 +701,9 @@ const store = {
   get(key, fallback) { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; } }
 };
-let prefs = store.get(LS.prefs, { autoRefresh: 5, notify: false });
+let prefs = store.get(LS.prefs, { autoRefresh: 0, notify: false });
+// 資料改為每日 07:00 更新：舊版的 5／15 分鐘自動檢查改為關閉
+if (![0, 30, 60].includes(Number(prefs.autoRefresh))) prefs.autoRefresh = 0;
 
 /* ==================================================================
  * 2. 共用工具（含輸出跳脫，防止匯入 JSON 夾帶惡意 HTML）
@@ -941,13 +942,25 @@ function keywordArticles(kw) {
   const m = buildMatcher(kw);
   return appData.articles.filter(a => m(articleText(a))).sort((a, b) => b.date.localeCompare(a.date));
 }
+/* 以資料更新時間為基準的「滾動 24 小時」：每日 07:00 更新時，「近 24 小時」即前一日 07:00 至今 */
+function ageHours(a) {
+  const base = syncDate ? syncDate.getTime() : Date.now();
+  const t = a.ts ? Date.parse(a.ts) : Date.parse(a.date + "T12:00:00+08:00");
+  return isNaN(t) ? 9999 : Math.max(0, (base - t) / 3600000);
+}
 function keywordStats(kw) {
   const list = keywordArticles(kw);
-  const ref = refDate();
-  const today = list.filter(a => a.date === ref).length;
+  const today = list.filter(a => ageHours(a) <= 24).length;
   const trend = [];
-  for (let i = 6; i >= 0; i--) { const d = addDays(ref, -i); trend.push({ d, n: list.filter(a => a.date === d).length }); }
-  return { list, today, total: list.length, trend, breached: kw.active && today >= kw.threshold };
+  for (let i = 6; i >= 0; i--) {
+    const n = list.filter(a => { const h = ageHours(a); return h > i * 24 && h <= (i + 1) * 24 || (i === 0 && h === 0); }).length;
+    trend.push({ d: i === 0 ? "近 24 小時" : `${i * 24}–${(i + 1) * 24} 小時前`, n });
+  }
+  // 預警：近 24 小時達門檻，且為近 6 日日均的 1.5 倍以上（聲量異常升高），避免常態高聲量議題每天都觸發
+  const prev = trend.slice(0, 6).map(t => t.n);
+  const prevAvg = prev.reduce((x, y) => x + y, 0) / 6;
+  const surge = prevAvg === 0 || today >= prevAvg * 1.5;
+  return { list, today, total: list.length, trend, prevAvg, breached: kw.active && today >= kw.threshold && surge };
 }
 
 /* ==================================================================
@@ -981,8 +994,8 @@ function computeAlerts() {
     if (!s.breached) return;
     alerts.push({
       id: `kw:${kw.id}:${ref}`, kind: "keyword", ref: kw.id, sev: s.today >= kw.threshold * 2 ? "high" : "medium",
-      title: `追蹤關鍵字「${kw.name}」當日命中達門檻`, meta: `${kw.sector}・${ref}`,
-      reasons: [{ code: "kw", sev: "medium", text: `當日 ${s.today} 篇 ≥ 門檻 ${kw.threshold}` }]
+      title: `追蹤關鍵字「${kw.name}」近 24 小時聲量異常升高`, meta: `${kw.sector}・${ref}`,
+      reasons: [{ code: "kw", sev: "medium", text: `近 24 小時 ${s.today} 篇（門檻 ${kw.threshold}、近 6 日日均 ${s.prevAvg.toFixed(1)}）` }]
     });
   });
   appData.articles.filter(a => newArticleIds.has(a.id) && (a.riskLevel === "critical" || a.riskLevel === "high")).forEach(a => {
@@ -1007,7 +1020,7 @@ function ackAlerts(ids) {
 window.addEventListener("DOMContentLoaded", async () => {
   populateSectorSelects();
   bindGlobalEvents();
-  document.getElementById("auto-refresh").value = String(prefs.autoRefresh ?? 5);
+  document.getElementById("auto-refresh").value = String(prefs.autoRefresh ?? 0);
   updateNotifyButton();
   await loadInitialData();
   setInterval(updateDataStatus, 60000);
@@ -1044,7 +1057,7 @@ async function loadInitialData() {
   const hashView = location.hash.replace("#", "");
   refreshAllViews();
   switchView(PAGE_TITLES[hashView] ? hashView : "overview", false);
-  setAutoRefresh(prefs.autoRefresh ?? 5, true);
+  setAutoRefresh(prefs.autoRefresh ?? 0, true);
   loadFullArticles();
 }
 
@@ -1388,7 +1401,7 @@ function toggleMobileSidebar(show) {
  * ================================================================== */
 function renderKPIs() {
   const ref = refDate();
-  const todayCount = appData.articles.filter(a => a.date === ref).length;
+  const todayCount = appData.articles.filter(a => ageHours(a) <= 24).length;
   const sectors = new Set(appData.articles.map(a => a.sector)).size;
   const alertEvents = appData.events.filter(e => e.riskLevel === "critical" || e.riskLevel === "high");
   const critical = alertEvents.filter(e => e.riskLevel === "critical").length;
@@ -1401,11 +1414,11 @@ function renderKPIs() {
   const kwHitArticles = appData.articles.filter(a => articleKeywords(a).length).length;
 
   const cards = [
-    { label: "基準日新進情資", icon: "newspaper", value: todayCount, color: "#0F172A", foot: `情資庫 ${appData.articles.length} 則・${sectors} 個產業`, action: "kpi-feed-today" },
+    { label: "近 24 小時新進情資", icon: "newspaper", value: todayCount, color: "#0F172A", foot: `情資庫 ${appData.articles.length} 則・${sectors} 個產業`, action: "kpi-feed-today" },
     { label: "高風險／警戒議題", icon: "siren", value: alertEvents.length, color: "#B91C1C", foot: `其中高風險 ${critical} 項`, action: "kpi-playbook" },
     { label: "72H 內破門檻議題", icon: "trending-up", value: breach, color: "#B45309", foot: `已高於門檻 ${above} 項`, action: "kpi-forecast" },
     { label: "內外觀點分歧", icon: "git-compare", value: gaps, color: "#B45309", foot: `分歧指數 ≥ ${CONFIG.gapAlert}`, action: "kpi-compare" },
-    { label: "關鍵字當日達門檻", icon: "bookmark-check", value: `${kwBreached}<span class="text-[15px] text-[#94A3B8] font-semibold"> / ${activeKws.length}</span>`, color: "#1D4ED8", foot: `命中情資 ${kwHitArticles} 則`, action: "kpi-keywords" }
+    { label: "關鍵字聲量異常升高", icon: "bookmark-check", value: `${kwBreached}<span class="text-[15px] text-[#94A3B8] font-semibold"> / ${activeKws.length}</span>`, color: "#1D4ED8", foot: `命中情資 ${kwHitArticles} 則`, action: "kpi-keywords" }
   ];
   document.getElementById("kpi-grid").innerHTML = cards.map(c => `
     <button data-action="${c.action}" class="card card-hover kpi">
@@ -1551,7 +1564,7 @@ function renderForecastChart(eventId) {
 
   const hist = ev.history7d.slice(-7);
   const fc = ev.forecast72h.slice(0, 3);
-  const histLabels = hist.map((_, i) => i === hist.length - 1 ? "基準日" : `D-${hist.length - 1 - i}`);
+  const histLabels = hist.map((_, i) => i === hist.length - 1 ? "近24H" : `-${(hist.length - 1 - i) * 24}H`);
   const fcLabels = fc.map((_, i) => `+${(i + 1) * 24}H`);
   const labels = [...histLabels, ...fcLabels];
   const pad = n => Array(n).fill(null);
@@ -1586,7 +1599,7 @@ function renderForecastChart(eventId) {
               const i = items[0].dataIndex - hist.length;
               if (i >= 0 && i < fc.length) return `預估區間 ${lower[i]}–${upper[i]}`;
               const di = items[0].dataIndex, dc = ev.dailyCounts || [];
-              return dc.length === hist.length ? `當日報導 ${dc[di]} 則` : "";
+              return dc.length === hist.length ? `該 24 小時報導 ${dc[di]} 則` : "";
             }
           }
         }
@@ -1911,7 +1924,7 @@ function renderFeedView() {
   const tierF = document.getElementById("feed-tier").value;
   const merge = document.getElementById("feed-merge").checked;
   const ref = refDate();
-  const since = period === "ALL" ? null : addDays(ref, -(parseInt(period, 10) - 1));
+  const sinceH = period === "ALL" ? null : parseInt(period, 10) * 24;
   const kwObj = activeFeedKeywordId ? keywordsList.find(k => k.id === activeFeedKeywordId) : null;
   const kwMatch = kwObj ? buildMatcher(kwObj) : null;
 
@@ -1922,7 +1935,7 @@ function renderFeedView() {
     if (risk !== "ALL" && a.riskLevel !== risk) return false;
     if (tierF === "AB" && a.tier === "C") return false;
     if ((tierF === "A" || tierF === "C") && a.tier !== tierF) return false;
-    if (since && (a.date < since || a.date > ref)) return false;
+    if (sinceH && ageHours(a) > sinceH) return false;
     if (kwMatch && !kwMatch(articleText(a))) return false;
     if (q && !`${a.title} ${a.summary} ${a.source} ${a.sector}`.toLowerCase().includes(q)) return false;
     return true;
@@ -1963,7 +1976,7 @@ function renderFeedView() {
     const kws = articleKeywords(a);
     const hl = kwObj && kws.some(k => k.id === kwObj.id);
     const isNew = newArticleIds.has(a.id);
-    const isToday = a.date === ref;
+    const isToday = ageHours(a) <= 24;
     const st = STANCE[a.stance] || STANCE.neutral;
     return `
       <article class="card card-hover p-5 flex flex-col justify-between ${hl ? "!border-[#1D4ED8] ring-1 ring-[#1D4ED8]/20" : ""}">
@@ -1972,7 +1985,7 @@ function renderFeedView() {
             <div class="flex flex-wrap items-center gap-1.5">
               ${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}<span class="tag">${esc(a.sector)}</span>
               <span class="tag ${a.region === "social" ? "!bg-[#FFFBEB] !text-[#B45309]" : a.region === "china" ? "!bg-[#FEF2F2] !text-[#991B1B]" : ""}">${REGION[a.region].label}</span>${tierBadge(a.tier)}
-              ${isNew ? `<span class="badge b-crit">新進</span>` : isToday ? `<span class="badge b-med">基準日</span>` : ""}
+              ${isNew ? `<span class="badge b-crit">新進</span>` : isToday ? `<span class="badge b-med">近 24 小時</span>` : ""}
             </div>
             <span class="text-[13px] text-[#64748B] tnum" title="發布時間（台北）">${esc(fmtTime(a))}</span>
           </div>
@@ -2050,7 +2063,7 @@ function renderKeywordsView() {
         <td class="whitespace-nowrap"><div class="text-[13px] text-[#64748B] mb-1">${esc(kw.group || "未分組")}</div><span class="tag">${esc(kw.sector)}</span></td>
         <td class="text-center whitespace-nowrap tnum">
           <span class="text-[15px] font-bold ${s.breached ? "text-[#B91C1C]" : "text-[#0F172A]"}">${s.today}</span><span class="text-[14px] text-[#64748B]"> / ${kw.threshold}</span>
-          ${s.breached ? `<div><span class="badge b-crit !text-[12px] mt-1">達預警</span></div>` : ""}
+          ${s.breached ? `<div><span class="badge b-crit !text-[12px] mt-1">聲量異常</span></div>` : ""}
         </td>
         <td class="text-center tnum text-[14px] text-[#475569]">${s.total}</td>
         <td>${spark}</td>
@@ -2268,7 +2281,7 @@ function generateMarkdownBriefing() {
   if (noData()) md += `> ⚠ 目前未讀取到情資資料，本簡報內容為空。\n\n`;
   md += `- **產出時間**：${fmtTPE(new Date())}（台北時間）\n`;
   md += `- **資料基準**：${syncDate ? fmtTPE(syncDate) : ref}｜資料模式：${{ LIVE: "即時資料", IMPORT: `匯入檔案（${mdText(dataLabel)}）`, NODATA: "無資料" }[dataMode]}\n`;
-  md += `- **情資庫**：${appData.articles.length} 則（基準日 ${appData.articles.filter(a => a.date === ref).length} 則），涵蓋 ${new Set(appData.articles.map(a => a.sector)).size} 個產業\n`;
+  md += `- **情資庫**：${appData.articles.length} 則（近 24 小時 ${appData.articles.filter(a => ageHours(a) <= 24).length} 則），涵蓋 ${new Set(appData.articles.map(a => a.sector)).size} 個產業\n`;
   md += `- **啟用追蹤關鍵字**：${activeKws.map(k => mdText(k.name)).join("、") || "無"}\n\n---\n\n`;
 
   md += `## 一、十大重要緊急情資\n\n`;
@@ -2304,7 +2317,7 @@ function generateMarkdownBriefing() {
     md += `${i + 1}. **【${RISK[ev.riskLevel].label}】${mdText(ev.title)}**（${mdText(ev.sector)}）— ${m.cross.text}，目前 ${m.cur ?? "—"}／72H 峰值 ${m.peak ?? "—"}（門檻 ${m.th}）；處理進度：${state[ev.id]?.status || "待研判"}。${ev.narrativeGap.strategicImplication ? `研析建議：${mdText(ev.narrativeGap.strategicImplication)}` : ""}\n`;
   });
   const breached = kwStats.filter(x => x.s.breached);
-  if (breached.length) md += `\n- 追蹤關鍵字當日達門檻：${breached.map(x => `${mdText(x.k.name)}（${x.s.today}／${x.k.threshold}）`).join("、")}\n`;
+  if (breached.length) md += `\n- 追蹤關鍵字近 24 小時達門檻：${breached.map(x => `${mdText(x.k.name)}（${x.s.today}／${x.k.threshold}）`).join("、")}\n`;
   md += `\n---\n\n## 四、預警議題研析（高風險／警戒／新興議題／72H 將破門檻，依優先序）\n\n`;
   const detail = evs.filter(e => e.emerging || e.riskLevel === "critical" || e.riskLevel === "high" || eventMetrics(e).cross.state !== "below");
   const rest = evs.filter(e => !detail.includes(e) && hasArticles(e));
@@ -2342,8 +2355,8 @@ function generateMarkdownBriefing() {
     rest.forEach(ev => { const m = eventMetrics(ev); md += `| ${mdText(ev.title).slice(0, 60)} | ${mdText(groupOf(ev))} | ${RISK[ev.riskLevel].label} | ${m.cur ?? "—"} | ${m.peak ?? "—"} | ${ev.playbook.issues.map(i => i.label).join("、") || "—"} |\n`; });
     md += `\n`;
   }
-  md += `---\n\n## 五、追蹤關鍵字預警\n\n| 關鍵字 | 產業 | 當日命中 | 門檻 | 累計 | 狀態 |\n|---|---|---:|---:|---:|---|\n`;
-  kwStats.forEach(({ k, s }) => md += `| ${mdText(k.name)} | ${mdText(k.sector)} | ${s.today} | ${k.threshold} | ${s.total} | ${s.breached ? "**達預警**" : "正常"} |\n`);
+  md += `---\n\n## 五、追蹤關鍵字預警\n\n| 關鍵字 | 產業 | 近 24 小時命中 | 門檻 | 累計 | 狀態 |\n|---|---|---:|---:|---:|---|\n`;
+  kwStats.forEach(({ k, s }) => md += `| ${mdText(k.name)} | ${mdText(k.sector)} | ${s.today} | ${k.threshold} | ${s.total} | ${s.breached ? "**聲量異常**" : "正常"} |\n`);
 
   md += `\n---\n\n## 六、高關注度情資索引（依重要性前 30 則，同一事件只列一則）\n\n`;
   const seenStory = new Set();
@@ -2353,7 +2366,7 @@ function generateMarkdownBriefing() {
   if (!hi.length) md += `無。\n`;
   hi.forEach(a => md += `- **〔${RISK[a.riskLevel].label}／${mdText(a.sector)}／${mdText(a.source)}${a.region === "social" ? "・未查證" : ""}〕** ${mdLink(a.title, a.url)}（${mdText(a.date)}）\n` + (a.summary ? `  - ${mdText(a.summary)}${a.sumState === "partial" ? "（部分摘要，詳見原文）" : ""}\n` : ""));
 
-  md += `\n---\n\n## 附註\n\n- 熱度指數依每日報導篇數換算（0–100），72H 預估為近 4 日趨勢之阻尼外推；文章風險與立場為規則式初判，請以原文為準。預警規則（警戒門檻、觀點分歧 ≥ ${CONFIG.gapAlert}、關鍵字當日命中 ≥ 門檻）。\n- 社群論壇內容未經查證，僅作輿情溫度參考。\n`;
+  md += `\n---\n\n## 附註\n\n- 熱度指數依每日報導篇數換算（0–100），72H 預估為近 4 日趨勢之阻尼外推；文章風險與立場為規則式初判，請以原文為準。預警規則（警戒門檻、觀點分歧 ≥ ${CONFIG.gapAlert}、關鍵字近 24 小時命中達門檻且為近 6 日日均 1.5 倍以上）。\n- 社群論壇內容未經查證，僅作輿情溫度參考。\n`;
   return md;
 }
 function openExportModal() {

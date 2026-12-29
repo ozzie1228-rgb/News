@@ -1,6 +1,6 @@
 # 產業輿情研析與預警平台
 
-GitHub Actions 定時抓取國內外產經新聞、官方公告（美國聯邦公報 BIS／USTR／ITA）與 Google News，
+GitHub Actions 每日台灣時間約 07:00 抓取國內外產經新聞、官方公告（美國聯邦公報 BIS／USTR／ITA）與 Google News，
 針對 58 個關鍵科技產業與國際議題計算熱度、72 小時預估、內外立場落差，
 並為**每個議題與每則重點新聞**自動產生早期預警指標與因應對策，部署為 GitHub Pages 網站。
 
@@ -42,32 +42,13 @@ data/keywords.json                  追蹤議題詞庫（58 個，9 大分組）
 3. **Settings → Pages → Build and deployment → Source** 選 **GitHub Actions**。
 4. **Actions → 抓取產業輿情並部署 → Run workflow**。
 
-## 三、可靠排程（強烈建議設定）
+## 三、更新時間
 
-GitHub 內建排程屬「盡力執行」，高負載時會延遲甚至略過（本儲存庫實測設定每 30 分鐘、實際約每 4–11 小時才執行一次；現已改為每 10 分鐘一個觸發點以提高次數，但仍無保證）。
-要做到即時預警，請用免費的外部排程服務定時呼叫：
-
-**1. 建立只能觸發本儲存庫 Actions 的權杖**
-1. GitHub 右上角頭像 → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**
-2. Token name：`intel-trigger`；Expiration：選 1 年（到期前記得更新）
-3. **Repository access** → **Only select repositories** → 選 `News`
-4. **Permissions → Repository permissions → Actions** → **Read and write**（其他維持 No access）
-5. 按 **Generate token**，複製 `github_pat_…` 開頭的字串（只會顯示一次）
-
-**2. 在 cron-job.org 設定排程**
-1. 到 https://cron-job.org 註冊並登入 → **CREATE CRONJOB**
-2. **URL**：`https://api.github.com/repos/ozzie1228-rgb/News/actions/workflows/update-intel.yml/dispatches`
-3. **Execution schedule**：Every 30 minutes
-4. **ADVANCED** 分頁：
-   - Request method：**POST**
-   - Headers 新增三筆：
-     - `Accept` = `application/vnd.github+json`
-     - `Authorization` = `Bearer github_pat_…（上一步的權杖）`
-     - `X-GitHub-Api-Version` = `2022-11-28`
-   - Request body：`{"ref":"main"}`
-5. 儲存後按 **TEST RUN**，回應 **204** 即成功，GitHub Actions 頁籤會出現一次新的執行。
-
-> 權杖只授權「觸發本儲存庫的 Actions」，外洩時影響有限；仍請勿貼到公開位置，必要時可在 GitHub 立即撤銷。
+- **每日台灣時間約 07:00 自動更新一次**（06:43 觸發，約 1–3 分鐘完成）。
+- GitHub 排程偶有延遲或略過，因此另設 07:13、07:43、08:43、10:43、13:43 備援觸發；每次執行前會先檢查「今天 06:30 後是否已更新」，已更新就略過，**一天只會更新一次**。
+- 需要臨時更新時：**Actions → 抓取產業輿情並部署 → Run workflow**（手動執行不受每日一次限制）。修改設定檔或關鍵字並提交後也會自動更新一次。
+- 網頁左下「資料狀態」超過 26 小時未更新顯示「注意」，超過 32 小時（錯過一次每日更新）顯示「逾時」。
+- 「近 24 小時」相關指標（關鍵字命中、各產業要聞、新進情資）皆以該次更新時間往前 24 小時計算，例如 07:00 更新時即為前一日 07:00 至當日 07:00。
 
 ## 四、日常維護
 
@@ -83,7 +64,7 @@ GitHub 內建排程屬「盡力執行」，高負載時會延遲甚至略過（�
 
 ## 五、運作邏輯
 
-- **蒐集**：固定來源（中央社、鉅亨網、科技新報、iThome、CIO Taiwan、CNBC、TechCrunch、The Verge）＋美國聯邦公報官方公告＋每個追蹤議題的 Google News 中英文查詢（分兩批輪詢；影響分數 ≥ 90 與新議題每次都查）。
+- **蒐集**：固定來源（中央社、鉅亨網、科技新報、iThome、CIO Taiwan、CNBC、TechCrunch、The Verge）＋美國聯邦公報官方公告＋每個追蹤議題的 Google News 中英文查詢（每日更新時查詢全部議題）。
 - **議題類型**：依報導內容判定出口管制、關稅、供應鏈、能源碳成本、資安、法規、地緣政治、技術路線、市場需求、總經金融、政策補助 11 類，帶出對應的早期預警指標與分期因應對策；無法歸類的高風險報導套用一般監測範本。
 - **熱度與風險**：熱度依每日篇數換算，累積 4 日以上資料後改以議題自身常態量為基準（避免熱門議題永遠滿格）。**高風險**需熱度破門檻且有實質訊號（高風險報導占比 ≥ 40%、官方公告、或急升且帶風險訊號）；單純聲量增加列為「警戒」。
 - **新興議題**：近 3 日未命中任何追蹤詞、但同產業同類型高風險報導 ≥ 3 則，自動建立「新興風險」議題，提示評估是否納入追蹤。
