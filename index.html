@@ -172,20 +172,9 @@
       </div>
       <div class="space-y-1.5">
         <div class="flex justify-between"><span>資料基準時間</span><span id="sb-sync" class="tnum text-[#0F172A] font-medium">—</span></div>
-        <div class="flex justify-between"><span>最後檢查</span><span id="sb-checked" class="tnum text-[#0F172A] font-medium">—</span></div>
+        <div class="flex justify-between"><span>更新排程</span><span class="tnum text-[#0F172A] font-medium">每日 07:00</span></div>
+        <div class="flex justify-between"><span>下次更新</span><span id="sb-next" class="tnum text-[#0F172A] font-medium">—</span></div>
         <div class="flex justify-between"><span>情資範圍</span><span id="sb-range" class="tnum text-[#0F172A] font-medium">—</span></div>
-      </div>
-      <div class="flex items-center gap-2">
-        <label for="auto-refresh" class="shrink-0">自動更新</label>
-        <select id="auto-refresh" class="field !h-8 !text-[13px] !px-2" onchange="setAutoRefresh(this.value)">
-          <option value="0">關閉</option>
-          <option value="60">每 60 分鐘</option>
-          <option value="30">每 30 分鐘</option>
-        </select>
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <button data-action="refresh" class="btn btn-sm"><i data-lucide="refresh-cw" class="w-3 h-3"></i>立即更新</button>
-        <button id="notify-btn" data-action="notify-enable" class="btn btn-sm"><i data-lucide="bell-ring" class="w-3 h-3"></i><span>桌面通知</span></button>
       </div>
       <div class="pt-2 border-t space-y-1.5" id="sb-coverage"></div>
       <button data-action="open-spec" class="link text-[13px] inline-flex items-center gap-1"><i data-lucide="file-json" class="w-3 h-3"></i>資料串接規格</button>
@@ -563,7 +552,7 @@
         <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 overflow-y-auto text-[14px] text-[#334155] leading-relaxed space-y-3">
-        <p>本頁由儲存庫內的 GitHub Actions（.github/workflows/update-intel.yml）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁資料每日台灣時間約 07:00 更新一次；開著頁面時可設定「自動更新」定時檢查是否有新資料。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
+        <p>本頁由儲存庫內的 GitHub Actions（.github/workflows/update-intel.yml）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁資料每日台灣時間約 07:00 更新一次；頁面開著跨過更新時間時，回到頁面會自動載入當日新資料。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
         <ul class="list-disc pl-5 space-y-1">
           <li><code class="tag">data/intel_latest.json</code>：情資與議題（必要）</li>
           <li><code class="tag">data/keywords.json</code>：追蹤詞庫；每個啟用的關鍵字即為一個監測議題，並自動向 Google News 查詢中英文報導</li>
@@ -1020,8 +1009,6 @@ function ackAlerts(ids) {
 window.addEventListener("DOMContentLoaded", async () => {
   populateSectorSelects();
   bindGlobalEvents();
-  document.getElementById("auto-refresh").value = String(prefs.autoRefresh ?? 0);
-  updateNotifyButton();
   await loadInitialData();
   setInterval(updateDataStatus, 60000);
   icons();
@@ -1057,7 +1044,6 @@ async function loadInitialData() {
   const hashView = location.hash.replace("#", "");
   refreshAllViews();
   switchView(PAGE_TITLES[hashView] ? hashView : "overview", false);
-  setAutoRefresh(prefs.autoRefresh ?? 0, true);
   loadFullArticles();
 }
 
@@ -1120,13 +1106,21 @@ async function loadFullArticles() {
   }
 }
 
-function setAutoRefresh(minutes, silent = false) {
-  const m = parseInt(minutes, 10) || 0;
-  prefs.autoRefresh = m; store.set(LS.prefs, prefs);
-  clearInterval(refreshTimer); refreshTimer = null;
-  if (m > 0) refreshTimer = setInterval(() => refreshData(false), m * 60000);
-  if (!silent) showToast(m ? `已設定每 ${m} 分鐘自動檢查新情資` : "已關閉自動更新", "info");
-  updateDataStatus();
+/* 資料每日台灣時間 07:00 更新一次：計算下一次應有新資料的時間（以資料基準時間推算） */
+const DAILY_UPDATE = { hour: 7, minute: 0 };
+function nextScheduledUpdate(from = syncDate) {
+  const base = from || new Date();
+  const ymd = ymdTPE(base);
+  const today7 = new Date(`${ymd}T0${DAILY_UPDATE.hour}:00:00+08:00`);
+  // 基準時間已在當日 06:30 之後（含當日更新）→ 下一次為隔日 07:00
+  const cutoff = new Date(`${ymd}T06:30:00+08:00`);
+  return base >= cutoff ? new Date(today7.getTime() + 86400000) : today7;
+}
+/* 頁面若開著跨過每日更新時間，回到頁面時靜默讀取當日新資料（無手動選項） */
+function maybeLoadDailyUpdate() {
+  if (dataMode !== "LIVE" || !syncDate) return;
+  const due = nextScheduledUpdate();
+  if (Date.now() > due.getTime() + 15 * 60000 && (!lastCheckedAt || Date.now() - lastCheckedAt > 15 * 60000)) refreshData(false);
 }
 
 function handleImportJSON(event) {
@@ -1297,7 +1291,8 @@ function updateDataStatus() {
     : fullState === "done" ? `7 日・${appData.articles.length} 則`
     : fullState === "loading" ? `近 ${af.coreHours} 小時（7 日載入中…）`
     : fullState === "error" ? `近 ${af.coreHours} 小時（7 日載入失敗）` : `近 ${af.coreHours} 小時`;
-  document.getElementById("sb-checked").textContent = lastCheckedAt ? fmtTPE(lastCheckedAt).slice(11) : "—";
+  const nx = nextScheduledUpdate();
+  document.getElementById("sb-next").textContent = nx ? fmtTPE(nx).slice(5) : "—";
   document.getElementById("last-sync-time").textContent = syncDate ? `${fmtTPE(syncDate)}（台北）` : "—";
 
   const badge = document.getElementById("data-mode-badge");
@@ -1338,14 +1333,14 @@ function renderDataNotice() {
           <div>${isFile
             ? "目前是以檔案方式直接開啟，瀏覽器禁止讀取同目錄的資料檔。請改由 GitHub Pages 網址開啟，或在本機以 <code class='tag !bg-white'>python -m http.server</code> 啟動後瀏覽。"
             : "請確認 GitHub Actions 已至少成功執行一次（Actions 頁籤 → 抓取產業輿情並部署 → Run workflow）。執行完成後約 1 分鐘重新整理本頁即可。"}</div>
-          <div class="flex gap-2 pt-1"><button data-action="refresh" class="btn btn-sm">重新讀取</button><button data-action="import" class="btn btn-sm">手動匯入 JSON</button><button data-action="open-spec" class="btn btn-sm">資料規格</button></div>
+          <div class="flex gap-2 pt-1"><button data-action="import" class="btn btn-sm">手動匯入 JSON</button><button data-action="open-spec" class="btn btn-sm">資料規格</button></div>
         </div>
       </div>`;
   } else {
     el.innerHTML = `
       <div class="flex items-start gap-3 text-[15px] text-[#78350F]">
         <i data-lucide="file-input" class="w-5 h-5 text-[#B45309] mt-0.5 shrink-0"></i>
-        <div>目前顯示匯入檔案 <b>${esc(dataLabel)}</b>（基準時間 ${esc(fmtTPE(syncDate))}），不會自動更新。按左下角「立即更新」可切回網站排程資料。</div>
+        <div>目前顯示匯入檔案 <b>${esc(dataLabel)}</b>（基準時間 ${esc(fmtTPE(syncDate))}），不會隨每日排程更新；重新整理頁面即可切回網站資料。</div>
       </div>`;
   }
   icons();
@@ -1736,26 +1731,8 @@ function toggleBell(force) {
 }
 function closeBell() { toggleBell(false); }
 
-/* ---------- Desktop notifications ---------- */
-function updateNotifyButton() {
-  const btn = document.getElementById("notify-btn");
-  const supported = "Notification" in window;
-  const on = supported && prefs.notify && Notification.permission === "granted";
-  btn.querySelector("span").textContent = !supported ? "不支援通知" : on ? "通知已開啟" : "桌面通知";
-  btn.classList.toggle("!text-[#047857]", on);
-  btn.disabled = !supported;
-}
-async function enableNotifications() {
-  if (!("Notification" in window)) return showToast("此瀏覽器不支援桌面通知", "error");
-  if (prefs.notify && Notification.permission === "granted") {
-    prefs.notify = false; store.set(LS.prefs, prefs); updateNotifyButton();
-    return showToast("已關閉桌面通知", "info");
-  }
-  const perm = await Notification.requestPermission();
-  prefs.notify = perm === "granted"; store.set(LS.prefs, prefs); updateNotifyButton();
-  showToast(perm === "granted" ? "已開啟：自動更新偵測到新預警時將發送桌面通知" : "未取得通知權限", perm === "granted" ? "success" : "error");
-}
 function notifyDesktop(alerts) {
+  return;  // 已取消桌面通知（資料每日更新一次）
   if (!prefs.notify || !("Notification" in window) || Notification.permission !== "granted") return;
   const top = alerts.filter(a => a.sev !== "medium");
   if (!top.length) return;
@@ -2415,8 +2392,6 @@ const ACTIONS = {
   "sidebar-open": () => toggleMobileSidebar(true),
   "sidebar-close": () => toggleMobileSidebar(false),
   "import": () => document.getElementById("json-file-input").click(),
-  "refresh": () => refreshData(true),
-  "notify-enable": () => enableNotifications(),
   "open-export": () => openExportModal(),
   "open-spec": () => openModal("spec-modal"),
   "close-modal": () => closeModal(),
@@ -2487,7 +2462,7 @@ function bindGlobalEvents() {
   window.addEventListener("pagehide", saveSeenLists);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) saveSeenLists();
-    if (!document.hidden && dataMode === "LIVE" && prefs.autoRefresh && lastCheckedAt && Date.now() - lastCheckedAt > prefs.autoRefresh * 60000) refreshData(false);
+    if (!document.hidden) maybeLoadDailyUpdate();
   });
 }
 </script>
