@@ -230,7 +230,6 @@
           <div class="px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h2 class="card-title flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-[#DC2626]"></i>十大重要緊急情資</h2>
-              <p class="card-sub">近 48 小時內，依風險等級、來源可信度、官方公告、時效、報導家數與議題影響綜合評分；同一事件只列一則、同一主題最多兩則，每則皆附摘要</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <button data-action="top10-feed" class="btn btn-sm"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>在情資檢索依重要性排序</button>
@@ -243,7 +242,6 @@
         <div class="card overflow-hidden scroll-mt-24" id="sector-top-card">
           <div class="px-5 py-4 border-b">
             <h2 class="card-title flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-[#1D4ED8]"></i>各產業重點新聞</h2>
-            <p class="card-sub" id="sector-top-sub">各產業近 24 小時內重要性評分達門檻者，最多 5 則、未達門檻不補足；每則皆附摘要</p>
           </div>
           <div class="px-5 pt-4 flex flex-wrap gap-2" id="sector-top-tabs" role="tablist"></div>
           <div class="px-5 pt-2 text-[13px] text-[#94A3B8]" id="sector-top-none"></div>
@@ -255,7 +253,6 @@
           <div class="px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="card-title flex items-center gap-2"><span id="alert-live-dot" class="dot bg-red-600"></span>即時預警判讀</h2>
-              <p class="card-sub">依規則自動判定：高風險等級、熱度已破或 72H 內將破警戒門檻、內外觀點分歧、追蹤關鍵字聲量異常升高、更新後新進高風險情資</p>
             </div>
             <div class="flex items-center gap-2">
               <label class="inline-flex items-center gap-1.5 text-[14px] text-[#64748B]"><input type="checkbox" id="show-acked" onchange="renderAlertsBoard()" class="accent-[#1D4ED8]"> 顯示已讀</label>
@@ -266,13 +263,12 @@
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          <div class="xl:col-span-5 card p-5 flex flex-col">
+          <div class="xl:col-span-12 card p-5 flex flex-col">
             <div class="mb-4">
               <h2 class="card-title">議題風險評估矩陣</h2>
-              <p class="card-sub">橫軸為聲量增速、縱軸為產業影響；點擊節點可連動右側熱度預估</p>
             </div>
-            <div class="relative h-[340px] w-full flex-1"><canvas id="quadrantScatterChart" aria-label="議題風險評估矩陣"></canvas></div>
-            <div class="mt-4 pt-3 border-t border-[#F1F5F9] grid grid-cols-2 gap-2 text-[13px] text-[#64748B]">
+            <div class="relative h-[460px] sm:h-[560px] w-full"><canvas id="quadrantScatterChart" aria-label="議題風險評估矩陣"></canvas></div>
+            <div class="mt-4 pt-3 border-t border-[#F1F5F9] grid grid-cols-2 lg:grid-cols-4 gap-2 text-[13px] text-[#64748B]">
               <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#DC2626]"></span>右上：立即因應</div>
               <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#D97706]"></span>左上：潛在擴散（高衝擊低聲量）</div>
               <div class="flex items-center gap-1.5"><span class="dot !w-2 !h-2 bg-[#2563EB]"></span>右下：例行追蹤</div>
@@ -280,11 +276,10 @@
             </div>
           </div>
 
-          <div class="xl:col-span-7 card p-5 flex flex-col" id="forecast-card">
+          <div class="xl:col-span-12 card p-5 flex flex-col" id="forecast-card">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
               <div>
                 <h2 class="card-title">72 小時議題熱度預估</h2>
-                <p class="card-sub">過去 7 日熱度指數（實線）與未來 72 小時預估區間（虛線與色帶）</p>
               </div>
               <select id="overview-event-select" onchange="selectEvent(this.value)" class="field !w-auto max-w-full sm:max-w-[280px] !text-[14px]" aria-label="選擇議題"></select>
             </div>
@@ -309,7 +304,6 @@
           <div class="px-5 py-4 border-b flex items-center justify-between gap-3">
             <div>
               <h2 class="card-title">重點預警事件清單</h2>
-              <p class="card-sub">依風險等級與 72H 峰值排序，並同步顯示內部處理進度</p>
             </div>
             <button data-action="nav" data-view="compare" class="link text-[14px] shrink-0">內外輿情對照 →</button>
           </div>
@@ -330,7 +324,6 @@
         <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-[18px] font-semibold text-[#0F172A]">內外媒體報導立場對照</h2>
-            <p class="card-sub">並列國際外媒、台灣媒體、陸港媒體與社群自媒體之報導角度，研判內外資訊落差與兩岸敘事差異；來源依可信度分 A／B／C 三級</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <label for="compare-event-select" class="text-[14px] font-medium text-[#64748B] shrink-0">研析議題</label>
@@ -410,7 +403,6 @@
         <div class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h2 class="text-[18px] font-semibold text-[#0F172A]">追蹤關鍵字與詞典管理</h2>
-            <p class="card-sub">比對標題與摘要（不分大小寫；英文詞以完整單字比對，避免「EV」誤中「revenue」）。預警條件為「近 24 小時命中篇數達門檻，且為近 6 日日均的 1.5 倍以上」（以每日 07:00 更新時間為基準），近 7 日動能依每 24 小時分段計算；變更儲存於本機瀏覽器。</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button data-action="kw-new" class="btn btn-primary"><i data-lucide="plus" class="w-3.5 h-3.5"></i>新增追蹤關鍵字</button>
@@ -442,7 +434,6 @@
         <div class="card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <h2 class="text-[18px] font-semibold text-[#0F172A]">預警因應對策與內部研判紀錄</h2>
-            <p class="card-sub">依優先序列出議題，記錄處置進度與研判備註（自動儲存於本機），並同步納入研析簡報</p>
           </div>
           <div class="flex flex-wrap items-center gap-2" id="playbook-summary"></div>
         </div>
@@ -479,7 +470,6 @@
           <input type="text" id="kw-aliases" placeholder="例如：CoWoS, advanced packaging, HBM4" class="field" />
           <label class="field-label mt-3" for="kw-exclude">排除詞（逗號分隔，選填）</label>
           <input type="text" id="kw-exclude" placeholder="例如：olive oil, 汽油每公升（含任一排除詞的報導不計入）" class="field" />
-          <p class="text-[13px] text-[#64748B] mt-1.5 leading-relaxed">中文詞以字串包含比對；英文詞以完整單字比對（可含複數 s）。過短或泛用的詞（如 AI、EV）易產生雜訊，建議搭配專有名詞。</p>
           <p id="kw-preview" class="text-[13px] mt-1.5 text-[#1D4ED8]"></p>
         </div>
         <div class="grid grid-cols-2 gap-4">
@@ -1229,7 +1219,6 @@ function renderSectorTop() {
   const withNews = order.filter(k => st[k] && st[k].length);
   const total = withNews.reduce((n, k) => n + st[k].length, 0);
   document.getElementById("nav-sector-count").textContent = total;
-  document.getElementById("sector-top-sub").textContent = `各產業近 ${rule.windowHours} 小時內、重要性評分達 ${rule.minScore} 分者，每產業最多 ${rule.perSector} 則，未達門檻不補足；須與追蹤議題相關或屬官方／權威來源之高風險報導，每則皆附摘要`;
   const tabs = document.getElementById("sector-top-tabs");
   const none = document.getElementById("sector-top-none");
   const list = document.getElementById("sector-top-list");
@@ -1457,11 +1446,16 @@ function renderQuadrantChart() {
   const { quadrantX: QX, quadrantY: QY } = CONFIG;
 
   const ranked = sortedEvents().filter(hasArticles);
-  const labelIds = new Set(ranked.slice(0, 12).map(e => e.id));
-  const points = ranked.map(ev => ({ x: Math.max(-100, Math.min(200, ev.velocity)), realX: ev.velocity, y: ev.impactScore, eventId: ev.id, title: ev.title }));
+  const labelIds = new Set(ranked.slice(0, 24).map(e => e.id));
+  const shortName = t => String(t || "").split("：")[0].slice(0, 14);
+  const points = ranked.map(ev => ({ x: Math.max(-100, Math.min(200, ev.velocity)), realX: ev.velocity, y: ev.impactScore, realY: ev.impactScore, eventId: ev.id, title: ev.title, name: shortName(ev.title) }));
+  // 相同或極接近座標的議題會完全重疊：依序在原位置周圍錯開，數值以 tooltip 顯示原值
+  const groups = new Map();
+  points.forEach(p => { const k = Math.round(p.x / 6) + "|" + p.y; (groups.get(k) || groups.set(k, []).get(k)).push(p); });
+  groups.forEach(g => { if (g.length < 2) return; g.forEach((p, i) => { const ang = i * 2.4, r = 1.6 + i * 0.9; p.x += Math.cos(ang) * r * 2.2; p.y += Math.sin(ang) * r * 0.55; }); });
   const xs = points.map(p => p.x), ys = points.map(p => p.y);
   const xMin = Math.min(0, Math.floor(Math.min(...xs, 0) / 10) * 10);
-  const xMax = Math.min(220, Math.max(80, Math.ceil((Math.max(...xs, 0) + 8) / 10) * 10));
+  const xMax = Math.min(250, Math.max(80, Math.ceil((Math.max(...xs, 0) + 15) / 50) * 50));
   const yMin = Math.max(0, Math.min(40, Math.floor((Math.min(...ys, 100) - 8) / 10) * 10));
   const colorOf = p => p.x >= QX && p.y >= QY ? "#DC2626" : p.x < QX && p.y >= QY ? "#D97706" : p.x >= QX ? "#2563EB" : "#059669";
 
@@ -1482,20 +1476,29 @@ function renderQuadrantChart() {
       ctx.restore();
     },
     afterDatasetsDraw(chart) {
-      const { ctx } = chart;
+      const { ctx, chartArea: area } = chart;
       const meta = chart.getDatasetMeta(0);
       ctx.save();
-      ctx.font = "600 12px Inter, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      meta.data.forEach((pt, i) => {
-        const p = points[i];
+      ctx.font = "500 12px Inter, 'Noto Sans TC', sans-serif"; ctx.textBaseline = "middle";
+      // 標籤避讓：已選議題優先，其次依排序；與既有標籤或節點重疊則換位置，四個位置皆重疊即不標
+      const placed = meta.data.map(pt => ({ x1: pt.x - 6, y1: pt.y - 6, x2: pt.x + 6, y2: pt.y + 6 }));
+      [[area.left, area.top], [area.right - 64, area.top], [area.left, area.bottom - 20], [area.right - 64, area.bottom - 20]]
+        .forEach(([x, y]) => placed.push({ x1: x, y1: y, x2: x + 64, y2: y + 20 }));
+      const hit = r => r.x1 < area.left || r.x2 > area.right || r.y1 < area.top || r.y2 > area.bottom || placed.some(b => r.x1 < b.x2 && r.x2 > b.x1 && r.y1 < b.y2 && r.y2 > b.y1);
+      const order = meta.data.map((pt, i) => i).filter(i => points[i].eventId === selectedEventId || labelIds.has(points[i].eventId))
+        .sort((a, b) => (points[b].eventId === selectedEventId) - (points[a].eventId === selectedEventId));
+      order.forEach(i => {
+        const pt = meta.data[i], p = points[i];
         const sel = p.eventId === selectedEventId;
-        if (!sel && !labelIds.has(p.eventId)) return;
-        ctx.fillStyle = sel ? "#0F172A" : "#64748B";
-        const lbl = p.eventId.replace(/^[A-Z]+-/, "#");
-        const nearRight = pt.x + 40 > chart.chartArea.right;
-        ctx.textAlign = nearRight ? "right" : "left";
-        ctx.fillText(lbl, nearRight ? pt.x - 11 : pt.x + 11, pt.y);
-        if (sel) { ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2); ctx.stroke(); }
+        const w = ctx.measureText(p.name).width, h = 14;
+        const cands = [[pt.x + 10, pt.y - h / 2], [pt.x - 10 - w, pt.y - h / 2], [pt.x - w / 2, pt.y - 10 - h], [pt.x - w / 2, pt.y + 10]];
+        const spot = cands.map(([x, y]) => ({ x1: x - 2, y1: y, x2: x + w + 2, y2: y + h })).find(r => !hit(r)) || (sel ? cands.map(([x, y]) => ({ x1: x - 2, y1: y, x2: x + w + 2, y2: y + h })).find(r => r.x1 >= area.left && r.x2 <= area.right) : null);
+        if (!spot) return;
+        placed.push(spot);
+        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(spot.x1, spot.y1, spot.x2 - spot.x1, h);
+        ctx.fillStyle = sel ? "#0F172A" : "#475569"; ctx.textAlign = "left";
+        ctx.fillText(p.name, spot.x1 + 2, spot.y1 + h / 2);
+        if (sel) { ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2); ctx.stroke(); }
       });
       ctx.restore();
     }
@@ -1503,7 +1506,7 @@ function renderQuadrantChart() {
 
   scatterChartInstance = new Chart(canvas.getContext("2d"), {
     type: "scatter",
-    data: { datasets: [{ label: "監測議題", data: points, backgroundColor: points.map(colorOf), borderColor: "#FFFFFF", borderWidth: 2, pointRadius: 7, pointHoverRadius: 10 }] },
+    data: { datasets: [{ label: "監測議題", data: points, backgroundColor: points.map(colorOf), borderColor: "#FFFFFF", borderWidth: 2, pointRadius: 6, pointHoverRadius: 9 }] },
     options: {
       responsive: true, maintainAspectRatio: false,
       layout: { padding: { right: 16 } },
@@ -1518,11 +1521,11 @@ function renderQuadrantChart() {
         tooltip: {
           backgroundColor: "#0F172A", titleColor: "#fff", bodyColor: "#E2E8F0", padding: 12, displayColors: false, titleFont: { size: 14 }, bodyFont: { size: 13 },
           callbacks: {
-            title: items => items[0].raw.eventId,
+            title: items => items[0].raw.name,
             label: c => {
               const t = c.raw.title; const lines = [];
               for (let i = 0; i < t.length; i += 22) lines.push(t.slice(i, i + 22));
-              return [...lines, `聲量增速 ${signed(c.raw.realX ?? c.raw.x)}・產業影響 ${c.raw.y}`];
+              return [...lines, `聲量增速 ${signed(c.raw.realX)}・產業影響 ${c.raw.realY}`];
             }
           }
         }
