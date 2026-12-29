@@ -90,10 +90,27 @@ def best_summary(members):
     return max(pool, key=lambda m: (bool(m.get("sumOk")), -TIER_RANK.get(m.get("tier"), 1), len(m["summary"])))
 
 
-def enrich_candidates(articles, now, n_stories=40, window_h=48):
-    """排名前 n 個事件中、尚無完整摘要者：回傳要補抓摘要的報導（優先非轉址、A/B 級）。"""
-    out = []
-    for rep, members in _stories(articles, now, window_h)[:n_stories]:
+def enrich_candidates(articles, now, n_stories=40, window_h=48, sector_per=0, sector_window_h=24, sector_min=50):
+    """要補抓摘要的報導（優先非轉址、A/B 級）：
+    1) 綜合排名前 n_stories 個事件；2) 各產業當日達門檻的前 sector_per×2 個事件。已有完整摘要者略過。"""
+    pool = list(_stories(articles, now, window_h)[:n_stories])
+    if sector_per:
+        per = defaultdict(int)
+        for rep, members in _stories(articles, now, sector_window_h):
+            sec = rep.get("sector", "")
+            if rep.get("priority", 0) < sector_min or per[sec] >= sector_per * 2:
+                continue
+            if all(m.get("tier") == "C" for m in members):
+                continue
+            if not (rep.get("kw") or rep.get("official") or (rep.get("tier") == "A" and rep.get("riskLevel") in ("critical", "high"))):
+                continue
+            per[sec] += 1
+            pool.append((rep, members))
+    out, seen = [], set()
+    for rep, members in pool:
+        if rep["id"] in seen:
+            continue
+        seen.add(rep["id"])
         best = best_summary(members)
         if best and best.get("sumOk"):
             continue
@@ -108,6 +125,38 @@ def _topic_key(a, kw_info):
     if kws:
         return "kw:" + max(kws, key=lambda k: kw_info[k][1])
     return "is:" + ((a.get("issues") or ["general"])[0]) + "|" + a.get("sector", "")
+
+
+def select_by_sector(articles, now, per=5, window_h=24, min_score=50, kw_info=None, max_per_topic=2):
+    """各產業當日（近 window_h 小時）重要新聞：評分達 min_score 者依序取前 per 則，不足不補。
+    同一事件只取一則、同一主題最多 max_per_topic 則、僅有轉載來源者不列入，且必附摘要。"""
+    kw_info = kw_info or {}
+    out = defaultdict(list)
+    per_topic = defaultdict(int)
+    for rep, members in _stories(articles, now, window_h):
+        sec = rep.get("sector") or "未分類"
+        if rep.get("priority", 0) < min_score:
+            break  # 已依分數排序，之後皆未達門檻
+        if len(out[sec]) >= per or all(m.get("tier") == "C" for m in members):
+            continue
+        # 產業相關性：須命中追蹤議題、為官方公告，或屬 A 級來源之高風險報導（排除地方或社會新聞）
+        if not (rep.get("kw") or rep.get("official") or (rep.get("tier") == "A" and rep.get("riskLevel") in ("critical", "high"))):
+            continue
+        best = best_summary(members)
+        if not best:
+            continue
+        key = (sec, _topic_key(rep, kw_info))
+        if per_topic[key] >= max_per_topic:
+            continue
+        per_topic[key] += 1
+        others = sorted({m["source"] for m in members if m["id"] != rep["id"]})
+        out[sec].append({
+            "id": rep["id"], "score": rep["priority"], "reasons": rep.get("_reasons", []),
+            "summary": best["summary"], "summaryComplete": bool(best.get("sumOk")),
+            "summarySource": best["source"] if best["id"] != rep["id"] else "",
+            "storySize": len(members), "otherSources": others[:8],
+        })
+    return {k: v for k, v in out.items() if v}
 
 
 def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):

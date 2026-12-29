@@ -6,12 +6,12 @@
   "heatScale": 10,
   "heatThreshold": 70,
   "enrich": {
-    "_說明": "摘要補全只針對「重要且緊急」排名前 topStories 個事件中尚無完整摘要者（解碼 Google News 連結並讀取原文描述／導言），確保十大要聞皆附摘要；其餘新聞維持來源原有摘要，不另行補抓。",
+    "_說明": "摘要補全只針對綜合排名前 topStories 個事件，以及各產業當日達門檻的重點事件，確保十大要聞與各產業重點新聞皆附摘要；其餘新聞維持來源原有摘要。",
     "enabled": true,
     "topStories": 40,
-    "maxPerRun": 120,
+    "maxPerRun": 200,
     "maxTries": 3,
-    "timeBudgetSec": 300,
+    "timeBudgetSec": 420,
     "workers": 6,
     "gnBatch": 20,
     "gnInterval": 0.3
@@ -135,6 +135,14 @@
     "_說明": "十大要聞：近 windowHours 小時內，依風險、來源可信度、官方公告、時效、報導廣度、議題影響綜合評分，同一事件只取一則，且必附摘要。同一主題最多 maxPerTopic 則，其餘列為相關報導，使十大要聞涵蓋不同議題。",
     "count": 10,
     "windowHours": 48,
+    "maxPerTopic": 2
+  },
+  "sectorTop": {
+    "_說明": "各產業重點新聞：近 windowHours 小時內、重要性評分達 minScore 者，每產業最多 perSector 則；未達門檻者不補足。同一事件只取一則、同一主題最多 maxPerTopic 則，皆附摘要。",
+    "enabled": true,
+    "perSector": 5,
+    "windowHours": 24,
+    "minScore": 50,
     "maxPerTopic": 2
   }
 }

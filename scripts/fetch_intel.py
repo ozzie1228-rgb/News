@@ -39,7 +39,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enrich import canonical_gn_safe, enrich_articles, finalize_summary, is_gn, lead_from_html  # noqa: E402
 from sourcing import SourceRegistry, cluster_stories, domain_of, keyword_matcher  # noqa: E402
-from priority import enrich_candidates, score_articles, select_top  # noqa: E402
+from priority import enrich_candidates, score_articles, select_by_sector, select_top  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
 UA = "IndustryIntelBot/2.0 (+https://github.com; RSS reader for industry monitoring)"
@@ -318,13 +318,13 @@ class Classifier:
         self.social_sources = {s.lower() for s in taxonomy.get("socialSources", [])}
         self.issue_tests = {k: make_tests(v["terms"]) for k, v in playbooks["types"].items()}
 
-    def sector(self, text):
+    def sector(self, text, with_score=False):
         best, score = None, 0
         for name, tests in self.sector_tests.items():
             n = count_hits(tests, text)
             if n > score:
                 best, score = name, n
-        return best
+        return (best, score) if with_score else best
 
     def stance(self, text):
         b, u = count_hits(self.bear, text), count_hits(self.bull, text)
@@ -678,7 +678,10 @@ def main():
     window = (now - timedelta(days=cfg.get("publishDays", 7))).strftime("%Y-%m-%d")
     enrich_cfg = cfg.get("enrich", {})
     top_cfg = cfg.get("top", {})
+    sec_cfg = cfg.get("sectorTop", {})
+    sec_on = sec_cfg.get("enabled", True)
     kw_info = {kw["id"]: (kw["name"], kw.get("impact", 60)) for kw in keywords}
+    kw_by_id = {kw["id"]: kw for kw in keywords}
     issue_labels = {k: v["label"] for k, v in playbooks["types"].items()}
 
     def prepare():
@@ -696,6 +699,16 @@ def main():
                 a["issues"] = clf.issues(text) or (["general"] if a.get("riskLevel") in ("critical", "high") else [])
             a.setdefault("official", False)
             a["kw"] = [kw["id"] for kw, m in kw_matchers if m(text)]
+            # 產業歸屬：詞典證據薄弱（僅 1 個詞命中）時，改依影響最高之追蹤議題的產業
+            if a["kw"] and not a.get("sectorFixed"):
+                lex, hits = clf.sector(text, with_score=True)
+                top_kw = max((kw_by_id[k] for k in a["kw"] if k in kw_by_id), key=lambda k: k.get("impact", 60), default=None)
+                cross = {"產經政策", "總體經濟", "兩岸產經"}  # 跨產業議題：有產業詞時優先歸產業
+                ks = top_kw.get("sector") if top_kw else None
+                if ks and (hits == 0 or (hits <= 1 and ks not in cross)):
+                    a["sector"] = ks
+                elif lex:
+                    a["sector"] = lex
         live = [a for a in articles if a["date"] >= window and not a.get("dupOf")]
         n = cluster_stories(live)
         score_articles(live, now, kw_info, issue_labels)
@@ -706,7 +719,10 @@ def main():
     # 摘要補全：只針對「重要且緊急」排名前段的事件（非全部新聞），確保十大要聞皆有摘要
     if enrich_cfg.get("enabled", True) and not args.no_enrich:
         cands = enrich_candidates(pub_arts, now, n_stories=int(enrich_cfg.get("topStories", 40)),
-                                  window_h=float(top_cfg.get("windowHours", 48)))
+                                  window_h=float(top_cfg.get("windowHours", 48)),
+                                  sector_per=int(sec_cfg.get("perSector", 5)) if sec_on else 0,
+                                  sector_window_h=float(sec_cfg.get("windowHours", 24)),
+                                  sector_min=float(sec_cfg.get("minScore", 50)))
         est = enrich_articles(articles, window, enrich_cfg, candidates=cands)
         print(f"摘要補全（十大要聞候選）：候選 {est['candidates']}、Google News 解碼 {est['gnDecoded']}（失敗 {est['gnFailed']}）、"
               f"補上摘要 {est['filled']}、未成功 {est['failed']}")
@@ -729,6 +745,10 @@ def main():
     top10 = select_top(pub_arts, now, n=int(top_cfg.get("count", 10)), window_h=float(top_cfg.get("windowHours", 48)),
                        kw_info=kw_info, max_per_topic=int(top_cfg.get("maxPerTopic", 2)))
     print(f"十大要聞：選出 {len(top10)} 則（皆附摘要）")
+    sector_top = select_by_sector(pub_arts, now, per=int(sec_cfg.get("perSector", 5)), window_h=float(sec_cfg.get("windowHours", 24)),
+                                  min_score=float(sec_cfg.get("minScore", 50)), kw_info=kw_info,
+                                  max_per_topic=int(sec_cfg.get("maxPerTopic", 2))) if sec_on else {}
+    print("各產業重點新聞：" + "、".join(f"{k} {len(v)}" for k, v in sector_top.items()) if sector_top else "各產業重點新聞：無達標")
     save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"),
                "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons")} for a in articles]}, pretty=False)
     articles = [a for a in articles if not a.get("dupOf")]
@@ -786,6 +806,9 @@ def main():
             "sourceStatus": status,
             "stories": n_stories,
             "top10": top10,
+            "sectorTop": sector_top,
+            "sectorTopRule": {"perSector": int(sec_cfg.get("perSector", 5)), "windowHours": float(sec_cfg.get("windowHours", 24)),
+                              "minScore": float(sec_cfg.get("minScore", 50))},
             "tierCounts": dict(Counter(a.get("tier", "B") for a in pub_arts)),
             "regionCounts": dict(Counter(a["region"] for a in pub_arts)),
         },
