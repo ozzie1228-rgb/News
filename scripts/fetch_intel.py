@@ -215,6 +215,8 @@ def parse_feed(src: dict, content: bytes, since: str):
                 if title.endswith(suffix):
                     it["title"] = title[: -len(suffix)]
             it["summary"], it["sumOk"] = "", False  # Google News 不提供摘要，之後解碼原文補抓
+        if src.get("excludeTitle") and re.search(src["excludeTitle"], it["title"], re.I):
+            continue  # 官方網站的徵才、招標、國家簡介等非政策內容
         if it["title"] and it["url"]:
             items.append(it)
     return items
@@ -682,6 +684,10 @@ def main():
         added += 1
 
     articles = sorted(by_url.values(), key=lambda a: (a["date"], a["firstSeen"]), reverse=True)
+    # 先前已收錄的官方網站非政策內容（徵才、招標、國家簡介）一併移除
+    excl = next((f.get("excludeTitle") for f in cfg.get("feeds", []) if f.get("excludeTitle")), None)
+    if excl:
+        articles = [a for a in articles if not (a.get("official") and re.search(excl, a["title"], re.I))]
 
     # 舊資料轉換：移除先前版本加上的「…」截斷，標記待補全
     for a in articles:
@@ -758,6 +764,13 @@ def main():
             a.pop("dupOf", None)
 
     pub_arts, n_stories = prepare()
+    # 外文候選標題先譯成中文，供跨語言辨識同一事件（例：英文與中文報導同一則 MyData 外洩）
+    tr = Translator(archive.get("tcache") or {}, max_calls=int(cfg.get("translateMaxCalls", 300)))
+    cand = sorted((a for a in pub_arts if a.get("tier") in ("A", "B") and a.get("_age", 999) <= 72), key=lambda a: -a.get("priority", 0))[:60]
+    for a in cand:
+        zh = tr.zh(a["title"])
+        if zh:
+            a["_zh"] = zh
     top10 = select_top(pub_arts, now, n=int(top_cfg.get("count", 10)), window_h=float(top_cfg.get("windowHours", 48)),
                        kw_info=kw_info, max_per_topic=int(top_cfg.get("maxPerTopic", 2)))
     print(f"十大要聞：選出 {len(top10)} 則（皆附摘要）")
@@ -767,7 +780,6 @@ def main():
     print("各產業重點新聞：" + "、".join(f"{k} {len(v)}" for k, v in sector_top.items()) if sector_top else "各產業重點新聞：無達標")
 
     # 要聞在地化：外文標題與摘要譯為繁中，並附對台意涵（規則研判）
-    tr = Translator(archive.get("tcache") or {}, max_calls=int(cfg.get("translateMaxCalls", 300)))
     by_id = {a["id"]: a for a in pub_arts}
     stories = defaultdict(list)
     for a in pub_arts:
@@ -881,10 +893,10 @@ def main():
 
     save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"),
                "tcache": tr.prune(keep_since), "snapshot": cur_snap, "fcLog": fc_log,
-               "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons")} for a in all_articles]}, pretty=False)
+               "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons", "_zh")} for a in all_articles]}, pretty=False)
 
     pub_arts = [a for a in pub_arts if not a.get("dupOf")]
-    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t", "_age", "_reasons", "storyAB", "storyAgg")
+    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t", "_age", "_reasons", "_zh", "storyAB", "storyAgg")
 
     GN_PREFIX = "https://news.google.com/rss/articles/"
 

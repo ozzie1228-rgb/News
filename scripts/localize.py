@@ -27,7 +27,7 @@ def needs_translation(text: str) -> bool:
 
 
 class Translator:
-    def __init__(self, cache: dict | None = None, max_calls: int = 120, interval: float = 0.25):
+    def __init__(self, cache: dict | None = None, max_calls: int = 120, interval: float = 0.5):
         self.cache = cache if cache is not None else {}
         self.max_calls, self.interval = max_calls, interval
         self.calls = self.fails = 0
@@ -48,16 +48,23 @@ class Translator:
         if self.disabled or self.calls >= self.max_calls:
             return None
         self.calls += 1
-        try:
-            r = requests.get(GT_URL, params={"client": "gtx", "sl": "auto", "tl": "zh-TW", "dt": "t", "q": text[:1800]},
-                             timeout=12, headers={"User-Agent": "Mozilla/5.0"})
-            r.raise_for_status()
-            data = r.json()
-            out = "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
-            time.sleep(self.interval)
-        except Exception:
+        out = None
+        for wait in (0, 2, 6):  # 遇到流量限制時退避重試
+            if wait:
+                time.sleep(wait)
+            try:
+                r = requests.get(GT_URL, params={"client": "gtx", "sl": "auto", "tl": "zh-TW", "dt": "t", "q": text[:1800]},
+                                 timeout=12, headers={"User-Agent": "Mozilla/5.0"})
+                r.raise_for_status()
+                data = r.json()
+                out = "".join(seg[0] for seg in data[0] if seg and seg[0]).strip()
+                break
+            except Exception:
+                continue
+        time.sleep(self.interval)
+        if out is None:
             self.fails += 1
-            if self.fails >= 5 and self.fails >= self.calls * 0.5:
+            if self.fails >= 8 and self.fails >= self.calls * 0.6:
                 self.disabled = True  # 端點無法使用：本次停止嘗試
             return None
         if not out or not CJK_RE.search(out):

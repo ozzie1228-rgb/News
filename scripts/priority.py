@@ -48,7 +48,8 @@ _SIG_RE = re.compile(r"[A-Za-z][A-Za-z0-9.\-]{2,}|\d+(?:\.\d+)?(?:萬|億|%|兆)
 
 def signature(a) -> set:
     """事件特徵詞：英文專有名詞與帶單位數字（如 MyData、45萬），用於辨識標題寫法不同的同一事件"""
-    return {t.lower().rstrip(".") for t in _SIG_RE.findall(a.get("title", ""))} - _SIG_STOP
+    text = f"{a.get('title', '')} {a.get('_zh', '')}"
+    return {t.lower().rstrip(".") for t in _SIG_RE.findall(text)} - _SIG_STOP
 
 
 def _bigrams(title: str) -> set:
@@ -65,7 +66,7 @@ class SameEvent:
         self.picked = []
 
     def _sig(self, rep):
-        return {t for t in signature(rep) if self.df[t] < 25}, _bigrams(rep.get("title", ""))
+        return {t for t in signature(rep) if self.df[t] < 25}, _bigrams(rep.get("title", "") + rep.get("_zh", ""))
 
     def match(self, rep):
         sig, bg = self._sig(rep)

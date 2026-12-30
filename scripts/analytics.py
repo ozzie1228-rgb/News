@@ -178,8 +178,16 @@ class Analyzer:
         except Exception as e:
             print(f"證交所行情抓取失敗：{e}")
         try:
-            r = requests.get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes", timeout=20)
-            r.raise_for_status()
+            r = None
+            for _ in range(2):
+                try:
+                    r = requests.get("https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes", timeout=45)
+                    r.raise_for_status()
+                    break
+                except requests.RequestException:
+                    r = None
+            if r is None:
+                raise RuntimeError("連線逾時")
             for x in r.json():
                 self._put(x.get("SecuritiesCompanyCode"), x.get("CompanyName"), x.get("Close"), x.get("Change"))
             ok.append("TPEx")
