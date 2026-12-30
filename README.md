@@ -1,6 +1,6 @@
 # 產業輿情研析與預警平台
 
-GitHub Actions 每日台灣時間約 07:00 抓取國內外產經新聞、官方公告（美國聯邦公報 BIS／USTR／ITA）與 Google News，
+GitHub Actions 每日台灣時間約 07:00 與 16:00 抓取國內外產經新聞、官方公告（美國聯邦公報 BIS／USTR／ITA）與 Google News，
 針對 58 個關鍵科技產業與國際議題計算熱度、72 小時預估、內外立場落差，
 並為**每個議題與每則重點新聞**自動產生早期預警指標與因應對策，部署為 GitHub Pages 網站。
 
@@ -44,11 +44,19 @@ data/keywords.json                  追蹤議題詞庫（58 個，9 大分組）
 
 ## 三、更新時間
 
-- **每日台灣時間約 07:00 自動更新一次**（06:43 觸發，約 1–3 分鐘完成）。
-- GitHub 排程偶有延遲或略過，因此另設 07:13、07:43、08:43、10:43、13:43 備援觸發；每次執行前會先檢查「今天 06:30 後是否已更新」，已更新就略過，**一天只會更新一次**。
-- 需要臨時更新時：**Actions → 抓取產業輿情並部署 → Run workflow**（手動執行不受每日一次限制）。修改設定檔或關鍵字並提交後也會自動更新一次。
-- 網頁左下「資料狀態」超過 26 小時未更新顯示「注意」，超過 32 小時（錯過一次每日更新）顯示「逾時」。
-- 「近 24 小時」相關指標（關鍵字命中、各產業要聞、新進情資）皆以該次更新時間往前 24 小時計算，例如 07:00 更新時即為前一日 07:00 至當日 07:00。
+- **每日台灣時間 07:00 與 16:00 各更新一次**（06:43、15:43 觸發，約 1–3 分鐘完成）。
+- GitHub 排程一律以 UTC 撰寫（台灣時間 = UTC + 8），且為「盡力執行」，常延遲數小時甚至略過，因此每個時段另設備援觸發（早上 07:13／07:43／08:43／10:43、下午 16:13／16:43／17:43／19:43）。每次執行前先檢查該時段（06:30 起為早上、15:30 起為下午）是否已更新，已更新即略過。
+- **建議加設外部排程以確保準時**（GitHub 內建排程無法保證準時）：
+  1. GitHub 右上頭像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens → Generate new token**；Repository access 選 **Only select repositories → News**；Permissions → Repository permissions → **Contents：Read and write**；產生後複製 token。
+  2. 到 https://cron-job.org 註冊 → Create cronjob：
+     - URL：`https://api.github.com/repos/ozzie1228-rgb/News/dispatches`
+     - Schedule：自訂，每日 **06:50** 與 **15:50**，時區選 **Asia/Taipei**
+     - Advanced → Request method **POST**；Headers：`Authorization: Bearer <你的 token>`、`Accept: application/vnd.github+json`、`Content-Type: application/json`
+     - Request body：`{"event_type":"intel-update"}`
+  3. 外部觸發同樣受時段檢查，與 GitHub 排程重複觸發也只會更新一次。
+- 需要臨時更新時：**Actions → 抓取產業輿情並部署 → Run workflow**（手動執行不受限制）。修改設定檔或關鍵字並提交後也會自動更新一次。
+- 網頁左下「資料狀態」超過 17 小時未更新顯示「注意」，超過 20 小時（錯過一次更新）顯示「逾時」。
+- 「近 24 小時」相關指標皆以該次更新時間往前 24 小時計算。
 
 ## 四、日常維護
 

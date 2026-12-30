@@ -172,7 +172,7 @@
       </div>
       <div class="space-y-1.5">
         <div class="flex justify-between"><span>資料基準時間</span><span id="sb-sync" class="tnum text-[#0F172A] font-medium">—</span></div>
-        <div class="flex justify-between"><span>更新排程</span><span class="tnum text-[#0F172A] font-medium">每日 07:00</span></div>
+        <div class="flex justify-between"><span>更新排程</span><span class="tnum text-[#0F172A] font-medium">每日 07:00、16:00</span></div>
         <div class="flex justify-between"><span>下次更新</span><span id="sb-next" class="tnum text-[#0F172A] font-medium">—</span></div>
         <div class="flex justify-between"><span>情資範圍</span><span id="sb-range" class="tnum text-[#0F172A] font-medium">—</span></div>
       </div>
@@ -542,7 +542,7 @@
         <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="p-5 overflow-y-auto text-[14px] text-[#334155] leading-relaxed space-y-3">
-        <p>本頁由儲存庫內的 GitHub Actions（.github/workflows/update-intel.yml）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁資料每日台灣時間約 07:00 更新一次；頁面開著跨過更新時間時，回到頁面會自動載入當日新資料。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
+        <p>本頁由儲存庫內的 GitHub Actions（.github/workflows/update-intel.yml）執行 scripts/fetch_intel.py 抓取 RSS／API，產出下列檔案並與本頁一起部署到 GitHub Pages；本頁資料每日台灣時間約 07:00 與 16:00 各更新一次；頁面開著跨過更新時間時，回到頁面會自動載入當日新資料。來源清單在 config/sources.json，分類詞典在 config/taxonomy.json，分析師研判在 config/analysis.json。</p>
         <ul class="list-disc pl-5 space-y-1">
           <li><code class="tag">data/intel_latest.json</code>：情資與議題（必要）</li>
           <li><code class="tag">data/keywords.json</code>：追蹤詞庫；每個啟用的關鍵字即為一個監測議題，並自動向 Google News 查詢中英文報導</li>
@@ -588,8 +588,8 @@ const CONFIG = {
   quadrantX: 40,          // 聲量增速分界（%）
   quadrantY: 70,          // 產業影響分界
   gapAlert: 65,           // 觀點分歧警示門檻
-  freshWarnHours: 26,     // 每日 07:00 更新一次：超過 26 小時未更新標示「注意」
-  freshStaleHours: 32,    // 超過 32 小時（錯過一次每日更新）標示「逾時」
+  freshWarnHours: 17,     // 每日 07:00、16:00 更新（最長間隔 15 小時）：超過 17 小時未更新標示「注意」
+  freshStaleHours: 20,    // 超過 20 小時（錯過一次更新）標示「逾時」
   tz: "Asia/Taipei"
 };
 
@@ -1096,15 +1096,14 @@ async function loadFullArticles() {
   }
 }
 
-/* 資料每日台灣時間 07:00 更新一次：計算下一次應有新資料的時間（以資料基準時間推算） */
-const DAILY_UPDATE = { hour: 7, minute: 0 };
+/* 資料每日台灣時間 07:00、16:00 更新：計算下一次應有新資料的時間（以資料基準時間推算） */
 function nextScheduledUpdate(from = syncDate) {
   const base = from || new Date();
   const ymd = ymdTPE(base);
-  const today7 = new Date(`${ymd}T0${DAILY_UPDATE.hour}:00:00+08:00`);
-  // 基準時間已在當日 06:30 之後（含當日更新）→ 下一次為隔日 07:00
-  const cutoff = new Date(`${ymd}T06:30:00+08:00`);
-  return base >= cutoff ? new Date(today7.getTime() + 86400000) : today7;
+  const at = hm => new Date(`${ymd}T${hm}:00+08:00`);
+  if (base < at("06:30")) return at("07:00");
+  if (base < at("15:30")) return at("16:00");
+  return new Date(at("07:00").getTime() + 86400000);
 }
 /* 頁面若開著跨過每日更新時間，回到頁面時靜默讀取當日新資料（無手動選項） */
 function maybeLoadDailyUpdate() {
