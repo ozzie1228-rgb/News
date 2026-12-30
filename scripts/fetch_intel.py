@@ -40,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enrich import canonical_gn_safe, enrich_articles, finalize_summary, is_gn, lead_from_html  # noqa: E402
 from sourcing import SourceRegistry, clean_title, cluster_stories, domain_of, keyword_matcher, suffix_counts  # noqa: E402
 from priority import enrich_candidates, score_articles, select_by_sector, select_top  # noqa: E402
+from localize import CJK_RE, Translator, implication  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
 UA = "IndustryIntelBot/2.0 (+https://github.com; RSS reader for industry monitoring)"
@@ -754,8 +755,29 @@ def main():
                                   min_score=float(sec_cfg.get("minScore", 50)), kw_info=kw_info,
                                   max_per_topic=int(sec_cfg.get("maxPerTopic", 2))) if sec_on else {}
     print("各產業重點新聞：" + "、".join(f"{k} {len(v)}" for k, v in sector_top.items()) if sector_top else "各產業重點新聞：無達標")
-    save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"),
-               "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons")} for a in articles]}, pretty=False)
+
+    # 要聞在地化：外文標題與摘要譯為繁中，並附對台意涵（規則研判）
+    tr = Translator(archive.get("tcache") or {}, max_calls=int(cfg.get("translateMaxCalls", 300)))
+    by_id = {a["id"]: a for a in pub_arts}
+    stories = defaultdict(list)
+    for a in pub_arts:
+        stories[a.get("storyId") or a["id"]].append(a)
+    for item in [*top10, *(t for v in sector_top.values() for t in v)]:
+        r = by_id.get(item["id"])
+        if not r:
+            continue
+        members = stories.get(r.get("storyId") or r["id"], [r])
+        item["implication"] = implication(item, r, members)
+        zt, zs = tr.zh(r["title"]), tr.zh(item["summary"])
+        if zt:
+            item["titleZh"] = zt
+        if zs:
+            item["summaryZh"] = zs
+    print(f"要聞翻譯：呼叫 {tr.calls} 次、失敗 {tr.fails} 次、快取 {len(tr.cache)} 筆")
+    status.append({"name": "要聞翻譯", "ok": not tr.disabled, "items": tr.calls - tr.fails})
+
+
+    all_articles = articles
     articles = [a for a in articles if not a.get("dupOf")]
 
     collect_start = min((a["firstSeen"][:10] for a in articles), default=ref)
@@ -783,17 +805,36 @@ def main():
                       key=lambda kv: -len(kv[1]))
     for (sector, issue), hot in emerging[: cfg.get("emergingMax", 6)]:
         label = playbooks["types"].get(issue, playbooks["default"])["label"]
+        # 以代表性報導命名（A／B 級、重要性最高者），讓讀者一眼看出是什麼事
+        lead = max((a for a in hot if a.get("tier") in ("A", "B")), key=lambda a: (a.get("priority", 0), a.get("tier") == "A"), default=hot[0])
+        head = tr.zh(lead["title"]) or lead["title"]
+        head = re.sub(r"\s+", " ", head).strip()
+        lim = 30 if CJK_RE.search(head) else 70
+        short = head if len(head) <= lim else re.split(r"[，,：:；;｜|—–]\s*", head)[0][:lim]
         spec = {"id": "EMG-" + hashlib.md5(f"{sector}|{issue}".encode()).hexdigest()[:6].upper(),
-                "name": f"{sector}・{label}", "title": f"新興風險：{sector}・{label}（近 3 日 {len(hot)} 則未追蹤之高風險報導）",
-                "group": "新興議題（未納入追蹤詞）", "sector": sector, "impact": 70, "emerging": True}
+                "name": short, "title": f"新興風險：{head}",
+                "group": f"新興議題・{sector}・{label}（近 3 日 {len(hot)} 則，未納入追蹤詞）", "sector": sector, "impact": 70, "emerging": True}
         pool = [x for x in articles if not x["kw"] and x["sector"] == sector and primary_issue(x) == issue]
         ev = build_event(spec, pool, ctx)
         ev["riskLevel"] = max(ev["riskLevel"], "medium", key=lambda r: RISK_RANK[r])
         ev["narrativeGap"]["blindSpot"] = "此議題尚未納入追蹤關鍵字，建議評估是否新增。代表性報導：" + "；".join(a["title"][:40] for a in hot[:3])
         events.append(ev)
 
+    # 議題標題中的外文代表報導譯為中文（原文保留於 titleOrig）
+    for ev in events:
+        name, sep, head = ev["title"].partition("：")
+        if sep and not ev.get("emerging"):
+            zh = tr.zh(head)
+            if zh:
+                ev["titleOrig"], ev["title"] = ev["title"], f"{name}：{zh}"
+    print(f"翻譯合計：呼叫 {tr.calls} 次、失敗 {tr.fails} 次")
+
+    save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"),
+               "tcache": tr.prune(keep_since),
+               "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons")} for a in all_articles]}, pretty=False)
+
     pub_arts = [a for a in pub_arts if not a.get("dupOf")]
-    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t", "_age", "_reasons")
+    hidden = ("urlKey", "firstSeen", "kw", "gnUrl", "enrich", "dupOf", "qRegion", "sectorHint", "_t", "_age", "_reasons", "storyAB", "storyAgg")
 
     GN_PREFIX = "https://news.google.com/rss/articles/"
 

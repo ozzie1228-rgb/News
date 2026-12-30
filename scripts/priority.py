@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import math
+import re
 from collections import defaultdict
 from datetime import datetime
 
@@ -16,6 +17,32 @@ RISK_TXT = {"critical": "高風險", "high": "警戒"}
 TIER_PTS = {"A": 15, "B": 8, "C": 0}
 TIER_RANK = {"A": 0, "B": 1, "C": 2}
 KEY_ISSUES = {"export_control", "tariff", "geopolitics", "supply_chain", "cyber", "regulation"}
+
+# 台灣關聯：提及台灣、兩岸或主要台廠／台灣重點出口產業之企業
+TW_RE = re.compile(
+    r"台灣|臺灣|台廠|台股|台商|兩岸|台海|台積|聯發科|鴻海|日月光|廣達|緯創|台達電|聯電|力積電|南亞科|華邦|旺宏|環球晶|和碩|仁寶|英業達|"
+    r"華碩|宏碁|大立光|台塑|中鋼|長榮|陽明|萬海|華航|中華電|台灣大|遠傳|國泰金|富邦|鴻華|欣興|南電|景碩|世芯|創意電子|信驊|智邦|奇鋐|雙鴻|"
+    r"行政院|立法院|經濟部|國貿署|國發會|金管會|國科會|數發部|數位發展部|主計總處|央行|中央銀行|財政部|勞動部|環境部|農業部|陸委會|經貿辦|"
+    r"中經院|台經院|工研院|資策會|賴清德|卓榮泰|新台幣|"
+    r"\b(Taiwan(?:ese)?|TSMC|MediaTek|Foxconn|Hon Hai|UMC|ASE Technology|Quanta|Wistron|Delta Electronics|Pegatron|Compal|Inventec|ASUS|Acer|"
+    r"Nanya|Powerchip|PSMC|Winbond|Macronix|GlobalWafers|Largan|Formosa Plastics|China Steel|Evergreen|Yang Ming|Wan Hai|Unimicron|Alchip|Accton|Wiwynn)\b",
+    re.I)
+
+
+def tw_related(members) -> bool:
+    """事件是否與台灣相關：官方公告，或內容提及台灣、台廠、我國政府機關或研究機構
+    （僅「台灣媒體有報導」不算，避免國外社會新聞因國內轉述而入選）"""
+    for m in members:
+        if m.get("official"):
+            return True
+        if TW_RE.search(f"{m.get('title', '')} {m.get('summary', '')}"):
+            return True
+    return False
+
+
+def credible(members):
+    """A／B 級成員（未登錄來源與聚合轉載為 C 級，不可單獨支撐要聞）"""
+    return [m for m in members if m.get("tier") in ("A", "B")]
 
 
 def _age_hours(a, now):
@@ -49,7 +76,7 @@ def score_articles(articles, now, kw_info, issue_labels):
             reasons.append(f"{max(1, round(age))} 小時內")
         elif age <= 24:
             reasons.append("24 小時內")
-        n = a.get("storySize", 1) or 1
+        n = a.get("storyAB", 0) or 0  # 只計 A／B 級不同來源，轉載不計
         if n > 1:
             s += min(12, 4 * math.log2(n))
             reasons.append(f"{n} 家媒體報導")
@@ -76,15 +103,16 @@ def _stories(articles, now, window_h):
         groups[a.get("storyId") or a["id"]].append(a)
     ranked = []
     for members in groups.values():
-        rep = max(members, key=lambda x: (x.get("priority", 0), -TIER_RANK.get(x.get("tier"), 1)))
+        pool = credible(members) or members  # 代表報導優先取 A／B 級來源
+        rep = max(pool, key=lambda x: (x.get("priority", 0), -TIER_RANK.get(x.get("tier"), 1)))
         ranked.append((rep, members))
     ranked.sort(key=lambda rm: -rm[0].get("priority", 0))
     return ranked
 
 
 def best_summary(members):
-    """同一事件中最完整的摘要：完整優先，其次 A/B 級、較長者。"""
-    pool = [m for m in members if m.get("summary")]
+    """同一事件中最完整的摘要：限 A／B 級來源，完整優先，其次 A 級、較長者。"""
+    pool = [m for m in credible(members) if m.get("summary")]
     if not pool:
         return None
     return max(pool, key=lambda m: (bool(m.get("sumOk")), -TIER_RANK.get(m.get("tier"), 1), len(m["summary"])))
@@ -127,6 +155,27 @@ def _topic_key(a, kw_info):
     return "is:" + ((a.get("issues") or ["general"])[0]) + "|" + a.get("sector", "")
 
 
+def _item(rep, members, best):
+    ab = sorted({m["source"] for m in credible(members) if m["id"] != rep["id"]})
+    agg = sum(1 for m in members if m.get("tier") not in ("A", "B"))
+    return {
+        "id": rep["id"], "score": rep["priority"], "reasons": rep.get("_reasons", []),
+        "summary": best["summary"], "summaryComplete": bool(best.get("sumOk")),
+        "summarySource": best["source"] if best["id"] != rep["id"] else "",
+        "storySize": len(credible(members)) or 1, "otherSources": ab[:8], "aggCount": agg,
+        "issue": (rep.get("issues") or ["general"])[0], "sector": rep.get("sector", ""),
+    }
+
+
+def eligible(rep, members, require_tw=True):
+    """要聞資格：代表報導須為 A／B 級；十大要聞另須與台灣相關（A 級來源命中追蹤議題者例外）"""
+    if rep.get("tier") not in ("A", "B"):
+        return False
+    if not require_tw:
+        return True
+    return tw_related(members) or (rep.get("tier") == "A" and bool(rep.get("kw")))  # A 級來源之追蹤議題報導例外
+
+
 def select_by_sector(articles, now, per=5, window_h=24, min_score=50, kw_info=None, max_per_topic=2):
     """各產業當日（近 window_h 小時）重要新聞：評分達 min_score 者依序取前 per 則，不足不補。
     同一事件只取一則、同一主題最多 max_per_topic 則、僅有轉載來源者不列入，且必附摘要。"""
@@ -137,7 +186,7 @@ def select_by_sector(articles, now, per=5, window_h=24, min_score=50, kw_info=No
         sec = rep.get("sector") or "未分類"
         if rep.get("priority", 0) < min_score:
             break  # 已依分數排序，之後皆未達門檻
-        if len(out[sec]) >= per or all(m.get("tier") == "C" for m in members):
+        if len(out[sec]) >= per or not eligible(rep, members, require_tw=False):
             continue
         # 產業相關性：須命中追蹤議題、為官方公告，或屬 A 級來源之高風險報導（排除地方或社會新聞）
         if not (rep.get("kw") or rep.get("official") or (rep.get("tier") == "A" and rep.get("riskLevel") in ("critical", "high"))):
@@ -149,13 +198,7 @@ def select_by_sector(articles, now, per=5, window_h=24, min_score=50, kw_info=No
         if per_topic[key] >= max_per_topic:
             continue
         per_topic[key] += 1
-        others = sorted({m["source"] for m in members if m["id"] != rep["id"]})
-        out[sec].append({
-            "id": rep["id"], "score": rep["priority"], "reasons": rep.get("_reasons", []),
-            "summary": best["summary"], "summaryComplete": bool(best.get("sumOk")),
-            "summarySource": best["source"] if best["id"] != rep["id"] else "",
-            "storySize": len(members), "otherSources": others[:8],
-        })
+        out[sec].append(_item(rep, members, best))
     return {k: v for k, v in out.items() if v}
 
 
@@ -168,8 +211,8 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
             best = best_summary(members)
             if not best:
                 continue  # 十大要聞必附摘要
-            if all(m.get("tier") == "C" for m in members):
-                continue  # 僅有轉載／聚合來源的事件不列入十大要聞
+            if not eligible(rep, members):
+                continue  # 須為 A／B 級來源且與台灣相關
             key = _topic_key(rep, kw_info)
             if per_topic[key] >= max_per_topic:
                 # 同主題已達上限：列為該主題首則的「相關報導」，讓十大要聞涵蓋不同議題
@@ -177,13 +220,7 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
                 if head is not None and len(head["related"]) < 5:
                     head["related"].append({"id": rep["id"], "title": rep["title"], "source": rep["source"], "url": rep["url"]})
                 continue
-            others = sorted({m["source"] for m in members if m["id"] != rep["id"]})
-            item = {
-                "id": rep["id"], "score": rep["priority"], "reasons": rep.get("_reasons", []),
-                "summary": best["summary"], "summaryComplete": bool(best.get("sumOk")),
-                "summarySource": best["source"] if best["id"] != rep["id"] else "",
-                "storySize": len(members), "otherSources": others[:8], "related": [],
-            }
+            item = {**_item(rep, members, best), "related": []}
             per_topic[key] += 1
             by_topic.setdefault(key, item)
             picks.append(item)

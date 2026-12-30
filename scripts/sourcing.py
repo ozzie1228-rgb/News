@@ -52,10 +52,11 @@ class SourceRegistry:
         for matches, region, tier in self.suffixes:
             if any(d.endswith(m) for m in matches):
                 return region, tier
-        # 未登錄：名稱含港陸特徵者歸陸港；其餘依查詢語言地區、B 級
+        # 未登錄來源視同未經查核（C 級）：不計入交叉佐證，也不得進入十大／各產業要聞。
+        # 名稱含港陸特徵者歸陸港，其餘依查詢語言地區。
         if re.search(r"香港|港聞|大陸|中國(?!時報|信託|鋼鐵|石油|人壽|評論)|HK\b", name or ""):
-            return "china", "B"
-        return default_region, "B"
+            return "china", "C"
+        return default_region, "C"
 
     def weight(self, tier: str) -> float:
         return float(self.weights.get(tier, 0.8))
@@ -133,9 +134,14 @@ def cluster_stories(articles, threshold=0.5, max_df=150):
         rep = min(members, key=lambda k: (TIER_ORDER.get(articles[k].get("tier"), 1),
                                           articles[k].get("firstSeen", ""), articles[k].get("ts") or "9"))
         sid = articles[rep]["id"]
+        # 佐證家數只計 A／B 級的不同來源；C 級（聚合轉載、未登錄來源）另計，不算獨立報導
+        ab = {articles[k]["source"] for k in members if articles[k].get("tier") in ("A", "B")}
+        agg = sum(1 for k in members if articles[k].get("tier") not in ("A", "B"))
         for k in members:
             articles[k]["storyId"] = sid
             articles[k]["storySize"] = len(members)
+            articles[k]["storyAB"] = len(ab)
+            articles[k]["storyAgg"] = agg
     return len(groups)
 
 

@@ -117,6 +117,13 @@
     .tbl tbody td { padding: 12px 16px; border-top: 1px solid var(--line-soft); vertical-align: top; font-size: 15px; }
     .tbl tbody tr:hover { background: #FAFBFD; }
 
+    .criteria-sec ul { list-style: disc; padding-left: 1.25rem; }
+    .criteria-sec ol { list-style: decimal; padding-left: 1.25rem; }
+    .criteria-sec li + li { margin-top: .35rem; }
+    .clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+    .clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    details[open] > summary .when-closed { display: none; }
+    details:not([open]) > summary .when-open { display: none; }
     .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     mark.hl { background: #FEF08A; color: inherit; padding: 0 1px; border-radius: 2px; }
 
@@ -157,8 +164,8 @@
       <div class="eyebrow px-2.5 pb-1.5">研析功能</div>
       <button data-action="nav" data-view="overview" id="nav-overview" class="nav-btn"><i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span class="flex-1">總覽與即時預警</span><span id="nav-alert-count" class="badge b-crit hidden tnum">0</span></button>
       <button data-action="nav" data-view="compare" id="nav-compare" class="nav-btn"><i data-lucide="columns-3" class="w-4 h-4 shrink-0"></i><span>內外輿情對照</span></button>
-      <button data-action="goto-top10" id="nav-top10" class="nav-btn"><i data-lucide="flame" class="w-4 h-4 shrink-0"></i><span class="flex-1">十大要聞</span><span class="text-[11px] tnum px-1.5 py-0.5 rounded bg-red-50 text-red-700">10</span></button>
-      <button data-action="goto-sector-top" id="nav-sector-top" class="nav-btn"><i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span class="flex-1">各產業要聞</span><span id="nav-sector-count" class="text-[11px] tnum px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span></button>
+      <button data-action="nav" data-view="top10" id="nav-top10" class="nav-btn"><i data-lucide="flame" class="w-4 h-4 shrink-0"></i><span class="flex-1">十大要聞</span><span class="text-[11px] tnum px-1.5 py-0.5 rounded bg-red-50 text-red-700">10</span></button>
+      <button data-action="nav" data-view="sectors" id="nav-sectors" class="nav-btn"><i data-lucide="layers" class="w-4 h-4 shrink-0"></i><span class="flex-1">各產業要聞</span><span id="nav-sector-count" class="text-[11px] tnum px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span></button>
       <button data-action="nav" data-view="feed" id="nav-feed" class="nav-btn"><i data-lucide="search" class="w-4 h-4 shrink-0"></i><span class="flex-1">全產業情資檢索</span><span id="nav-new-count" class="badge b-med hidden tnum">0</span></button>
       <button data-action="nav" data-view="keywords" id="nav-keywords" class="nav-btn"><i data-lucide="bookmark-check" class="w-4 h-4 shrink-0"></i><span class="flex-1">追蹤關鍵字設定</span><span id="sidebar-kw-count" class="text-[13px] tnum px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span></button>
       <button data-action="nav" data-view="playbook" id="nav-playbook" class="nav-btn"><i data-lucide="file-check-2" class="w-4 h-4 shrink-0"></i><span class="flex-1">預警因應與簡報</span><span id="nav-pending-count" class="text-[13px] tnum px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">0</span></button>
@@ -210,6 +217,8 @@
           </div>
         </div>
 
+        <button data-action="open-sitemap" class="btn" title="網站導覽"><i data-lucide="map" class="w-3.5 h-3.5 text-[#64748B]"></i><span class="hidden sm:inline">網站導覽</span></button>
+        <button data-action="nav" data-view="criteria" class="btn" title="評分與風險標準"><i data-lucide="scale" class="w-3.5 h-3.5 text-[#64748B]"></i><span class="hidden sm:inline">評分標準</span></button>
         <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)" />
         <button data-action="import" class="btn"><i data-lucide="upload" class="w-3.5 h-3.5 text-[#64748B]"></i><span class="hidden sm:inline">匯入 JSON</span></button>
         <button data-action="open-export" class="btn btn-primary"><i data-lucide="file-text" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">產出研析簡報</span></button>
@@ -225,31 +234,9 @@
       <section id="view-overview" class="view-section space-y-6">
         <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4" id="kpi-grid"></div>
 
-        <!-- 十大重要緊急情資 -->
-        <div class="card overflow-hidden scroll-mt-24" id="top10-card">
-          <div class="px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div>
-              <h2 class="card-title flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-[#DC2626]"></i>十大重要緊急情資</h2>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button data-action="top10-feed" class="btn btn-sm"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>在情資檢索依重要性排序</button>
-            </div>
-          </div>
-          <ol id="top10-list" class="divide-y divide-[#F1F5F9]"></ol>
-        </div>
-
-        <!-- 各產業重點新聞 -->
-        <div class="card overflow-hidden scroll-mt-24" id="sector-top-card">
-          <div class="px-5 py-4 border-b">
-            <h2 class="card-title flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-[#1D4ED8]"></i>各產業重點新聞</h2>
-          </div>
-          <div class="px-5 pt-4 flex flex-wrap gap-2" id="sector-top-tabs" role="tablist"></div>
-          <div class="px-5 pt-2 text-[13px] text-[#94A3B8]" id="sector-top-none"></div>
-          <ol id="sector-top-list" class="divide-y divide-[#F1F5F9] mt-2"></ol>
-        </div>
-
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <!-- Live alert board -->
-        <div class="card overflow-hidden">
+        <div class="xl:col-span-7 card overflow-hidden">
           <div class="px-5 py-4 border-b flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="card-title flex items-center gap-2"><span id="alert-live-dot" class="dot bg-red-600"></span>即時預警判讀</h2>
@@ -260,6 +247,15 @@
             </div>
           </div>
           <div id="alerts-board"></div>
+        </div>
+        <!-- 要聞速覽 -->
+        <div class="xl:col-span-5 card overflow-hidden">
+          <div class="px-5 py-4 border-b flex items-center justify-between gap-3">
+            <h2 class="card-title flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-[#DC2626]"></i>今日要聞速覽</h2>
+            <button data-action="nav" data-view="top10" class="link text-[14px] shrink-0">十大要聞 →</button>
+          </div>
+          <ol id="quick-top-list" class="divide-y divide-[#F1F5F9]"></ol>
+        </div>
         </div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -300,22 +296,46 @@
           </div>
         </div>
 
-        <div class="card overflow-hidden">
-          <div class="px-5 py-4 border-b flex items-center justify-between gap-3">
+      </section>
+
+
+      <!-- ======================= VIEW: 十大要聞 ======================= -->
+      <section id="view-top10" class="view-section hidden space-y-6">
+        <!-- 十大重要緊急情資 -->
+        <div class="card overflow-hidden scroll-mt-24" id="top10-card">
+          <div class="px-5 py-4 border-b flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="card-title">重點預警事件清單</h2>
+              <h2 class="card-title flex items-center gap-2"><i data-lucide="flame" class="w-4 h-4 text-[#DC2626]"></i>十大重要緊急情資</h2>
             </div>
-            <button data-action="nav" data-view="compare" class="link text-[14px] shrink-0">內外輿情對照 →</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button data-action="nav" data-view="criteria" class="btn btn-sm btn-quiet"><i data-lucide="scale" class="w-3.5 h-3.5"></i>選取標準</button>
+              <button data-action="top10-feed" class="btn btn-sm"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i>更多重要情資</button>
+            </div>
           </div>
-          <div class="overflow-x-auto">
-            <table class="tbl">
-              <thead><tr>
-                <th>風險</th><th>產業</th><th>議題與代表來源</th>
-                <th class="text-right">聲量增速</th><th class="text-right">目前 / 72H 峰值</th><th>門檻判定</th><th>處理進度</th><th class="text-right">操作</th>
-              </tr></thead>
-              <tbody id="overview-events-tbody"></tbody>
-            </table>
+          <ol id="top10-list" class="divide-y divide-[#F1F5F9]"></ol>
+        </div>
+
+      </section>
+
+      <!-- ======================= VIEW: 各產業要聞 ======================= -->
+      <section id="view-sectors" class="view-section hidden space-y-6">
+        <!-- 各產業重點新聞 -->
+        <div class="card overflow-hidden scroll-mt-24" id="sector-top-card">
+          <div class="px-5 py-4 border-b">
+            <h2 class="card-title flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-[#1D4ED8]"></i>各產業重點新聞</h2>
           </div>
+          <div class="px-5 pt-4 flex flex-wrap gap-2" id="sector-top-tabs" role="tablist"></div>
+          <div class="px-5 pt-2 text-[13px] text-[#94A3B8]" id="sector-top-none"></div>
+          <ol id="sector-top-list" class="divide-y divide-[#F1F5F9] mt-2"></ol>
+        </div>
+
+      </section>
+
+      <!-- ======================= VIEW: 評分與風險標準 ======================= -->
+      <section id="view-criteria" class="view-section hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-6 items-start">
+          <nav id="criteria-toc" class="card p-3 lg:sticky lg:top-24 text-[14px] space-y-0.5" aria-label="說明目錄"></nav>
+          <div id="criteria-body" class="space-y-6"></div>
         </div>
       </section>
 
@@ -353,7 +373,9 @@
               <option value="risk">風險優先</option>
             </select>
           </div>
-          <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <details id="feed-more-filters" class="group">
+          <summary class="cursor-pointer select-none text-[14px] font-medium text-[#1D4ED8] inline-flex items-center gap-1"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>更多篩選（產業、來源、立場、可信度、風險、追蹤議題）</summary>
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-3">
             <select id="feed-sector" onchange="renderFeedView()" class="field" aria-label="產業"><option value="ALL">全部產業</option></select>
             <select id="feed-region" onchange="renderFeedView()" class="field" aria-label="來源類型">
               <option value="ALL">全部來源類型</option>
@@ -369,8 +391,8 @@
               <option value="bullish">偏多／正向</option>
             </select>
             <select id="feed-tier" onchange="renderFeedView()" class="field" aria-label="來源可信度">
+              <option value="AB">A／B 級（排除轉載與未登錄來源）</option>
               <option value="ALL">全部可信度</option>
-              <option value="AB">僅 A／B 級（排除轉載與自媒體）</option>
               <option value="A">僅 A 級權威來源</option>
               <option value="C">僅 C 級（轉載／自媒體）</option>
             </select>
@@ -387,15 +409,16 @@
             <div id="feed-keyword-pills" class="flex flex-wrap items-center gap-1.5"></div>
             <button data-action="kw-new" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-[#CBD5E1] hover:border-[#1D4ED8] text-[14px] font-medium text-[#1D4ED8] bg-white"><i data-lucide="plus" class="w-3 h-3"></i>新增追蹤詞</button>
           </div>
+          </details>
           <div class="flex items-center justify-between text-[14px] text-[#64748B] pt-3 border-t border-[#F1F5F9]">
             <span class="flex flex-wrap items-center gap-x-4 gap-y-1">
-              <span>共 <strong id="feed-count" class="text-[#0F172A] tnum">0</strong> 則情資<span id="feed-count-sub"></span></span>
+              <span>共 <strong id="feed-count" class="text-[#0F172A] tnum">0</strong><span id="feed-count-unit"> 則情資</span><span id="feed-count-sub"></span></span>
               <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="feed-merge" checked onchange="renderFeedView()" class="accent-[#1D4ED8]">合併同一事件的多家報導</label>
             </span>
             <button data-action="reset-feed" class="btn btn-sm btn-quiet"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>重設篩選</button>
           </div>
         </div>
-        <div id="feed-results" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        <div id="feed-results" class="card divide-y divide-[#F1F5F9] overflow-hidden"></div>
       </section>
 
       <!-- ======================= VIEW 4: Keywords ======================= -->
@@ -447,7 +470,12 @@
           <select id="pb-group" class="field !w-auto" onchange="renderPlaybookView()"><option value="ALL">全部分組</option></select>
           <span id="pb-count" class="text-[14px] text-[#64748B]"></span>
         </div>
-        <div id="playbook-list" class="space-y-4"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-6 items-start">
+          <div class="card overflow-hidden">
+            <ul id="playbook-list" class="divide-y divide-[#F1F5F9] lg:max-h-[calc(100vh-15rem)] overflow-y-auto"></ul>
+          </div>
+          <div id="playbook-detail" class="lg:sticky lg:top-24 scroll-mt-24"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -535,6 +563,17 @@
   </div>
 
   <!-- ======================= MODAL: Data spec ======================= -->
+  <!-- ======================= MODAL: 網站導覽 ======================= -->
+  <div id="sitemap-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="sitemap-title">
+    <div class="modal-panel max-w-3xl">
+      <div class="px-5 py-4 border-b flex items-center justify-between">
+        <h3 id="sitemap-title" class="font-semibold text-[#0F172A] text-[18px]">網站導覽</h3>
+        <button data-action="close-modal" class="btn btn-quiet btn-icon" aria-label="關閉"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="sitemap-body" class="p-5 overflow-y-auto"></div>
+    </div>
+  </div>
+
   <div id="spec-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="spec-title">
     <div class="modal-panel max-w-3xl">
       <div class="px-5 py-4 border-b flex items-center justify-between">
@@ -620,7 +659,7 @@ const REGION = {
 const TIER = {
   A: { label: "A 權威", title: "A 級：官方、通訊社、權威財經或產業專業媒體", cls: "b-low" },
   B: { label: "B 主流", title: "B 級：主流媒體", cls: "b-mute" },
-  C: { label: "C 轉載", title: "C 級：聚合轉載、投資部落格、新聞稿或自動生成內容，請審慎引用", cls: "b-high" }
+  C: { label: "C 轉載／未登錄", title: "C 級：聚合轉載、投資部落格、新聞稿、自動生成內容，或尚未登錄查核的來源，請審慎引用", cls: "b-high" }
 };
 function tierBadge(t) { const x = TIER[t] || TIER.B; return `<span class="badge ${x.cls}" title="${x.title}">${x.label}</span>`; }
 function credBadge(ev) {
@@ -821,12 +860,14 @@ function normalizeData(raw) {
     id: str(t.id), score: num(t.score, 0), reasons: arr(t.reasons).map(x => str(x)),
     summary: str(t.summary), summaryComplete: !!t.summaryComplete, summarySource: str(t.summarySource),
     storySize: num(t.storySize, 1), otherSources: arr(t.otherSources).map(x => str(x)),
+    titleZh: str(t.titleZh), summaryZh: str(t.summaryZh), implication: str(t.implication), aggCount: num(t.aggCount, 0),
     related: arr(t.related).map(r => ({ id: str(r?.id), title: str(r?.title), source: str(r?.source), url: str(r?.url) }))
   }));
   const normItem = t => ({
     id: str(t.id), score: num(t.score, 0), reasons: arr(t.reasons).map(x => str(x)),
     summary: str(t.summary), summaryComplete: !!t.summaryComplete, summarySource: str(t.summarySource),
-    storySize: num(t.storySize, 1), otherSources: arr(t.otherSources).map(x => str(x)), related: []
+    storySize: num(t.storySize, 1), otherSources: arr(t.otherSources).map(x => str(x)), related: [],
+    titleZh: str(t.titleZh), summaryZh: str(t.summaryZh), implication: str(t.implication), aggCount: num(t.aggCount, 0)
   });
   const sectorTop = {};
   Object.entries(raw.meta?.sectorTop && typeof raw.meta.sectorTop === "object" ? raw.meta.sectorTop : {}).forEach(([sec, list]) => {
@@ -1149,33 +1190,24 @@ function refreshFeedSectorOptions() {
 
 function renderTop10() {
   const box = document.getElementById("top10-list");
+  const quick = document.getElementById("quick-top-list");
   const list = appData.meta.top10 || [];
   const byId = new Map(appData.articles.map(a => [a.id, a]));
   if (!list.length) {
-    box.innerHTML = `<li class="px-5 py-8 text-center text-[15px] text-[#64748B]">${noData() ? "尚無資料" : "目前資料尚未產生十大要聞，將於下次更新時產生。"}</li>`;
+    const msg = `<li class="px-5 py-8 text-center text-[15px] text-[#64748B]">${noData() ? "尚無資料" : "目前資料尚未產生十大要聞，將於下次更新時產生。"}</li>`;
+    box.innerHTML = msg; quick.innerHTML = msg;
     return;
   }
-  box.innerHTML = list.map((t, i) => {
+  box.innerHTML = list.map((t, i) => { const a = byId.get(t.id); return a ? newsItemHTML(t, a, i + 1, false) : ""; }).join("");
+  // 總覽速覽：只列標題，詳細內容在「十大要聞」
+  quick.innerHTML = list.slice(0, 6).map((t, i) => {
     const a = byId.get(t.id);
     if (!a) return "";
-    const link = safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="link whitespace-nowrap">閱讀原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 inline -mt-0.5"></i></a>` : "";
-    return `<li class="px-5 py-4 grid grid-cols-[2.25rem_1fr] gap-x-3">
-      <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[15px] font-bold tnum ${i < 3 ? "bg-[#FEF2F2] text-[#B91C1C]" : "bg-[#F1F5F9] text-[#475569]"}">${i + 1}</div>
-      <div class="min-w-0">
-        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-          ${newBadge(t.id)}${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span><span class="tag">${esc(a.sector)}</span>
-          <span class="text-[13px] text-[#64748B] tnum">${esc(fmtTime(a))}・${esc(a.source)}</span>
-          <span class="ml-auto text-[12px] text-[#94A3B8] tnum" title="重要性與急迫性綜合評分">評分 ${t.score}</span>
-        </div>
-        <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${esc(a.title)}</a></h3>
-        <p class="mt-2 text-[15px] text-[#334155] leading-relaxed">${esc(t.summary)}${t.summaryComplete ? "" : ` <span class="text-[13px] text-[#64748B]">（摘要未完，完整內容請見原文）</span>`} ${link}
-          ${t.summarySource ? `<span class="block text-[12px] text-[#94A3B8] mt-1">摘要取自同一事件之 ${esc(t.summarySource)} 報導</span>` : ""}</p>
-        <div class="mt-2 flex flex-wrap items-center gap-1.5">${t.reasons.map(r => `<span class="tag !bg-[#FFF7ED] !text-[#9A3412]">${esc(r)}</span>`).join("")}</div>
-        ${t.otherSources.length ? `<div class="mt-1.5 text-[13px] text-[#64748B]">同一事件另見：${esc(t.otherSources.join("、"))}</div>` : ""}
-        ${t.related.length ? `<details class="mt-1.5 text-[14px]"><summary class="cursor-pointer select-none text-[#1D4ED8] font-medium">同主題其他重要報導 ${t.related.length} 則</summary>
-          <ul class="mt-1.5 space-y-1 list-disc pl-5">${t.related.map(r => `<li><a ${linkAttrs(r.url)} class="hover:text-[#1D4ED8]">${esc(r.title)}</a> <span class="text-[12px] text-[#94A3B8]">${esc(r.source)}</span></li>`).join("")}</ul></details>` : ""}
-      </div>
-    </li>`;
+    return `<li><button data-action="nav" data-view="top10" class="w-full text-left px-5 py-3 grid grid-cols-[1.75rem_1fr] gap-x-2.5 hover:bg-[#F8FAFC]">
+      <span class="w-7 h-7 rounded-md flex items-center justify-center text-[13px] font-bold tnum ${i < 3 ? "bg-[#FEF2F2] text-[#B91C1C]" : "bg-[#F1F5F9] text-[#475569]"}">${i + 1}</span>
+      <span class="min-w-0"><span class="block text-[15px] font-medium text-[#0F172A] leading-snug clamp-2">${esc(t.titleZh || a.title)}</span>
+        <span class="block mt-0.5 text-[13px] text-[#64748B]">${newBadge(t.id)}${esc(a.sector)}・${esc(a.source)}・${esc(fmtTime(a))}</span></span>
+    </button></li>`;
   }).join("");
 }
 let sectorTab = null;
@@ -1188,25 +1220,39 @@ function listIds() {
 function isNewOnList(id) { return hadSeenBefore && !seenAtLoad.has(id); }
 function saveSeenLists() { const ids = listIds(); if (ids.length) store.set(LS.seenLists, { ids, at: new Date().toISOString() }); }
 const newBadge = id => isNewOnList(id) ? `<span class="badge b-crit pulse" title="上次瀏覽後新進入榜單">新進榜</span>` : "";
+/* 要聞卡片：先呈現研判所需（中文標題、摘要、對台意涵），來源佐證與評分依據收在「原文與佐證」 */
 function newsItemHTML(t, a, rankLabel, compact) {
-  const link = safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="link whitespace-nowrap">閱讀原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 inline -mt-0.5"></i></a>` : "";
-  const inTop = (appData.meta.top10 || []).some(x => x.id === t.id);
+  const inTop = compact && (appData.meta.top10 || []).some(x => x.id === t.id);
+  const zhTitle = t.titleZh && t.titleZh !== a.title;
+  const zhSum = t.summaryZh && t.summaryZh !== t.summary;
+  const partial = t.summaryComplete ? "" : `<span class="text-[13px] text-[#64748B]">（摘要未完，詳見原文）</span>`;
+  const srcLink = safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="link whitespace-nowrap">原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5 inline -mt-0.5"></i></a>` : "";
+  const corroboration = [
+    t.otherSources.length ? `另有 ${t.otherSources.length} 家 A／B 級媒體報導：${esc(t.otherSources.join("、"))}` : "目前僅此一家 A／B 級媒體報導",
+    t.aggCount ? `轉載或未登錄來源 ${t.aggCount} 則（不計入佐證）` : ""
+  ].filter(Boolean).join("；");
   return `<li class="px-5 py-4 grid grid-cols-[2.25rem_1fr] gap-x-3">
     <div class="w-9 h-9 rounded-lg flex items-center justify-center text-[15px] font-bold tnum ${rankLabel <= 3 && !compact ? "bg-[#FEF2F2] text-[#B91C1C]" : "bg-[#F1F5F9] text-[#475569]"}">${rankLabel}</div>
     <div class="min-w-0">
       <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
-        ${newBadge(t.id)}${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span>${compact ? "" : `<span class="tag">${esc(a.sector)}</span>`}
-        ${compact && inTop ? `<span class="badge b-crit" title="同時列入十大重要緊急情資">十大要聞</span>` : ""}
-        <span class="text-[13px] text-[#64748B] tnum">${esc(fmtTime(a))}・${esc(a.source)}</span>
-        <span class="ml-auto text-[12px] text-[#94A3B8] tnum" title="重要性與急迫性綜合評分">評分 ${t.score}</span>
+        ${newBadge(t.id)}${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${compact ? "" : `<span class="tag">${esc(a.sector)}</span>`}${inTop ? `<span class="badge b-crit">十大要聞</span>` : ""}
+        <span class="text-[13px] text-[#64748B] tnum">${esc(a.source)}・${esc(fmtTime(a))}</span> ${srcLink}
       </div>
-      <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${esc(a.title)}</a></h3>
-      <p class="mt-2 text-[15px] text-[#334155] leading-relaxed">${esc(t.summary)}${t.summaryComplete ? "" : ` <span class="text-[13px] text-[#64748B]">（摘要未完，完整內容請見原文）</span>`} ${link}
-        ${t.summarySource ? `<span class="block text-[12px] text-[#94A3B8] mt-1">摘要取自同一事件之 ${esc(t.summarySource)} 報導</span>` : ""}</p>
-      <div class="mt-2 flex flex-wrap items-center gap-1.5">${t.reasons.map(r => `<span class="tag !bg-[#FFF7ED] !text-[#9A3412]">${esc(r)}</span>`).join("")}</div>
-      ${t.otherSources.length ? `<div class="mt-1.5 text-[13px] text-[#64748B]">同一事件另見：${esc(t.otherSources.join("、"))}</div>` : ""}
-      ${t.related && t.related.length ? `<details class="mt-1.5 text-[14px]"><summary class="cursor-pointer select-none text-[#1D4ED8] font-medium">同主題其他重要報導 ${t.related.length} 則</summary>
-        <ul class="mt-1.5 space-y-1 list-disc pl-5">${t.related.map(r => `<li><a ${linkAttrs(r.url)} class="hover:text-[#1D4ED8]">${esc(r.title)}</a> <span class="text-[12px] text-[#94A3B8]">${esc(r.source)}</span></li>`).join("")}</ul></details>` : ""}
+      <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${esc(zhTitle ? t.titleZh : a.title)}</a></h3>
+      <p class="mt-1.5 text-[15px] text-[#334155] leading-relaxed">${esc(zhSum ? t.summaryZh : t.summary)} ${partial}</p>
+      ${t.implication ? `<div class="mt-2.5 pl-3 border-l-[3px] border-[#1D4ED8] text-[14px] text-[#1E3A8A] leading-relaxed"><span class="font-semibold">對台意涵</span>　${esc(t.implication)}</div>` : ""}
+      <details class="mt-2 text-[14px]">
+        <summary class="cursor-pointer select-none text-[#64748B] hover:text-[#1D4ED8]">原文與佐證</summary>
+        <div class="mt-2 inset p-3 space-y-2 text-[#475569]">
+          ${zhTitle ? `<div><span class="text-[#94A3B8]">原文標題</span>　${esc(a.title)}</div>` : ""}
+          ${zhSum ? `<div><span class="text-[#94A3B8]">原文摘要</span>　${esc(t.summary)}</div>` : ""}
+          ${t.summarySource ? `<div><span class="text-[#94A3B8]">摘要來源</span>　同一事件之 ${esc(t.summarySource)} 報導</div>` : ""}
+          <div class="flex flex-wrap items-center gap-1.5"><span class="text-[#94A3B8]">來源</span>${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span></div>
+          <div><span class="text-[#94A3B8]">佐證</span>　${corroboration}</div>
+          <div class="flex flex-wrap items-center gap-1.5"><span class="text-[#94A3B8]">評分 ${t.score}</span>${t.reasons.map(r => `<span class="tag">${esc(r)}</span>`).join("")}<button data-action="nav" data-view="criteria" class="link text-[13px]">評分方式</button></div>
+          ${t.related && t.related.length ? `<div><div class="text-[#94A3B8] mb-1">同主題其他重要報導</div><ul class="space-y-1 list-disc pl-5">${t.related.map(r => `<li><a ${linkAttrs(r.url)} class="hover:text-[#1D4ED8]">${esc(r.title)}</a> <span class="text-[12px] text-[#94A3B8]">${esc(r.source)}</span></li>`).join("")}</ul></div>` : ""}
+        </div>
+      </details>
     </div>
   </li>`;
 }
@@ -1252,6 +1298,7 @@ function refreshAllViews() {
   renderFeedView();
   renderKeywordsView();
   renderPlaybookView();
+  renderCriteria();
   renderAlertSurfaces();
   updateSidebarCounts();
   renderKwSync();
@@ -1357,7 +1404,7 @@ function updateSidebarCounts() {
 /* ==================================================================
  * 9. 導覽
  * ================================================================== */
-const PAGE_TITLES = { overview: "總覽與即時預警", compare: "內外輿情對照", feed: "全產業情資檢索", keywords: "追蹤關鍵字設定", playbook: "預警因應與簡報" };
+const PAGE_TITLES = { overview: "總覽與即時預警", top10: "十大要聞", sectors: "各產業要聞", compare: "內外輿情對照", feed: "全產業情資檢索", keywords: "追蹤關鍵字設定", playbook: "預警因應與簡報", criteria: "評分與風險標準" };
 
 function switchView(viewName, pushHash = true) {
   if (!PAGE_TITLES[viewName]) viewName = "overview";
@@ -1368,7 +1415,7 @@ function switchView(viewName, pushHash = true) {
   document.title = `${PAGE_TITLES[viewName]}｜產業輿情研析與預警平台`;
   document.querySelectorAll(".nav-btn").forEach(btn => { btn.classList.remove("active"); btn.removeAttribute("aria-current"); });
   const activeBtn = document.getElementById(`nav-${viewName}`);
-  activeBtn.classList.add("active"); activeBtn.setAttribute("aria-current", "page");
+  if (activeBtn) { activeBtn.classList.add("active"); activeBtn.setAttribute("aria-current", "page"); }
   if (pushHash && location.hash !== `#${viewName}`) history.replaceState(null, "", `#${viewName}`);
   if (viewName === "overview") setTimeout(() => { heatChartInstance?.resize(); scatterChartInstance?.resize(); }, 50);
   toggleMobileSidebar(false);
@@ -1623,6 +1670,7 @@ function representativeArticle(ev) {
 
 function renderOverviewEventsTable() {
   const tbody = document.getElementById("overview-events-tbody");
+  if (!tbody) return;
   const st = getPlaybookState();
   const evs = sortedEvents();
   if (!evs.length) { tbody.innerHTML = `<tr><td colspan="8" class="!py-10 text-center text-[#64748B]">${noData() ? "尚無資料" : "目前無議題：每個啟用中的追蹤關鍵字會自動成為一個監測議題"}</td></tr>`; return; }
@@ -1693,11 +1741,11 @@ function renderAlertsBoard() {
   const acks = getAcks();
   const showAcked = document.getElementById("show-acked").checked;
   const all = alertsCache.filter(a => showAcked || !acks.has(a.id));
-  const list = alertsExpanded ? all : all.slice(0, 8);
+  const list = alertsExpanded ? all : all.slice(0, 6);
   const unread = alertsCache.filter(a => !acks.has(a.id));
   document.getElementById("alert-live-dot").className = `dot ${unread.some(a => a.sev === "critical") ? "bg-red-600 pulse" : unread.length ? "bg-amber-500" : "bg-emerald-500"}`;
   document.getElementById("alerts-board").innerHTML = list.length
-    ? list.map(a => alertRowHTML(a, acks)).join("") + (all.length > 8 ? `<div class="py-3 text-center border-t border-[#F1F5F9]"><button data-action="toggle-alerts-all" class="btn btn-sm">${alertsExpanded ? "只顯示前 8 則" : `顯示全部 ${all.length} 則預警`}</button></div>` : "")
+    ? list.map(a => alertRowHTML(a, acks)).join("") + (all.length > 6 ? `<div class="py-3 text-center border-t border-[#F1F5F9]"><button data-action="toggle-alerts-all" class="btn btn-sm">${alertsExpanded ? "只顯示前 6 則" : `顯示全部 ${all.length} 則預警`}</button></div>` : "")
     : noData() ? `<div class="px-5 py-8 text-center text-[15px] text-[#64748B]">尚無資料，無法判讀預警</div>` : `<div class="px-5 py-8 text-center text-[15px] text-[#64748B] flex flex-col items-center gap-2"><i data-lucide="shield-check" class="w-6 h-6 text-emerald-500"></i>目前沒有未讀預警${alertsCache.length ? `（${alertsCache.length} 則已讀，可勾選「顯示已讀」檢視）` : ""}</div>`;
   const navCount = document.getElementById("nav-alert-count");
   navCount.textContent = unread.length; navCount.classList.toggle("hidden", !unread.length);
@@ -1852,7 +1900,8 @@ function jumpToFeedWithKeyword(kwId) {
 }
 function resetFeedFilters(shouldRender = true) {
   ["feed-search"].forEach(id => document.getElementById(id).value = "");
-  ["feed-sector", "feed-region", "feed-stance", "feed-risk", "feed-period", "feed-tier"].forEach(id => document.getElementById(id).value = "ALL");
+  ["feed-sector", "feed-region", "feed-stance", "feed-risk", "feed-period"].forEach(id => document.getElementById(id).value = "ALL");
+  document.getElementById("feed-tier").value = "AB";
   document.getElementById("feed-merge").checked = true;
   document.getElementById("feed-sort").value = "date";
   activeFeedKeywordId = null;
@@ -1938,8 +1987,9 @@ function renderFeedView() {
     return rep.id === a.id;
   }) : filtered;
 
-  document.getElementById("feed-count").textContent = merge && shownList.length !== filtered.length ? `${shownList.length} 個事件（${filtered.length}` : filtered.length;
-  if (merge && shownList.length !== filtered.length) document.getElementById("feed-count").textContent += " 則報導）";
+  const merged = merge && shownList.length !== filtered.length;
+  document.getElementById("feed-count").textContent = merged ? shownList.length : filtered.length;
+  document.getElementById("feed-count-unit").textContent = merged ? ` 個事件（${filtered.length} 則報導）` : " 則情資";
   const sig = JSON.stringify([q, sector, region, stance, risk, period, sort, activeFeedKeywordId, tierF, merge]);
   if (sig !== feedSig) { feedSig = sig; feedLimit = FEED_PAGE; }
   const total = shownList.length;
@@ -1947,7 +1997,7 @@ function renderFeedView() {
     + (appData.meta.articlesFull && fullState !== "done" ? `（目前為近 ${appData.meta.articlesFull.coreHours} 小時資料，完整 7 日${fullState === "error" ? "載入失敗" : "載入中…"}）` : "");
   const container = document.getElementById("feed-results");
   if (!filtered.length) {
-    container.innerHTML = `<div class="lg:col-span-2 card p-12 text-center text-[#64748B]"><p class="text-[15px]">查無符合條件的情資，請調整篩選條件。</p><button data-action="reset-feed" class="btn btn-sm mt-3">重設篩選</button></div>`;
+    container.innerHTML = `<div class="p-12 text-center text-[#64748B]"><p class="text-[15px]">查無符合條件的情資，請調整篩選條件。</p><button data-action="reset-feed" class="btn btn-sm mt-3">重設篩選</button></div>`;
     return;
   }
   container.innerHTML = shownList.slice(0, feedLimit).map(a => {
@@ -1957,32 +2007,28 @@ function renderFeedView() {
     const isNew = newArticleIds.has(a.id);
     const isToday = ageHours(a) <= 24;
     const st = STANCE[a.stance] || STANCE.neutral;
+    const extra = [
+      a.summary && a.summary.length > 120 ? `<p class="text-[14px] text-[#334155] leading-relaxed">${highlight(a.summary, qRaw)}${a.sumState === "partial" ? `<span class="text-[13px] text-[#64748B]">（摘要未完，詳見原文）</span>` : ""}</p>` : "",
+      articlePlaybookHTML(a).replace('class="inset mb-3 group"', 'class="inset group"').replace('mb-3">', '">'),
+      kws.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[13px] text-[#94A3B8]">追蹤議題</span>${kws.map(k => `<button data-action="feed-kw" data-id="${esc(k.id)}" class="badge b-med hover:!bg-[#DBEAFE]"># ${esc(k.name)}</button>`).join("")}</div>` : "",
+      `<div class="flex flex-wrap items-center gap-1.5 text-[13px]"><span class="text-[#94A3B8]">來源</span>${tierBadge(a.tier)}<span class="tag">${REGION[a.region].label}</span><span class="${st.color}">${st.label}</span></div>`,
+      others.length ? `<div><div class="text-[13px] text-[#94A3B8] mb-1">同一事件其他 ${others.length} 則報導</div><ul class="space-y-1">${others.map(o => `<li class="flex flex-wrap items-center gap-1.5 text-[14px]">${tierBadge(o.tier)}<a ${linkAttrs(o.url)} class="hover:text-[#1D4ED8]">${esc(o.source)}：${esc(o.title)}</a><span class="text-[12px] text-[#94A3B8] tnum">${esc(fmtTime(o))}</span></li>`).join("")}</ul></div>` : ""
+    ].filter(Boolean).join("");
     return `
-      <article class="card card-hover p-5 flex flex-col justify-between ${hl ? "!border-[#1D4ED8] ring-1 ring-[#1D4ED8]/20" : ""}">
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}<span class="tag">${esc(a.sector)}</span>
-              <span class="tag ${a.region === "social" ? "!bg-[#FFFBEB] !text-[#B45309]" : a.region === "china" ? "!bg-[#FEF2F2] !text-[#991B1B]" : ""}">${REGION[a.region].label}</span>${tierBadge(a.tier)}
-              ${isNew ? `<span class="badge b-crit">新進</span>` : isToday ? `<span class="badge b-med">近 24 小時</span>` : ""}
-            </div>
-            <span class="text-[13px] text-[#64748B] tnum" title="發布時間（台北）">${esc(fmtTime(a))}</span>
-          </div>
-          <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug mb-2.5"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${highlight(a.title, qRaw)}</a></h3>
-          ${summaryBlockHTML(a, qRaw)}
-          ${articlePlaybookHTML(a)}
-          ${kws.length ? `<div class="flex flex-wrap items-center gap-1.5 mb-3">${kws.map(k => `<button data-action="feed-kw" data-id="${esc(k.id)}" class="badge b-med hover:!bg-[#DBEAFE]"># ${esc(k.name)}</button>`).join("")}</div>` : ""}
-          ${others.length ? `<details class="mb-3 text-[14px]">
-            <summary class="cursor-pointer select-none text-[#1D4ED8] font-medium">另有 ${others.length} 家媒體報導同一事件</summary>
-            <ul class="mt-2 space-y-1.5">${others.map(o => `<li class="flex flex-wrap items-center gap-1.5">${tierBadge(o.tier)}<span class="tag">${REGION[o.region].label}</span><a ${linkAttrs(o.url)} class="hover:text-[#1D4ED8]">${esc(o.source)}：${esc(o.title)}</a><span class="text-[12px] text-[#94A3B8] tnum">${esc(fmtTime(o))}</span></li>`).join("")}</ul>
-          </details>` : ""}
+      <article class="px-5 py-4 ${hl ? "bg-[#EFF6FF]" : ""}">
+        <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+          ${riskBadge(a.riskLevel)}${a.official ? `<span class="badge b-crit">官方公告</span>` : ""}${isNew ? `<span class="badge b-crit">新進</span>` : ""}
+          <span class="text-[13px] text-[#64748B] tnum">${esc(a.sector)}・${esc(a.source)}・${esc(fmtTime(a))}</span>
+          ${a.region === "social" ? `<span class="tag !bg-[#FFFBEB] !text-[#B45309]">未查證</span>` : a.tier === "C" ? `<span class="tag !bg-[#FFFBEB] !text-[#B45309]">轉載／未登錄</span>` : ""}
         </div>
-        <div class="flex items-center justify-between pt-3 border-t border-[#F1F5F9] text-[14px]">
-          <div class="flex items-center gap-3"><span class="font-medium text-[#334155]">${esc(a.source)}</span><span class="${st.color} font-medium">${st.label}</span></div>
-          ${safeUrl(a.url) ? `<a ${linkAttrs(a.url)} class="inline-flex items-center gap-1 link">檢視原文<i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i></a>` : `<span class="text-[#94A3B8]">無有效連結</span>`}
-        </div>
+        <h3 class="text-[16px] font-semibold text-[#0F172A] leading-snug"><a ${linkAttrs(a.url)} class="hover:text-[#1D4ED8]">${highlight(a.title, qRaw)}</a></h3>
+        ${a.summary ? `<p class="mt-1 text-[14px] text-[#475569] leading-relaxed clamp-2">${highlight(a.summary, qRaw)}</p>` : ""}
+        <details class="mt-1.5 text-[14px]">
+          <summary class="cursor-pointer select-none text-[#64748B] hover:text-[#1D4ED8]">詳細${others.length ? `・另有 ${others.length} 則同事件報導` : ""}</summary>
+          <div class="mt-2 inset p-3 space-y-2.5">${extra}</div>
+        </details>
       </article>`;
-  }).join("") + (total > feedLimit ? `<div class="lg:col-span-2 text-center py-2"><button data-action="feed-more" class="btn">再顯示 ${Math.min(FEED_PAGE, total - feedLimit)} 則（尚有 ${total - feedLimit} 則）</button></div>` : "");
+  }).join("") + (total > feedLimit ? `<div class="text-center py-3"><button data-action="feed-more" class="btn">再顯示 ${Math.min(FEED_PAGE, total - feedLimit)} 則（尚有 ${total - feedLimit} 則）</button></div>` : "");
   icons();
 }
 
@@ -2037,7 +2083,7 @@ function renderKeywordsView() {
         </td>
         <td class="min-w-[200px]">
           <button data-action="kw-jump" data-id="${esc(kw.id)}" class="font-semibold text-[#0F172A] hover:text-[#1D4ED8] text-left text-[15px]">${esc(kw.name)}</button>
-          ${kw.aliases.length ? `<div class="text-[13px] text-[#64748B] mt-0.5">別名：${esc(kw.aliases.join("、"))}</div>` : ""}
+          ${kw.aliases.length ? `<div class="text-[13px] text-[#64748B] mt-0.5 clamp-1" title="${esc(kw.aliases.join("、"))}">別名：${esc(kw.aliases.join("、"))}</div>` : ""}
         </td>
         <td class="whitespace-nowrap"><div class="text-[13px] text-[#64748B] mb-1">${esc(kw.group || "未分組")}</div><span class="tag">${esc(kw.sector)}</span></td>
         <td class="text-center whitespace-nowrap tnum">
@@ -2169,13 +2215,15 @@ const debouncedNoteSave = debounce((id, value, el) => {
   if (tip) tip.textContent = `已自動儲存 ${fmtTPE(new Date(s.updatedAt)).slice(11)}`;
 }, 400);
 
+let pbSelected = null;
+function pbStatusCls(s) { return s === "待研判" ? "b-high" : s === "已結案" ? "b-mute" : s === "已啟動因應" ? "b-low" : "b-med"; }
 function renderPlaybookView() {
   const state = getPlaybookState();
   const evs = sortedEvents();
   const counts = Object.fromEntries(STATUSES.map(s => [s, 0]));
   evs.forEach(e => counts[state[e.id]?.status || "待研判"]++);
   document.getElementById("playbook-summary").innerHTML = STATUSES.map(s =>
-    `<span class="badge ${s === "待研判" ? "b-high" : s === "已結案" ? "b-mute" : s === "已啟動因應" ? "b-low" : "b-med"} !py-1">${s} <b class="tnum">${counts[s]}</b></span>`).join("") +
+    `<span class="badge ${pbStatusCls(s)} !py-1">${s} <b class="tnum">${counts[s]}</b></span>`).join("") +
     `<button data-action="open-export" class="btn btn-primary ml-1"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>產出研析簡報</button>`;
 
   const fSel = document.getElementById("pb-filter"), gSel = document.getElementById("pb-group");
@@ -2183,61 +2231,211 @@ function renderPlaybookView() {
   const curG = gSel.value;
   gSel.innerHTML = `<option value="ALL">全部分組</option>` + groupsList.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
   gSel.value = groupsList.includes(curG) ? curG : "ALL";
-  const shown = evs.filter(ev => {
+  const pass = ev => {
     if (gSel.value !== "ALL" && groupOf(ev) !== gSel.value) return false;
     const stt = state[ev.id]?.status || "待研判";
     if (fSel.value === "action") return ev.emerging || ev.riskLevel === "critical" || ev.riskLevel === "high" || stt === "已啟動因應" || stt === "持續監控";
     if (fSel.value === "active") return hasArticles(ev);
     return true;
-  });
-  document.getElementById("pb-count").textContent = `顯示 ${shown.length} / ${evs.length} 項；每項皆附早期預警指標與因應對策`;
+  };
+  // 從其他頁面指定的議題不在目前篩選內時，自動放寬為全部議題
+  if (pbSelected && !evs.filter(pass).some(e => e.id === pbSelected) && evs.some(e => e.id === pbSelected)) { fSel.value = "all"; gSel.value = "ALL"; }
+  const shown = evs.filter(pass);
+  if (!shown.some(e => e.id === pbSelected)) pbSelected = shown[0]?.id || null;
+  document.getElementById("pb-count").textContent = `${shown.length} / ${evs.length} 項議題`;
+
   document.getElementById("playbook-list").innerHTML = shown.length ? shown.map(ev => {
-    const saved = state[ev.id] || { status: "待研判", note: "" };
-    const pbSrc = { analyst: ["分析師研判", "b-low"], mixed: ["分析師＋系統建議", "b-med"], auto: ["系統依議題類型建議", "b-mute"] }[ev.playbook.source] || ["分析師研判", "b-low"];
-    const m = eventMetrics(ev);
-    return `
-      <div id="pb-${esc(ev.id)}" data-pb-card class="card p-5 space-y-4 scroll-mt-24">
-        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-3 border-b border-[#F1F5F9]">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              ${riskBadge(ev.riskLevel)}${credBadge(ev)}${ev.emerging ? `<span class="badge b-crit">新興議題</span>` : ""}<span class="tag">${esc(ev.sector)}</span>
-              <span class="badge ${m.cross.cls}">${m.cross.text}</span>${issueChips(ev.playbook.issues.map(i => i.key))}
-              <span class="text-[14px] text-[#64748B] tnum">目前 ${m.cur ?? "—"}・72H 峰值 ${m.peak ?? "—"}・門檻 ${m.th}</span>
-            </div>
-            <h3 class="text-[17px] font-semibold text-[#0F172A] leading-snug">${esc(ev.title)}</h3>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <label class="text-[14px] text-[#64748B]" for="pb-status-${esc(ev.id)}">處理狀態</label>
-            <select id="pb-status-${esc(ev.id)}" data-pb-status="${esc(ev.id)}" class="field !w-auto !h-8 !text-[14px]">
-              ${STATUSES.map(s => `<option value="${s}" ${saved.status === s ? "selected" : ""}>${s}</option>`).join("")}
-            </select>
-          </div>
+    const stt = state[ev.id]?.status || "待研判";
+    const sel = ev.id === pbSelected;
+    return `<li><button data-action="pb-select" data-id="${esc(ev.id)}" aria-current="${sel}" class="w-full text-left px-4 py-3 border-l-[3px] ${sel ? "bg-[#EFF6FF] border-[#1D4ED8]" : "border-transparent hover:bg-[#F8FAFC]"}">
+      <div class="flex items-center gap-1.5 mb-1">${riskBadge(ev.riskLevel)}${ev.emerging ? `<span class="badge b-crit">新興</span>` : ""}<span class="text-[13px] text-[#64748B]">${esc(ev.sector)}</span><span class="ml-auto badge ${pbStatusCls(stt)}">${esc(stt)}</span></div>
+      <div class="text-[15px] font-medium text-[#0F172A] leading-snug clamp-2">${esc(ev.title)}</div>
+    </button></li>`;
+  }).join("") : `<li class="p-10 text-center text-[15px] text-[#64748B]">${evs.length ? "此篩選條件下沒有議題，可切換「顯示範圍」" : "目前無議題資料"}</li>`;
+
+  const ev = shown.find(e => e.id === pbSelected);
+  const box = document.getElementById("playbook-detail");
+  if (!ev) { box.innerHTML = ""; icons(); return; }
+  const saved = state[ev.id] || { status: "待研判", note: "" };
+  const pbSrc = { analyst: ["分析師研判", "b-low"], mixed: ["分析師＋系統建議", "b-med"], auto: ["系統依議題類型建議", "b-mute"] }[ev.playbook.source] || ["分析師研判", "b-low"];
+  const m = eventMetrics(ev);
+  box.innerHTML = `
+    <div id="pb-${esc(ev.id)}" data-pb-card class="card p-5 space-y-4">
+      <div class="pb-3 border-b border-[#F1F5F9]">
+        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+          ${riskBadge(ev.riskLevel)}${credBadge(ev)}${ev.emerging ? `<span class="badge b-crit">新興議題</span>` : ""}<span class="tag">${esc(ev.sector)}</span><span class="badge ${m.cross.cls}">${m.cross.text}</span>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="inset p-3.5">
-            <div class="flex items-center justify-between gap-2 mb-2"><span class="text-[14px] font-semibold text-[#0F172A]">早期預警觀察指標</span><span class="badge ${pbSrc[1]}">${pbSrc[0]}</span></div>
-            ${ev.playbook.triggers.length ? `<ul class="space-y-1.5 text-[14px] text-[#475569] list-disc pl-4">${ev.playbook.triggers.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : `<div class="text-[14px] text-[#94A3B8]">尚未設定</div>`}
-          </div>
-          <div class="inset p-3.5">
-            <div class="text-[14px] font-semibold text-[#0F172A] mb-2">建議因應對策</div>
-            <div class="space-y-2">
-              ${ev.playbook.actions.length ? ev.playbook.actions.map(a => `
-                <div class="grid grid-cols-[auto_1fr] gap-x-2 text-[14px]">
-                  <span class="badge b-med !rounded">${esc(a.phase)}</span>
-                  <span class="text-[#334155]"><span class="text-[#64748B]">［${esc(a.owner)}］</span>${esc(a.task)}</span>
-                </div>`).join("") : `<div class="text-[14px] text-[#94A3B8]">尚未設定</div>`}
-            </div>
-          </div>
+        <h3 class="text-[18px] font-semibold text-[#0F172A] leading-snug">${esc(ev.title)}</h3>
+        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#64748B] tnum">
+          <span>熱度 ${m.cur ?? "—"}／門檻 ${m.th}</span><span>72H 峰值 ${m.peak ?? "—"}</span><span>聲量增速 ${signed(ev.velocity)}</span>
+          <button data-action="select-event" data-id="${esc(ev.id)}" data-goto="compare" class="link">內外對照</button>
+          <button data-action="pb-forecast" data-id="${esc(ev.id)}" class="link">熱度預估</button>
         </div>
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-[14px] font-medium text-[#475569]" for="pb-note-${esc(ev.id)}">內部研判備註（自動儲存，並納入簡報）</label>
-            <span data-pb-saved class="text-[13px] text-[#94A3B8] tnum">${saved.updatedAt ? `最後更新 ${fmtTPE(new Date(saved.updatedAt))}` : ""}</span>
-          </div>
-          <textarea id="pb-note-${esc(ev.id)}" rows="2" data-pb-note="${esc(ev.id)}" placeholder="研判意見、受影響單位、後續追蹤事項…" class="field !text-[14px]">${esc(saved.note || "")}</textarea>
+      </div>
+      <div class="flex items-center gap-2">
+        <label class="text-[14px] text-[#64748B]" for="pb-status-${esc(ev.id)}">處理狀態</label>
+        <select id="pb-status-${esc(ev.id)}" data-pb-status="${esc(ev.id)}" class="field !w-auto !h-8 !text-[14px]">
+          ${STATUSES.map(s => `<option value="${s}" ${saved.status === s ? "selected" : ""}>${s}</option>`).join("")}
+        </select>
+      </div>
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-2"><span class="text-[15px] font-semibold text-[#0F172A]">早期預警觀察指標</span><span class="badge ${pbSrc[1]}">${pbSrc[0]}</span></div>
+        ${ev.playbook.triggers.length ? `<ul class="space-y-1.5 text-[14px] text-[#475569] list-disc pl-5">${ev.playbook.triggers.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : `<div class="text-[14px] text-[#94A3B8]">尚未設定</div>`}
+      </div>
+      <div>
+        <div class="text-[15px] font-semibold text-[#0F172A] mb-2">建議因應對策</div>
+        <div class="space-y-2">
+          ${ev.playbook.actions.length ? ev.playbook.actions.map(a => `
+            <div class="grid grid-cols-[auto_1fr] gap-x-2 text-[14px]">
+              <span class="badge b-med !rounded">${esc(a.phase)}</span>
+              <span class="text-[#334155]"><span class="text-[#64748B]">［${esc(a.owner)}］</span>${esc(a.task)}</span>
+            </div>`).join("") : `<div class="text-[14px] text-[#94A3B8]">尚未設定</div>`}
         </div>
-      </div>`;
-  }).join("") : `<div class="card p-10 text-center text-[15px] text-[#64748B]">${evs.length ? "此篩選條件下沒有議題，可切換「顯示範圍」" : "目前無議題資料"}</div>`;
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-[15px] font-semibold text-[#0F172A]" for="pb-note-${esc(ev.id)}">內部研判備註</label>
+          <span data-pb-saved class="text-[13px] text-[#94A3B8] tnum">${saved.updatedAt ? `最後更新 ${fmtTPE(new Date(saved.updatedAt))}` : ""}</span>
+        </div>
+        <textarea id="pb-note-${esc(ev.id)}" rows="3" data-pb-note="${esc(ev.id)}" placeholder="研判意見、受影響單位、後續追蹤事項…" class="field !text-[14px]">${esc(saved.note || "")}</textarea>
+      </div>
+    </div>`;
+  icons();
+}
+
+/* ==================================================================
+ * 評分與風險標準說明頁、網站導覽
+ * ================================================================== */
+const CRITERIA = [
+  { id: "c-update", title: "資料更新與時間範圍", body: `
+    <ul>
+      <li>每日台灣時間 <b>07:00</b> 與 <b>16:00</b> 各更新一次；資料保留 14 日，網頁呈現近 7 日。</li>
+      <li>「近 24 小時」一律以該次資料更新時間往前推算，不以日曆日計算（例：07:00 更新時，即前一日 07:00 至當日 07:00）。</li>
+      <li>資料狀態超過 17 小時未更新標示「注意」，超過 20 小時（錯過一次更新）標示「逾時」。</li>
+    </ul>` },
+  { id: "c-tier", title: "來源可信度分級", body: `
+    <table class="tbl"><thead><tr><th>等級</th><th>定義</th><th class="text-right">熱度權重</th></tr></thead><tbody>
+      <tr><td>${tierBadge("A")}</td><td>政府機關與官方公告、通訊社、權威財經及產業專業媒體（如中央社、經濟日報、工商時報、Reuters、Bloomberg、Nikkei、DIGITIMES）</td><td class="text-right tnum">1.0</td></tr>
+      <tr><td>${tierBadge("B")}</td><td>經登錄的主流媒體與專業媒體</td><td class="text-right tnum">0.8</td></tr>
+      <tr><td>${tierBadge("C")}</td><td>聚合轉載平台、投資部落格、新聞稿、自動生成內容、加密貨幣與交易平台，以及<b>尚未登錄查核的來源</b></td><td class="text-right tnum">0.35</td></tr>
+    </tbody></table>
+    <p>C 級來源不計入「交叉佐證」與「報導家數」，也不得成為十大要聞與各產業要聞的代表報導或摘要來源。社群自媒體另標示「未查證」。</p>` },
+  { id: "c-article-risk", title: "單則報導的風險等級", body: `
+    <p>依標題與摘要用詞判定（規則式初判，請以原文為準）：</p>
+    <table class="tbl"><thead><tr><th>等級</th><th>判定條件</th></tr></thead><tbody>
+      <tr><td>${riskBadge("critical")}</td><td>出現重大衝擊用詞，如出口管制、禁令、制裁、實體清單、斷鏈、停工、停產、爆炸、大火、召回、倒閉、破產</td></tr>
+      <tr><td>${riskBadge("high")}</td><td>出現警示用詞，如關稅、調查、裁員、漲價、缺料、延遲、罰款、衰退、虧損、下修、警告</td></tr>
+      <tr><td>${riskBadge("medium")}</td><td>未出現上述用詞，且立場非偏多</td></tr>
+      <tr><td>${riskBadge("low")}</td><td>未出現上述用詞，且立場偏多／正向</td></tr>
+    </tbody></table>` },
+  { id: "c-score", title: "重要性評分（十大要聞與各產業要聞排序）", body: `
+    <p>每則報導的評分約為 0–100，由下列項目加總：</p>
+    <table class="tbl"><thead><tr><th>項目</th><th>計分方式</th><th class="text-right">最高</th></tr></thead><tbody>
+      <tr><td>風險等級</td><td>高風險 40、警戒 28、觀察 12、一般動態 4</td><td class="text-right tnum">40</td></tr>
+      <tr><td>來源可信度</td><td>A 級 15、B 級 8、C 級 0</td><td class="text-right tnum">15</td></tr>
+      <tr><td>官方公告</td><td>政府機關公告加 12</td><td class="text-right tnum">12</td></tr>
+      <tr><td>時效</td><td>20 × e<sup>−發布後小時數／18</sup>（剛發布 20 分、18 小時後約 7 分）</td><td class="text-right tnum">20</td></tr>
+      <tr><td>報導廣度</td><td>同一事件 A／B 級不同來源數 n ≥ 2 時，加 4 × log<sub>2</sub>n</td><td class="text-right tnum">12</td></tr>
+      <tr><td>議題影響</td><td>命中追蹤議題：該議題產業影響值 × 0.12；未命中但屬出口管制、關稅、地緣政治、供應鏈、資安、法規類：加 5</td><td class="text-right tnum">12</td></tr>
+      <tr><td>社群自媒體</td><td>扣 15</td><td class="text-right tnum">−15</td></tr>
+    </tbody></table>` },
+  { id: "c-top10", title: "十大要聞選取規則", body: `
+    <ol>
+      <li>取近 48 小時報導（不足 10 則時放寬至 72 小時），依重要性評分排序。</li>
+      <li>同一事件只列一則；同一主題最多兩則，其餘列為該則的「同主題其他重要報導」。</li>
+      <li>代表報導須為 A／B 級來源，摘要也只取 A／B 級來源。</li>
+      <li>須與台灣相關：內容提及台灣、兩岸、台廠，或我國政府機關、研究機構，或為官方公告；A 級來源命中追蹤議題者例外。</li>
+      <li>外文要聞以機器翻譯呈現中文標題與摘要，原文見每則的「原文與佐證」。</li>
+    </ol>` },
+  { id: "c-sector", title: "各產業要聞選取規則", body: `
+    <ol>
+      <li>取近 24 小時、重要性評分達 50 分的報導，每產業最多 5 則；未達門檻不補足，當日無則不列。</li>
+      <li>須命中追蹤議題、為官方公告，或為 A 級來源之高風險／警戒報導。</li>
+      <li>代表報導須為 A／B 級來源；同一事件一則、同一主題最多兩則。</li>
+    </ol>` },
+  { id: "c-implication", title: "對台意涵", body: `
+    <p>依報導所屬議題類型（出口管制、關稅、供應鏈、能源、資安、法規、地緣政治、技術、市場、總經、政策機會）產生研判方向，並列出報導提及的台灣企業。此為系統自動研判，供幕僚初步判斷，仍須人工確認。</p>` },
+  { id: "c-heat", title: "議題熱度指數與門檻", body: `
+    <ul>
+      <li>每個追蹤關鍵字自動成為一個監測議題；新興議題見下方說明。</li>
+      <li><b>熱度指數</b>（0–100）＝ 100 ×（1 − e<sup>−加權篇數／尺度</sup>）。加權篇數依來源可信度權重計算；尺度預設 10，議題有 4 日以上基準資料時，取「預設值」與「近 7 日日均加權篇數 × 1.4」較大者，避免常態高聲量議題永遠滿格。</li>
+      <li><b>警戒門檻</b>預設 70，可於追蹤關鍵字設定個別調整。</li>
+      <li><b>聲量增速</b> ＝（近 3 日篇數 − 前 3 日篇數）÷ max（前 3 日篇數, 5）× 100%，上下限 ±300%。</li>
+      <li><b>72 小時預估</b>：以近 4 日熱度的線性趨勢，按每日 0.75 的阻尼外推；預估區間為 ±（1.28 × 殘差標準差 × √天數 ＋ 4）。</li>
+    </ul>` },
+  { id: "c-event-risk", title: "議題風險等級", body: `
+    <p>「快速升溫」指近 3 日至少 6 則且聲量增速 ≥ 60%；「高風險報導占比」指近 3 日報導中高風險等級的比例。</p>
+    <table class="tbl"><thead><tr><th>等級</th><th>判定條件（符合任一）</th></tr></thead><tbody>
+      <tr><td>${riskBadge("critical")}</td><td>熱度已達門檻，且（高風險報導占比 ≥ 40%、有官方公告，或快速升溫且占比 ≥ 20%）</td></tr>
+      <tr><td>${riskBadge("high")}</td><td>熱度已達門檻；72 小時預估峰值達門檻；有官方公告；或快速升溫且占比 ≥ 20%</td></tr>
+      <tr><td>${riskBadge("medium")}</td><td>熱度達門檻的一半；快速升溫；或高風險報導占比 ≥ 30%</td></tr>
+      <tr><td>${riskBadge("low")}</td><td>以上皆不符合</td></tr>
+    </tbody></table>
+    <p>交叉佐證可信度為「低」時，高風險降為警戒、警戒降為觀察，並標示「待查證」。分析師可於研判設定中覆寫風險等級。</p>` },
+  { id: "c-cred", title: "交叉佐證可信度（議題）", body: `
+    <table class="tbl"><thead><tr><th>可信度</th><th>近 3 日條件</th></tr></thead><tbody>
+      <tr><td>高</td><td>至少 1 家 A 級來源，且 A／B 級不同來源合計 ≥ 3 家</td></tr>
+      <tr><td>中</td><td>有 A 級來源，或 A／B 級不同來源 ≥ 2 家</td></tr>
+      <tr><td>低</td><td>僅單一 A／B 級來源，或只有 C 級來源</td></tr>
+    </tbody></table>` },
+  { id: "c-stage", title: "議題階段", body: `
+    <table class="tbl"><thead><tr><th>階段</th><th>條件（依序判定）</th></tr></thead><tbody>
+      <tr><td>高檔盤整</td><td>熱度已達門檻，且聲量增速在 ±25% 以內</td></tr>
+      <tr><td>快速升溫</td><td>近 3 日至少 6 則且聲量增速 ≥ 60%</td></tr>
+      <tr><td>持續升溫</td><td>聲量增速 ≥ 20% 且近 3 日至少 3 則</td></tr>
+      <tr><td>降溫</td><td>聲量增速 ≤ −30% 且前 3 日至少 5 則</td></tr>
+      <tr><td>低度觀察／持平</td><td>熱度低於門檻一半為低度觀察，其餘為持平</td></tr>
+    </tbody></table>` },
+  { id: "c-alert", title: "即時預警觸發條件", body: `
+    <table class="tbl"><thead><tr><th>對象</th><th>條件</th><th>等級</th></tr></thead><tbody>
+      <tr><td>議題</td><td>議題風險等級為高風險</td><td>緊急</td></tr>
+      <tr><td>議題</td><td>熱度已破門檻；或預估 24 小時內破門檻</td><td>警戒</td></tr>
+      <tr><td>議題</td><td>預估 48–72 小時內破門檻；內外觀點分歧 ≥ 65；兩岸敘事落差 ≥ 65</td><td>注意</td></tr>
+      <tr><td>追蹤關鍵字</td><td>近 24 小時命中篇數達門檻，且為近 6 日日均的 1.5 倍以上（達門檻 2 倍為警戒）；已有議題預警者不重複發出</td><td>注意／警戒</td></tr>
+      <tr><td>報導</td><td>本次更新新進的高風險或警戒報導</td><td>緊急／警戒</td></tr>
+    </tbody></table>` },
+  { id: "c-gap", title: "內外觀點分歧與兩岸敘事落差", body: `
+    <p>各來源類型的立場分數 ＝ 近 3 日報導立場（偏多 +1、中性 0、偏空 −1）依可信度權重加權平均，範圍 −1 至 +1。</p>
+    <ul>
+      <li><b>內外觀點分歧</b> ＝ | 國際外媒分數 − 台灣媒體分數 | × 50（0–100）。</li>
+      <li><b>兩岸敘事落差</b> ＝ | 陸港媒體分數 − 台灣媒體分數 | × 50（0–100）。</li>
+    </ul>` },
+  { id: "c-matrix", title: "議題風險評估矩陣", body: `
+    <ul>
+      <li>橫軸為聲量增速（%），縱軸為產業影響（0–100，於追蹤關鍵字設定；新興議題預設 70）。</li>
+      <li>分界為聲量增速 40%、產業影響 70：右上「立即因應」、左上「潛在擴散」、右下「例行追蹤」、左下「長尾觀察」。</li>
+    </ul>` },
+  { id: "c-emerging", title: "新興議題", body: `
+    <p>近 3 日未命中任何追蹤詞、但屬高風險或警戒的報導（不含社群自媒體），依「產業 × 議題類型」聚集；須至少 2 家 A／B 級來源、3 則以上（一般監測類需 6 則），最多列 6 個，並以代表性報導命名。建議評估是否納入追蹤關鍵字。</p>` }
+];
+function renderCriteria() {
+  document.getElementById("criteria-toc").innerHTML = `<div class="eyebrow px-2 pb-1.5">目錄</div>` + CRITERIA.map(c =>
+    `<a href="#criteria" data-action="criteria-jump" data-anchor="${c.id}" class="block px-2 py-1.5 rounded-md text-[#475569] hover:bg-[#F1F5F9] hover:text-[#1D4ED8]">${c.title}</a>`).join("");
+  document.getElementById("criteria-body").innerHTML = CRITERIA.map(c => `
+    <section id="${c.id}" class="card p-5 scroll-mt-24 criteria-sec">
+      <h2 class="card-title mb-3">${c.title}</h2>
+      <div class="text-[15px] text-[#334155] leading-relaxed space-y-3">${c.body}</div>
+    </section>`).join("");
+}
+const SITEMAP = [
+  { view: "overview", icon: "layout-dashboard", title: "總覽與即時預警", desc: "現在最需要注意什麼", items: [["關鍵指標", ""], ["即時預警判讀", ""], ["今日要聞速覽", ""], ["議題風險評估矩陣", ""], ["72 小時議題熱度預估", "forecast-card"]] },
+  { view: "top10", icon: "flame", title: "十大要聞", desc: "最重要、最急迫的 10 則情資與對台意涵", items: [] },
+  { view: "sectors", icon: "layers", title: "各產業要聞", desc: "各產業近 24 小時的重點新聞", items: [] },
+  { view: "compare", icon: "columns-3", title: "內外輿情對照", desc: "同一議題在國際、台灣、陸港與社群的報導角度", items: [] },
+  { view: "feed", icon: "search", title: "全產業情資檢索", desc: "依期間、產業、來源與議題查找所有報導", items: [] },
+  { view: "keywords", icon: "bookmark-check", title: "追蹤關鍵字設定", desc: "管理監測議題、別名、預警門檻與產業影響", items: [] },
+  { view: "playbook", icon: "file-check-2", title: "預警因應與簡報", desc: "逐一議題的預警指標、因應對策、處理狀態與研判備註，並產出簡報", items: [] },
+  { view: "criteria", icon: "scale", title: "評分與風險標準", desc: "所有評分、風險等級與預警條件的判定方式", items: CRITERIA.map(c => [c.title, c.id]) }
+];
+function renderSitemap() {
+  document.getElementById("sitemap-body").innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${SITEMAP.map(g => `
+    <div class="inset p-3.5 ${g.view === "criteria" ? "sm:col-span-2" : ""}">
+      <button data-action="sitemap-nav" data-view="${g.view}" class="flex items-center gap-2 text-[16px] font-semibold text-[#0F172A] hover:text-[#1D4ED8]"><i data-lucide="${g.icon}" class="w-4 h-4"></i>${g.title}</button>
+      <p class="mt-1 text-[14px] text-[#64748B]">${g.desc}</p>
+      ${g.items.length ? `<div class="mt-2 flex flex-wrap gap-1.5">${g.items.map(([t, anchor]) => anchor
+        ? `<button data-action="sitemap-nav" data-view="${g.view}" data-anchor="${anchor}" class="tag hover:!text-[#1D4ED8]">${t}</button>`
+        : `<span class="tag">${t}</span>`).join("")}</div>` : ""}
+    </div>`).join("")}</div>`;
   icons();
 }
 
@@ -2269,8 +2467,9 @@ function generateMarkdownBriefing() {
   if (!t10.length) md += `本期尚無。\n`;
   t10.forEach((t, i) => {
     const a = byIdMd.get(t.id); if (!a) return;
-    md += `${i + 1}. **【${RISK[a.riskLevel].label}】${mdLink(a.title, a.url)}**（${mdText(a.source)}・${a.tier} 級・${mdText(fmtTime(a))}）\n`;
-    md += `   - 摘要：${mdText(t.summary)}${t.summaryComplete ? "" : "（摘要未完，詳見原文）"}${t.summarySource ? `（取自 ${mdText(t.summarySource)}）` : ""}\n`;
+    md += `${i + 1}. **【${RISK[a.riskLevel].label}】${mdLink(t.titleZh || a.title, a.url)}**（${mdText(a.source)}・${a.tier} 級・${mdText(fmtTime(a))}）\n`;
+    md += `   - 摘要：${mdText(t.summaryZh || t.summary)}${t.summaryComplete ? "" : "（摘要未完，詳見原文）"}${t.summarySource ? `（取自 ${mdText(t.summarySource)}）` : ""}\n`;
+    if (t.implication) md += `   - 對台意涵（自動研判）：${mdText(t.implication)}\n`;
     md += `   - 列入理由：${t.reasons.map(mdText).join("、")}\n`;
   });
   const stMd = appData.meta.sectorTop || {};
@@ -2282,7 +2481,7 @@ function generateMarkdownBriefing() {
     md += `### ${mdText(k)}（${stMd[k].length} 則）\n\n`;
     stMd[k].forEach((t, i) => {
       const a = byIdMd.get(t.id); if (!a) return;
-      md += `${i + 1}. **${mdLink(a.title, a.url)}**（${mdText(a.source)}・${a.tier} 級・${mdText(fmtTime(a))}）\n   - ${mdText(t.summary)}${t.summaryComplete ? "" : "（摘要未完，詳見原文）"}\n`;
+      md += `${i + 1}. **${mdLink(t.titleZh || a.title, a.url)}**（${mdText(a.source)}・${a.tier} 級・${mdText(fmtTime(a))}）\n   - ${mdText(t.summaryZh || t.summary)}${t.summaryComplete ? "" : "（摘要未完，詳見原文）"}\n`;
     });
     md += `\n`;
   });
@@ -2402,7 +2601,7 @@ const ACTIONS = {
   "alert-ack": el => ackAlerts([el.dataset.id]),
   "alert-open": el => openAlertTarget(el.dataset.kind, el.dataset.ref),
   "select-event": el => { selectEvent(el.dataset.id); if (el.dataset.goto) switchView(el.dataset.goto); else document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "center" }); },
-  "goto-playbook": el => { switchView("playbook"); setTimeout(() => document.getElementById(`pb-${el.dataset.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); },
+  "goto-playbook": el => { pbSelected = el.dataset.id; switchView("playbook"); renderPlaybookView(); },
   "feed-kw": el => toggleFeedKeywordFilter(el.dataset.id),
   "reset-feed": () => resetFeedFilters(),
   "kw-new": () => openKeywordModal(),
@@ -2425,8 +2624,13 @@ const ACTIONS = {
   "kpi-compare": () => { const ev = [...appData.events].sort((a, b) => b.narrativeGapScore - a.narrativeGapScore)[0]; if (ev) selectEvent(ev.id); switchView("compare"); },
   "kpi-keywords": () => switchView("keywords"),
   "sector-tab": el => { sectorTab = el.dataset.sector; renderSectorTop(); },
-  "goto-sector-top": () => { switchView("overview"); setTimeout(() => document.getElementById("sector-top-card").scrollIntoView({ behavior: "smooth", block: "start" }), 80); },
-  "goto-top10": () => { switchView("overview"); setTimeout(() => document.getElementById("top10-card").scrollIntoView({ behavior: "smooth", block: "start" }), 80); },
+  "goto-sector-top": () => switchView("sectors"),
+  "goto-top10": () => switchView("top10"),
+  "open-sitemap": () => { renderSitemap(); openModal("sitemap-modal"); },
+  "sitemap-nav": el => { closeModal(); switchView(el.dataset.view); if (el.dataset.anchor) setTimeout(() => document.getElementById(el.dataset.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); },
+  "pb-forecast": el => { selectEvent(el.dataset.id); switchView("overview"); setTimeout(() => document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "start" }), 80); },
+  "criteria-jump": (el, e) => { e?.preventDefault?.(); document.getElementById(el.dataset.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  "pb-select": el => { pbSelected = el.dataset.id; renderPlaybookView(); if (window.innerWidth < 1024) document.getElementById("playbook-detail").scrollIntoView({ behavior: "smooth", block: "start" }); },
   "top10-feed": () => { resetFeedFilters(false); document.getElementById("feed-sort").value = "priority"; document.getElementById("feed-period").value = "3"; renderFeedKeywordPills(); renderFeedView(); switchView("feed"); }
 };
 
