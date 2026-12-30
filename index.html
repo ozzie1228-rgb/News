@@ -258,6 +258,23 @@
         </div>
         </div>
 
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div class="xl:col-span-7 card overflow-hidden" id="changes-card">
+            <div class="px-5 py-4 border-b flex items-center justify-between gap-3">
+              <h2 class="card-title flex items-center gap-2"><i data-lucide="git-compare" class="w-4 h-4 text-[#1D4ED8]"></i>與上次更新相比</h2>
+              <span id="changes-since" class="text-[13px] text-[#64748B] tnum"></span>
+            </div>
+            <div id="changes-body" class="p-5"></div>
+          </div>
+          <div class="xl:col-span-5 card overflow-hidden" id="calendar-card">
+            <div class="px-5 py-4 border-b flex items-center justify-between gap-3">
+              <h2 class="card-title flex items-center gap-2"><i data-lucide="calendar-days" class="w-4 h-4 text-[#1D4ED8]"></i>近期已知事件</h2>
+              <button data-action="toggle-calendar" id="calendar-toggle" class="link text-[14px] shrink-0"></button>
+            </div>
+            <ul id="calendar-list" class="divide-y divide-[#F1F5F9]"></ul>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
           <div class="xl:col-span-12 card p-5 flex flex-col">
             <div class="mb-4">
@@ -292,7 +309,7 @@
               </div>
             </div>
             <div class="relative h-[290px] w-full flex-1"><canvas id="heatForecastChart" aria-label="72 小時熱度預估"></canvas></div>
-            <p class="mt-3 text-[13px] text-[#94A3B8]">熱度指數依每日報導篇數換算（0–100）；72H 預估為近 4 日趨勢之阻尼外推，區間依波動擴張。屬統計推估，請搭配原文研判。</p>
+            <p id="forecast-skill" class="mt-3 text-[13px] text-[#64748B]"></p>
           </div>
         </div>
 
@@ -540,7 +557,8 @@
       </div>
       <div class="px-5 py-4 border-t flex items-center justify-end gap-2 bg-[#F8FAFC]">
         <button data-action="copy-md" class="btn"><i data-lucide="copy" class="w-3.5 h-3.5 text-[#1D4ED8]"></i>複製內容</button>
-        <button data-action="download-md" class="btn btn-primary"><i data-lucide="download" class="w-3.5 h-3.5"></i>下載 .md</button>
+        <button data-action="download-md" class="btn"><i data-lucide="download" class="w-3.5 h-3.5"></i>下載 .md</button>
+        <button data-action="download-doc" class="btn btn-primary"><i data-lucide="file-down" class="w-3.5 h-3.5"></i>下載 Word</button>
       </div>
     </div>
   </div>
@@ -830,7 +848,17 @@ function normalizeData(raw) {
     },
     group: str(e?.group),
     emerging: !!e?.emerging,
-    keywordId: str(e?.keywordId)
+    keywordId: str(e?.keywordId),
+    titleOrig: str(e?.titleOrig),
+    impactBase: num(e?.impactBase, num(e?.impactScore, 50)),
+    impactWhy: arr(e?.impactWhy).map(x => str(x)),
+    exposure: arr(e?.exposure).map(x => ({ name: str(x?.name), code: str(x?.code), n: num(x?.n, 0), chg: Number.isFinite(Number(x?.chg)) && x?.chg !== undefined && x?.chg !== null ? Number(x.chg) : null })),
+    elements: {
+      countries: arr(e?.elements?.countries).map(x => str(x)),
+      dates: arr(e?.elements?.dates).map(d => ({ text: str(d?.text), date: str(d?.date), source: str(d?.source), url: str(d?.url), title: str(d?.title) })),
+      official: arr(e?.elements?.official).map(d => ({ title: str(d?.title), source: str(d?.source), url: str(d?.url), date: str(d?.date) }))
+    },
+    market: e?.market && typeof e.market === "object" ? { avg: num(e.market.avg, 0), n: num(e.market.n, 0), text: str(e.market.text) } : null
   }));
 
   const seen = new Set();
@@ -878,7 +906,11 @@ function normalizeData(raw) {
   const af = raw.meta?.articlesFull;
   return { meta: { lastSync: raw.meta?.lastSync ?? null, sourceNote: str(raw.meta?.sourceNote), sourceStatus: arr(raw.meta?.sourceStatus), top10, sectorTop,
     articlesFull: af && typeof af === "object" && /^[\w.-]+\.json$/.test(String(af.url || "")) ? { url: String(af.url), count: num(af.count, 0), coreHours: num(af.coreHours, 48) } : null,
-    sectorTopRule: { perSector: num(rule.perSector, 5), windowHours: num(rule.windowHours, 24), minScore: num(rule.minScore, 50) } }, issueTypes, events, articles };
+    sectorTopRule: { perSector: num(rule.perSector, 5), windowHours: num(rule.windowHours, 24), minScore: num(rule.minScore, 50) },
+    changes: raw.meta?.changes && typeof raw.meta.changes === "object" ? raw.meta.changes : null,
+    forecastSkill: raw.meta?.forecastSkill && typeof raw.meta.forecastSkill === "object" ? raw.meta.forecastSkill : null,
+    calendar: arr(raw.meta?.calendar).filter(c => /^\d{4}-\d{2}-\d{2}$/.test(String(c?.date || ""))).map(c => ({ date: str(c.date), title: str(c.title), category: str(c.category), source: str(c.source), url: str(c.url), origin: str(c.origin), eventId: str(c.eventId) })),
+    marketSources: arr(raw.meta?.marketSources).map(x => str(x)) }, issueTypes, events, articles };
 }
 
 function normalizeKeywords(list) {
@@ -1293,6 +1325,9 @@ function refreshAllViews() {
   renderOverviewEventsTable();
   renderTop10();
   renderSectorTop();
+  renderChanges();
+  renderCalendar();
+  renderForecastSkill();
   renderCompareView(selectedEventId);
   renderFeedKeywordPills();
   renderFeedView();
@@ -1704,6 +1739,51 @@ function renderOverviewEventsTable() {
       </tr>`;
   }).join("") + (evs.length > limit ? `<tr><td colspan="8" class="text-center !py-3"><button data-action="toggle-overview-all" class="btn btn-sm">${overviewShowAll ? "只顯示前 15 項" : `顯示全部 ${evs.length} 項議題`}</button></td></tr>` : "");
   icons();
+}
+
+/* ---------- 與上次更新相比、近期已知事件、預估驗證 ---------- */
+let calendarExpanded = false;
+function renderChanges() {
+  const c = appData.meta.changes;
+  const body = document.getElementById("changes-body");
+  const since = document.getElementById("changes-since");
+  if (!c) { since.textContent = ""; body.innerHTML = `<div class="text-[15px] text-[#64748B]">${noData() ? "尚無資料" : "下次更新後即可比較變化。"}</div>`; return; }
+  since.textContent = c.since ? `上次更新 ${fmtTPE(new Date(c.since)).slice(5)}` : "";
+  const evLink = (x, extra = "") => `<li><button data-action="goto-playbook" data-id="${esc(x.id)}" class="text-left hover:text-[#1D4ED8]">${esc(x.title)}</button>${extra}</li>`;
+  const block = (title, cls, items) => items.length ? `<div><div class="text-[14px] font-semibold ${cls} mb-1.5">${title}<span class="tnum ml-1">${items.length}</span></div><ul class="space-y-1 text-[14px] text-[#334155] list-disc pl-5">${items.join("")}</ul></div>` : "";
+  const html = [
+    block("風險升級", "text-[#B91C1C]", (c.riskUp || []).map(x => evLink(x, ` <span class="text-[13px] text-[#64748B]">${RISK[x.from]?.label || ""} → ${RISK[x.to]?.label || ""}</span>`))),
+    block("熱度新突破門檻", "text-[#B45309]", (c.crossed || []).map(x => evLink(x, ` <span class="text-[13px] text-[#64748B] tnum">熱度 ${x.heat}／門檻 ${x.th}</span>`))),
+    block("新進十大要聞", "text-[#0F172A]", (c.newTop || []).map(x => `<li><button data-action="nav" data-view="top10" class="text-left hover:text-[#1D4ED8]">${esc(x.title)}</button></li>`)),
+    block("新出現的新興議題", "text-[#0F172A]", (c.newEmerging || []).map(x => evLink(x))),
+    block("風險降級", "text-[#047857]", (c.riskDown || []).map(x => evLink(x, ` <span class="text-[13px] text-[#64748B]">${RISK[x.from]?.label || ""} → ${RISK[x.to]?.label || ""}</span>`)))
+  ].filter(Boolean);
+  body.innerHTML = html.length ? `<div class="space-y-4">${html.join("")}</div>` : `<div class="text-[15px] text-[#64748B]">與上次更新相比，議題風險與十大要聞沒有變化。</div>`;
+}
+function renderCalendar() {
+  const list = (appData.meta.calendar || []).filter(c => c.date >= ymdTPE(new Date()));
+  const box = document.getElementById("calendar-list");
+  const tog = document.getElementById("calendar-toggle");
+  const shown = calendarExpanded ? list : list.slice(0, 6);
+  tog.textContent = list.length > 6 ? (calendarExpanded ? "收合" : `全部 ${list.length} 項`) : "";
+  if (!list.length) { box.innerHTML = `<li class="px-5 py-6 text-[15px] text-[#64748B]">${noData() ? "尚無資料" : "近 120 日沒有已登錄的事件。"}</li>`; return; }
+  const today = ymdTPE(new Date());
+  box.innerHTML = shown.map(c => {
+    const days = Math.round((new Date(c.date + "T00:00:00+08:00") - new Date(today + "T00:00:00+08:00")) / 86400000);
+    const when = days === 0 ? "今天" : days === 1 ? "明天" : `${days} 天後`;
+    return `<li class="px-5 py-3 grid grid-cols-[4.5rem_1fr] gap-x-3">
+      <div class="tnum"><div class="text-[15px] font-semibold text-[#0F172A]">${esc(c.date.slice(5).replace("-", "/"))}</div><div class="text-[12px] ${days <= 7 ? "text-[#B91C1C] font-medium" : "text-[#94A3B8]"}">${when}</div></div>
+      <div class="min-w-0"><a ${linkAttrs(c.url)} class="text-[15px] text-[#0F172A] leading-snug hover:text-[#1D4ED8] clamp-2">${esc(c.title)}</a>
+        <div class="text-[12px] text-[#94A3B8] mt-0.5">${esc(c.category)}・${esc(c.source)}${c.origin === "news" ? "・自新聞擷取，請以官方公告為準" : ""}</div></div>
+    </li>`;
+  }).join("");
+}
+function renderForecastSkill() {
+  const k = appData.meta.forecastSkill;
+  const el = document.getElementById("forecast-skill");
+  el.innerHTML = k
+    ? `預估驗證（近 ${k.days} 日、${k.n} 次 24 小時預估）：平均誤差 <b class="tnum text-[#0F172A]">${k.mae}</b> 點，誤差 10 點以內占 <b class="tnum text-[#0F172A]">${k.within10}%</b>${k.crossPrecision != null ? `；預估破門檻的命中率 <b class="tnum text-[#0F172A]">${k.crossPrecision}%</b>` : ""}${k.crossRecall != null ? `、實際破門檻被提前預估的比例 <b class="tnum text-[#0F172A]">${k.crossRecall}%</b>` : ""}`
+    : "預估驗證累積中：每次更新會比對 24 小時前的預估與實際熱度。";
 }
 
 /* ---------- Alerts (board + bell) ---------- */
@@ -2215,6 +2295,17 @@ const debouncedNoteSave = debounce((id, value, el) => {
   if (tip) tip.textContent = `已自動儲存 ${fmtTPE(new Date(s.updatedAt)).slice(11)}`;
 }, 400);
 
+function pbContextHTML(ev) {
+  const el = ev.elements || { countries: [], dates: [], official: [] };
+  const rows = [];
+  rows.push(`<div class="flex flex-wrap items-center gap-1.5"><span class="text-[#94A3B8] w-[5.5rem] shrink-0">產業影響</span><b class="tnum text-[#0F172A]">${ev.impactScore}</b>${ev.impactWhy.length ? `<span class="text-[13px] text-[#64748B]">（基準 ${ev.impactBase}；${esc(ev.impactWhy.join("、"))}）</span>` : `<span class="text-[13px] text-[#64748B]">（基準值，無調整）</span>`}</div>`);
+  if (ev.exposure.length) rows.push(`<div class="flex flex-wrap items-center gap-1.5"><span class="text-[#94A3B8] w-[5.5rem] shrink-0">台廠曝險</span>${ev.exposure.map(x => `<span class="tag">${esc(x.name)} ${esc(x.code)}<span class="text-[#94A3B8] ml-1">${x.n} 則</span>${x.chg != null ? `<span class="ml-1 tnum ${x.chg < 0 ? "text-[#047857]" : x.chg > 0 ? "text-[#B91C1C]" : "text-[#64748B]"}">${x.chg > 0 ? "+" : ""}${x.chg}%</span>` : ""}</span>`).join("")}</div>`);
+  if (ev.market) rows.push(`<div class="flex flex-wrap items-center gap-1.5"><span class="text-[#94A3B8] w-[5.5rem] shrink-0">市場驗證</span><span>${esc(ev.market.text)}</span></div>`);
+  if (el.countries.length) rows.push(`<div class="flex flex-wrap items-center gap-1.5"><span class="text-[#94A3B8] w-[5.5rem] shrink-0">涉及地區</span>${el.countries.map(x => `<span class="tag">${esc(x)}</span>`).join("")}</div>`);
+  if (el.dates.length) rows.push(`<div class="flex gap-1.5"><span class="text-[#94A3B8] w-[5.5rem] shrink-0">時程</span><ul class="space-y-0.5">${el.dates.map(d => `<li><b class="tnum">${esc(d.date)}</b>　<a ${linkAttrs(d.url)} class="hover:text-[#1D4ED8]">${esc(d.text)}</a> <span class="text-[12px] text-[#94A3B8]">${esc(d.source)}</span></li>`).join("")}</ul></div>`);
+  if (el.official.length) rows.push(`<div class="flex gap-1.5"><span class="text-[#94A3B8] w-[5.5rem] shrink-0">官方文件</span><ul class="space-y-0.5">${el.official.map(d => `<li><a ${linkAttrs(d.url)} class="hover:text-[#1D4ED8]">${esc(d.title)}</a> <span class="text-[12px] text-[#94A3B8]">${esc(d.source)}・${esc(d.date)}</span></li>`).join("")}</ul></div>`);
+  return `<div><div class="text-[15px] font-semibold text-[#0F172A] mb-2">事件要素（自動擷取）</div><div class="inset p-3 space-y-2 text-[14px] text-[#334155]">${rows.join("")}</div></div>`;
+}
 let pbSelected = null;
 function pbStatusCls(s) { return s === "待研判" ? "b-high" : s === "已結案" ? "b-mute" : s === "已啟動因應" ? "b-low" : "b-med"; }
 function renderPlaybookView() {
@@ -2272,6 +2363,7 @@ function renderPlaybookView() {
           <button data-action="pb-forecast" data-id="${esc(ev.id)}" class="link">熱度預估</button>
         </div>
       </div>
+      ${pbContextHTML(ev)}
       <div class="flex items-center gap-2">
         <label class="text-[14px] text-[#64748B]" for="pb-status-${esc(ev.id)}">處理狀態</label>
         <select id="pb-status-${esc(ev.id)}" data-pb-status="${esc(ev.id)}" class="field !w-auto !h-8 !text-[14px]">
@@ -2319,7 +2411,13 @@ const CRITERIA = [
       <tr><td>${tierBadge("B")}</td><td>經登錄的主流媒體與專業媒體</td><td class="text-right tnum">0.8</td></tr>
       <tr><td>${tierBadge("C")}</td><td>聚合轉載平台、投資部落格、新聞稿、自動生成內容、加密貨幣與交易平台，以及<b>尚未登錄查核的來源</b></td><td class="text-right tnum">0.35</td></tr>
     </tbody></table>
-    <p>C 級來源不計入「交叉佐證」與「報導家數」，也不得成為十大要聞與各產業要聞的代表報導或摘要來源。社群自媒體另標示「未查證」。</p>` },
+    <p>C 級來源不計入「交叉佐證」與「報導家數」，也不得成為十大要聞與各產業要聞的代表報導或摘要來源。社群自媒體另標示「未查證」。</p>
+    <p><b>官方第一手來源</b>：美國聯邦公報（BIS、USTR、ITA），以及經濟部、國際貿易署、行政院、中國商務部、歐盟執委會貿易總署、日本經濟產業省、美國 BIS 與 USTR 網站發布的內容，一律視為 A 級官方公告。</p>` },
+  { id: "c-dedupe", title: "同一事件歸併", body: `
+    <ul>
+      <li>標題用字相近（三字詞重疊比例高）的報導歸為同一事件。</li>
+      <li>標題寫法不同時，再比對特徵詞（英文專有名詞、帶單位的數字，如「MyData」「45萬」）：共用 2 個以上罕見特徵詞，或共用 1 個且中文用詞重疊 20% 以上，視為同一事件，十大要聞與各產業要聞只列一則，其餘併入「另有 N 家媒體報導」。</li>
+    </ul>` },
   { id: "c-article-risk", title: "單則報導的風險等級", body: `
     <p>依標題與摘要用詞判定（規則式初判，請以原文為準）：</p>
     <table class="tbl"><thead><tr><th>等級</th><th>判定條件</th></tr></thead><tbody>
@@ -2355,6 +2453,21 @@ const CRITERIA = [
     </ol>` },
   { id: "c-implication", title: "對台意涵", body: `
     <p>依報導所屬議題類型（出口管制、關稅、供應鏈、能源、資安、法規、地緣政治、技術、市場、總經、政策機會）產生研判方向，並列出報導提及的台灣企業。此為系統自動研判，供幕僚初步判斷，仍須人工確認。</p>` },
+  { id: "c-elements", title: "事件要素、台廠曝險與市場驗證", body: `
+    <ul>
+      <li><b>事件要素</b>（自動擷取自近 3 日報導）：涉及國家／地區、時程（含「生效、實施、起、截止、到期」等字樣且尚未過去的日期，僅取 A／B 級或官方來源）、官方文件。</li>
+      <li><b>台廠曝險</b>：比對 65 家台灣重點企業（含股票代號與中英文名稱），列出近 3 日報導中被提及的企業與則數。</li>
+      <li><b>市場驗證</b>：取證交所與櫃買中心開放資料的前一交易日收盤漲跌。相關個股平均跌幅 ≥ 2% 視為市場已同步反應；議題屬高風險或警戒、但平均跌幅不到 1% 時，提示「輿情升溫但股價未同步走弱，宜確認是否為媒體放大」。</li>
+      <li>有事件要素時，因應對策第一項會自動加上「確認本案要素並評估對台影響」，並帶入上述國家、台廠、時程與官方文件。</li>
+    </ul>` },
+  { id: "c-impact", title: "產業影響（動態調整）", body: `
+    <p>以追蹤關鍵字設定的產業影響為基準（新興議題 70），再依近 3 日報導調整，結果限制在 0–100：</p>
+    <table class="tbl"><thead><tr><th>條件</th><th class="text-right">調整</th></tr></thead><tbody>
+      <tr><td>有官方公告</td><td class="text-right tnum">+10</td></tr>
+      <tr><td>提及台廠的則數 ≥ 報導數 30%（10% 以上為 +5）</td><td class="text-right tnum">+10／+5</td></tr>
+      <tr><td>高風險報導占比 ≥ 40%</td><td class="text-right tnum">+5</td></tr>
+      <tr><td>交叉佐證可信度為「低」</td><td class="text-right tnum">−10</td></tr>
+    </tbody></table>` },
   { id: "c-heat", title: "議題熱度指數與門檻", body: `
     <ul>
       <li>每個追蹤關鍵字自動成為一個監測議題；新興議題見下方說明。</li>
@@ -2362,6 +2475,13 @@ const CRITERIA = [
       <li><b>警戒門檻</b>預設 70，可於追蹤關鍵字設定個別調整。</li>
       <li><b>聲量增速</b> ＝（近 3 日篇數 − 前 3 日篇數）÷ max（前 3 日篇數, 5）× 100%，上下限 ±300%。</li>
       <li><b>72 小時預估</b>：以近 4 日熱度的線性趨勢，按每日 0.75 的阻尼外推；預估區間為 ±（1.28 × 殘差標準差 × √天數 ＋ 4）。</li>
+    </ul>` },
+  { id: "c-verify", title: "預估驗證", body: `
+    <p>每次更新記錄各議題的 24 小時預估，於 18–30 小時後的更新時與實際熱度比對，累積近 14 日結果，顯示在熱度預估圖下方：</p>
+    <ul>
+      <li><b>平均誤差</b>：| 預估 − 實際 | 的平均（熱度點數）。</li>
+      <li><b>命中率</b>：預估會破門檻的議題中，實際破門檻的比例。</li>
+      <li><b>提前預估比例</b>：實際破門檻的議題中，24 小時前已預估會破門檻的比例。</li>
     </ul>` },
   { id: "c-event-risk", title: "議題風險等級", body: `
     <p>「快速升溫」指近 3 日至少 6 則且聲量增速 ≥ 60%；「高風險報導占比」指近 3 日報導中高風險等級的比例。</p>
@@ -2402,8 +2522,17 @@ const CRITERIA = [
     </ul>` },
   { id: "c-matrix", title: "議題風險評估矩陣", body: `
     <ul>
-      <li>橫軸為聲量增速（%），縱軸為產業影響（0–100，於追蹤關鍵字設定；新興議題預設 70）。</li>
+      <li>橫軸為聲量增速（%），縱軸為產業影響（0–100，依「產業影響（動態調整）」計算）。</li>
       <li>分界為聲量增速 40%、產業影響 70：右上「立即因應」、左上「潛在擴散」、右下「例行追蹤」、左下「長尾觀察」。</li>
+    </ul>` },
+  { id: "c-changes", title: "與上次更新相比", body: `
+    <p>每次更新保存議題風險等級、熱度與十大要聞，下次更新時列出：風險升級、熱度新突破門檻、新進十大要聞、新出現的新興議題、風險降級。</p>` },
+  { id: "c-calendar", title: "近期已知事件", body: `
+    <ul>
+      <li><b>人工維護</b>：主要央行利率決議（美國聯準會、中央銀行、日本央行、歐洲央行），每筆附官方來源，日期為台灣時間。</li>
+      <li><b>美國聯邦公報</b>：BIS、USTR、ITA 文件的生效日與意見徵詢截止日。</li>
+      <li><b>新聞擷取</b>：議題事件要素中的未來時程，標示「自新聞擷取，請以官方公告為準」。</li>
+      <li>顯示未來 120 日內的事件；總覽列出最近 6 項，簡報列出未來 14 日。</li>
     </ul>` },
   { id: "c-emerging", title: "新興議題", body: `
     <p>近 3 日未命中任何追蹤詞、但屬高風險或警戒的報導（不含社群自媒體），依「產業 × 議題類型」聚集；須至少 2 家 A／B 級來源、3 則以上（一般監測類需 6 則），最多列 6 個，並以代表性報導命名。建議評估是否納入追蹤關鍵字。</p>` }
@@ -2418,13 +2547,13 @@ function renderCriteria() {
     </section>`).join("");
 }
 const SITEMAP = [
-  { view: "overview", icon: "layout-dashboard", title: "總覽與即時預警", desc: "現在最需要注意什麼", items: [["關鍵指標", ""], ["即時預警判讀", ""], ["今日要聞速覽", ""], ["議題風險評估矩陣", ""], ["72 小時議題熱度預估", "forecast-card"]] },
+  { view: "overview", icon: "layout-dashboard", title: "總覽與即時預警", desc: "現在最需要注意什麼、與上次相比有何變化", items: [["關鍵指標", ""], ["即時預警判讀", ""], ["今日要聞速覽", ""], ["與上次更新相比", "changes-card"], ["近期已知事件", "calendar-card"], ["議題風險評估矩陣", ""], ["72 小時議題熱度預估", "forecast-card"]] },
   { view: "top10", icon: "flame", title: "十大要聞", desc: "最重要、最急迫的 10 則情資與對台意涵", items: [] },
   { view: "sectors", icon: "layers", title: "各產業要聞", desc: "各產業近 24 小時的重點新聞", items: [] },
   { view: "compare", icon: "columns-3", title: "內外輿情對照", desc: "同一議題在國際、台灣、陸港與社群的報導角度", items: [] },
   { view: "feed", icon: "search", title: "全產業情資檢索", desc: "依期間、產業、來源與議題查找所有報導", items: [] },
   { view: "keywords", icon: "bookmark-check", title: "追蹤關鍵字設定", desc: "管理監測議題、別名、預警門檻與產業影響", items: [] },
-  { view: "playbook", icon: "file-check-2", title: "預警因應與簡報", desc: "逐一議題的預警指標、因應對策、處理狀態與研判備註，並產出簡報", items: [] },
+  { view: "playbook", icon: "file-check-2", title: "預警因應與簡報", desc: "逐一議題的事件要素、台廠曝險、預警指標、因應對策與研判備註；簡報採結論先行，可下載 Word", items: [] },
   { view: "criteria", icon: "scale", title: "評分與風險標準", desc: "所有評分、風險等級與預警條件的判定方式", items: CRITERIA.map(c => [c.title, c.id]) }
 ];
 function renderSitemap() {
@@ -2460,6 +2589,38 @@ function generateMarkdownBriefing() {
   md += `- **資料基準**：${syncDate ? fmtTPE(syncDate) : ref}｜資料模式：${{ LIVE: "即時資料", IMPORT: `匯入檔案（${mdText(dataLabel)}）`, NODATA: "無資料" }[dataMode]}\n`;
   md += `- **情資庫**：${appData.articles.length} 則（近 24 小時 ${appData.articles.filter(a => ageHours(a) <= 24).length} 則），涵蓋 ${new Set(appData.articles.map(a => a.sector)).size} 個產業\n`;
   md += `- **啟用追蹤關鍵字**：${activeKws.map(k => mdText(k.name)).join("、") || "無"}\n\n---\n\n`;
+
+  // 結論先行（BLUF）：三項最重要研判、信心程度與依據、建議決策事項
+  md += `## 結論摘要\n\n`;
+  const key3 = evs.filter(e => e.riskLevel === "critical" || e.riskLevel === "high").slice(0, 3);
+  if (!key3.length) md += `本期無高風險或警戒議題。\n\n`;
+  else {
+    md += `### 主要研判\n\n`;
+    key3.forEach((e, i) => {
+      const m = eventMetrics(e);
+      const cr = e.credibility || {};
+      const basis = [];
+      if (e.elements?.official?.length) basis.push(`官方文件「${mdText(e.elements.official[0].title)}」`);
+      if (e.exposure?.length) basis.push(`提及台廠 ${e.exposure.slice(0, 3).map(x => mdText(x.name)).join("、")}`);
+      if (e.elements?.dates?.length) basis.push(`時程 ${e.elements.dates.slice(0, 2).map(d => `${d.date}（${mdText(d.text)}）`).join("、")}`);
+      if (e.market) basis.push(mdText(e.market.text));
+      md += `${i + 1}. **${mdText(e.title)}**：${RISK[e.riskLevel].label}、${mdText(e.stageLabel || "—")}；熱度 ${m.cur ?? "—"}（門檻 ${m.th}），72 小時預估峰值 ${m.peak ?? "—"}。\n`;
+      md += `   - 研判：${mdText(e.narrativeGap.strategicImplication)}\n`;
+      md += `   - 信心程度：${mdText(cr.level || "—")}（近 3 日 A／B 級來源 ${cr.abSources ?? 0} 家，其中 A 級 ${cr.aSources ?? 0} 家${cr.needsVerification ? "；待查證" : ""}）\n`;
+      if (basis.length) md += `   - 依據：${basis.join("；")}\n`;
+    });
+    md += `\n### 建議決策事項\n\n`;
+    key3.forEach(e => {
+      const a = e.playbook.actions[0];
+      if (a) md += `- 【${mdText(a.phase)}／${mdText(a.owner)}】${mdText(a.task)}（${mdText(e.title.split("：")[0])}）\n`;
+    });
+    md += `\n`;
+  }
+  const chg = appData.meta.changes;
+  if (chg) md += `### 與上次更新相比\n\n- 風險升級 ${(chg.riskUp || []).length} 項、熱度新突破門檻 ${(chg.crossed || []).length} 項、新進十大要聞 ${(chg.newTop || []).length} 則、新興議題 ${(chg.newEmerging || []).length} 項、風險降級 ${(chg.riskDown || []).length} 項\n${(chg.riskUp || []).slice(0, 5).map(x => `  - 升級：${mdText(x.title)}（${RISK[x.from]?.label} → ${RISK[x.to]?.label}）\n`).join("")}\n`;
+  const cal14 = (appData.meta.calendar || []).filter(c => c.date >= ymdTPE(new Date()) && c.date <= addDays(ymdTPE(new Date()), 14));
+  if (cal14.length) md += `### 未來 14 日已知事件\n\n${cal14.map(c => `- ${c.date}　${mdLink(c.title, c.url)}（${mdText(c.source)}）`).join("\n")}\n\n`;
+  md += `---\n\n`;
 
   md += `## 一、十大重要緊急情資\n\n`;
   const t10 = appData.meta.top10 || [];
@@ -2547,6 +2708,26 @@ function generateMarkdownBriefing() {
   md += `\n---\n\n## 附註\n\n- 熱度指數依每日報導篇數換算（0–100），72H 預估為近 4 日趨勢之阻尼外推；文章風險與立場為規則式初判，請以原文為準。預警規則（警戒門檻、觀點分歧 ≥ ${CONFIG.gapAlert}、關鍵字近 24 小時命中達門檻且為近 6 日日均 1.5 倍以上）。\n- 社群論壇內容未經查證，僅作輿情溫度參考。\n`;
   return md;
 }
+/* Markdown → Word（HTML 格式 .doc，Word 可直接開啟編修為簽呈） */
+function markdownToWordHTML(md) {
+  const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (m, a, u) => `<a href="${u}">${a}</a>`);
+  const out = []; let list = null;
+  const close = () => { if (list) { out.push(`</${list}>`); list = null; } };
+  md.split(/\r?\n/).forEach(line => {
+    let m;
+    if ((m = line.match(/^(#{1,4}) (.*)/))) { close(); const n = m[1].length; out.push(`<h${n}>${inline(m[2])}</h${n}>`); }
+    else if ((m = line.match(/^\s{2,}- (.*)/))) { out.push(`<div style="margin-left:2em">・${inline(m[1])}</div>`); }
+    else if ((m = line.match(/^- (.*)/))) { if (list !== "ul") { close(); out.push("<ul>"); list = "ul"; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if ((m = line.match(/^\d+\. (.*)/))) { if (list !== "ol") { close(); out.push("<ol>"); list = "ol"; } out.push(`<li>${inline(m[1])}</li>`); }
+    else if ((m = line.match(/^> ?(.*)/))) { close(); out.push(`<p style="color:#555">${inline(m[1])}</p>`); }
+    else if (/^---+$/.test(line.trim())) { close(); out.push("<hr>"); }
+    else if (/^\|/.test(line)) { close(); out.push(`<p style="font-family:monospace">${esc(line)}</p>`); }
+    else if (line.trim()) { close(); out.push(`<p>${inline(line)}</p>`); }
+  });
+  close();
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>產業輿情研析簡報</title>
+<style>body{font-family:"Microsoft JhengHei","PMingLiU",sans-serif;font-size:12pt;line-height:1.6}h1{font-size:18pt}h2{font-size:15pt;border-bottom:1px solid #999}h3{font-size:13pt}a{color:#1D4ED8}</style></head><body>${out.join("\n")}</body></html>`;
+}
 function openExportModal() {
   document.getElementById("markdown-output").value = generateMarkdownBriefing();
   openModal("export-modal");
@@ -2630,6 +2811,8 @@ const ACTIONS = {
   "sitemap-nav": el => { closeModal(); switchView(el.dataset.view); if (el.dataset.anchor) setTimeout(() => document.getElementById(el.dataset.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }), 80); },
   "pb-forecast": el => { selectEvent(el.dataset.id); switchView("overview"); setTimeout(() => document.getElementById("forecast-card").scrollIntoView({ behavior: "smooth", block: "start" }), 80); },
   "criteria-jump": (el, e) => { e?.preventDefault?.(); document.getElementById(el.dataset.anchor)?.scrollIntoView({ behavior: "smooth", block: "start" }); },
+  "toggle-calendar": () => { calendarExpanded = !calendarExpanded; renderCalendar(); },
+  "download-doc": () => { downloadBlob(markdownToWordHTML(document.getElementById("markdown-output").value), `產業輿情研析簡報_${ymdTPE(new Date())}.doc`, "application/msword;charset=utf-8"); showToast("已下載 Word 簡報", "success"); },
   "pb-select": el => { pbSelected = el.dataset.id; renderPlaybookView(); if (window.innerWidth < 1024) document.getElementById("playbook-detail").scrollIntoView({ behavior: "smooth", block: "start" }); },
   "top10-feed": () => { resetFeedFilters(false); document.getElementById("feed-sort").value = "priority"; document.getElementById("feed-period").value = "3"; renderFeedKeywordPills(); renderFeedView(); switchView("feed"); }
 };

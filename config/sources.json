@@ -115,21 +115,101 @@
       "type": "federal_register",
       "region": "intl",
       "official": true,
-      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=industry-and-security-bureau"
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=industry-and-security-bureau&fields[]=title&fields[]=type&fields[]=abstract&fields[]=html_url&fields[]=publication_date&fields[]=effective_on&fields[]=comments_close_on"
     },
     {
       "name": "美國聯邦公報（USTR 貿易代表署）",
       "type": "federal_register",
       "region": "intl",
       "official": true,
-      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=trade-representative-office-of-united-states"
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=trade-representative-office-of-united-states&fields[]=title&fields[]=type&fields[]=abstract&fields[]=html_url&fields[]=publication_date&fields[]=effective_on&fields[]=comments_close_on"
     },
     {
       "name": "美國聯邦公報（ITA 貿易救濟）",
       "type": "federal_register",
       "region": "intl",
       "official": true,
-      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=international-trade-administration&conditions[term]=semiconductor%20OR%20Taiwan%20OR%20steel%20OR%20aluminum%20OR%20solar%20OR%20battery"
+      "url": "https://www.federalregister.gov/api/v1/documents.json?per_page=20&order=newest&conditions[agencies][]=international-trade-administration&conditions[term]=semiconductor%20OR%20Taiwan%20OR%20steel%20OR%20aluminum%20OR%20solar%20OR%20battery&fields[]=title&fields[]=type&fields[]=abstract&fields[]=html_url&fields[]=publication_date&fields[]=effective_on&fields[]=comments_close_on"
+    },
+    {
+      "name": "經濟部（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "domestic",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Amoea.gov.tw+when%3A7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
+    },
+    {
+      "name": "經濟部國際貿易署（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "domestic",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Atrade.gov.tw+when%3A7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
+    },
+    {
+      "name": "行政院（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "domestic",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Aey.gov.tw+%E7%B6%93%E6%BF%9F+OR+%E7%94%A2%E6%A5%AD+OR+%E9%97%9C%E7%A8%85+OR+%E8%83%BD%E6%BA%90+when%3A7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
+    },
+    {
+      "name": "中國商務部（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "china",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Amofcom.gov.cn+when%3A7d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
+      "lookbackDays": 7,
+      "sectorHint": "兩岸產經"
+    },
+    {
+      "name": "歐盟執委會貿易（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "intl",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Apolicy.trade.ec.europa.eu+OR+site%3Atrade.ec.europa.eu+when%3A7d&hl=en-US&gl=US&ceid=US:en",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
+    },
+    {
+      "name": "日本經濟產業省（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "intl",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Ameti.go.jp+when%3A7d&hl=ja&gl=JP&ceid=JP:ja",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
+    },
+    {
+      "name": "美國商務部 BIS（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "intl",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Abis.gov+OR+site%3Abis.doc.gov+when%3A7d&hl=en-US&gl=US&ceid=US:en",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
+    },
+    {
+      "name": "美國貿易代表署 USTR（官方）",
+      "type": "google_news",
+      "official": true,
+      "region": "intl",
+      "maxItems": 15,
+      "url": "https://news.google.com/rss/search?q=site%3Austr.gov+when%3A7d&hl=en-US&gl=US&ceid=US:en",
+      "lookbackDays": 7,
+      "sectorHint": "產經政策"
     }
   ],
   "top": {

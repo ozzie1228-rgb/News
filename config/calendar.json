@@ -1,0 +1,201 @@
+{
+ "_說明": "已知未來事件行事曆（人工維護）。每筆需附官方來源網址；過期項目網頁自動不顯示。date 為台灣時間的決議日或公布日。",
+ "events": [
+  {
+   "date": "2027-01-22",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-01-28",
+   "title": "美國聯準會 FOMC 利率決議（1月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-02-04",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-03-18",
+   "title": "美國聯準會 FOMC 利率決議（3月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-03-18",
+   "title": "中央銀行理監事聯席會議（利率決議與記者會）",
+   "category": "貨幣政策",
+   "source": "中央銀行",
+   "url": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"
+  },
+  {
+   "date": "2027-03-18",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-03-18",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-04-28",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-04-29",
+   "title": "美國聯準會 FOMC 利率決議（4月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-04-29",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-06-10",
+   "title": "美國聯準會 FOMC 利率決議（6月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-06-10",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-06-11",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-06-17",
+   "title": "中央銀行理監事聯席會議（利率決議與記者會）",
+   "category": "貨幣政策",
+   "source": "中央銀行",
+   "url": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"
+  },
+  {
+   "date": "2027-07-22",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-07-22",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-07-29",
+   "title": "美國聯準會 FOMC 利率決議（7月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-09-09",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-09-16",
+   "title": "美國聯準會 FOMC 利率決議（9月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-09-22",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-09-23",
+   "title": "中央銀行理監事聯席會議（利率決議與記者會）",
+   "category": "貨幣政策",
+   "source": "中央銀行",
+   "url": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"
+  },
+  {
+   "date": "2027-10-28",
+   "title": "美國聯準會 FOMC 策略檢討會議（本次不做利率決議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-10-28",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-10-29",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  },
+  {
+   "date": "2027-11-18",
+   "title": "美國聯準會 FOMC 利率決議（11月會議）",
+   "category": "貨幣政策",
+   "source": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  },
+  {
+   "date": "2027-12-16",
+   "title": "中央銀行理監事聯席會議（利率決議與記者會）",
+   "category": "貨幣政策",
+   "source": "中央銀行",
+   "url": "https://www.cbc.gov.tw/en/cp-448-197356-7c510-2.html"
+  },
+  {
+   "date": "2027-12-16",
+   "title": "歐洲央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "European Central Bank",
+   "url": "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html"
+  },
+  {
+   "date": "2027-12-17",
+   "title": "日本央行貨幣政策會議決議",
+   "category": "貨幣政策",
+   "source": "Bank of Japan",
+   "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  }
+ ]
+}

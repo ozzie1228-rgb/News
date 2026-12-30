@@ -65,7 +65,10 @@ data/keywords.json                  追蹤議題詞庫（58 個，9 大分組）
 | 新增／修改追蹤議題 | 網頁「追蹤關鍵字設定」編輯 → 匯出 keywords.json → 覆蓋儲存庫 `data/keywords.json`。每筆可設 `group`（分組）、`impact`（產業影響 0–100）、`threshold`（關鍵字當日預警篇數）、`heatThreshold`（熱度警戒，預設 70）。 |
 | 調整因應對策範本 | `config/playbooks.json`：依議題類型修改 `triggers`（早期預警指標）與 `actions`（期限／權責單位／任務）。 |
 | 針對單一議題寫研判 | `config/analysis.json`，以關鍵字 id（如 `KW-24`）為鍵；填寫者優先顯示，前台標示「分析師研判」。 |
-| 新增來源 | `config/sources.json` 的 `feeds` 加一筆。 |
+| 新增來源 | `config/sources.json` 的 `feeds` 加一筆；官方網站可用 Google News `site:` 查詢並設 `"official": true`。 |
+| 調整來源分級 | `config/source_registry.json`：未登錄來源一律為 C 級，主流或專業媒體須登錄才計入佐證與要聞。 |
+| 維護已知事件行事曆 | `config/calendar.json`：每筆含日期（台灣時間）、名稱、類別、官方來源網址；過期自動不顯示。 |
+| 維護台廠對照表 | `config/tw_companies.json`：企業名稱、股票代號、別名；易誤判的名稱以 `match` 指定比對詞。 |
 | 調整來源地區或可信度 | `config/source_registry.json`：把媒體名稱或網域加到對應的地區／等級清單。未登錄的來源預設為 B 級，地區依網域（.tw／.cn／.hk）或查詢語言判定。 |
 | 排除誤判 | 關鍵字可設 `exclude`（排除詞），含任一排除詞的報導不計入該議題；網頁編輯關鍵字時也可直接填寫。 |
 | 檢查來源 | 網頁左下「本次抓取 x/y 正常」（滑鼠移上看失敗原因），或 Actions 執行紀錄。 |

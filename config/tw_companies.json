@@ -1,0 +1,589 @@
+{
+ "_說明": "台灣重點企業對照表：用於擷取議題中提及的台廠，並對照證交所／櫃買中心前一交易日收盤漲跌。code 為股票代號；行情名稱前兩字須與 name 相符才採用，避免代號錯置。 match 若有設定，只以 match 比對（避免「南亞」誤中南亞地區、「台灣大」誤中台灣大學）。",
+ "companies": [
+  {
+   "name": "台積電",
+   "code": "2330",
+   "aliases": [
+    "台積",
+    "TSMC"
+   ],
+   "industry": "半導體"
+  },
+  {
+   "name": "聯發科",
+   "code": "2454",
+   "aliases": [
+    "MediaTek"
+   ],
+   "industry": "半導體"
+  },
+  {
+   "name": "鴻海",
+   "code": "2317",
+   "aliases": [
+    "Foxconn",
+    "Hon Hai"
+   ],
+   "industry": "電子代工"
+  },
+  {
+   "name": "日月光投控",
+   "code": "3711",
+   "aliases": [
+    "日月光",
+    "ASE Technology",
+    "ASE Group"
+   ],
+   "industry": "半導體"
+  },
+  {
+   "name": "廣達",
+   "code": "2382",
+   "aliases": [
+    "Quanta"
+   ],
+   "industry": "電子代工"
+  },
+  {
+   "name": "緯創",
+   "code": "3231",
+   "aliases": [
+    "Wistron"
+   ],
+   "industry": "電子代工"
+  },
+  {
+   "name": "緯穎",
+   "code": "6669",
+   "aliases": [
+    "Wiwynn"
+   ],
+   "industry": "伺服器"
+  },
+  {
+   "name": "台達電",
+   "code": "2308",
+   "aliases": [
+    "Delta Electronics"
+   ],
+   "industry": "電子零組件"
+  },
+  {
+   "name": "聯電",
+   "code": "2303",
+   "aliases": [
+    "UMC",
+    "United Microelectronics"
+   ],
+   "industry": "半導體"
+  },
+  {
+   "name": "力積電",
+   "code": "6770",
+   "aliases": [
+    "PSMC",
+    "Powerchip"
+   ],
+   "industry": "半導體"
+  },
+  {
+   "name": "南亞科",
+   "code": "2408",
+   "aliases": [
+    "Nanya Technology"
+   ],
+   "industry": "記憶體"
+  },
+  {
+   "name": "華邦電",
+   "code": "2344",
+   "aliases": [
+    "華邦",
+    "Winbond"
+   ],
+   "industry": "記憶體"
+  },
+  {
+   "name": "旺宏",
+   "code": "2337",
+   "aliases": [
+    "Macronix"
+   ],
+   "industry": "記憶體"
+  },
+  {
+   "name": "環球晶",
+   "code": "6488",
+   "aliases": [
+    "GlobalWafers"
+   ],
+   "industry": "半導體材料"
+  },
+  {
+   "name": "和碩",
+   "code": "4938",
+   "aliases": [
+    "Pegatron"
+   ],
+   "industry": "電子代工"
+  },
+  {
+   "name": "仁寶",
+   "code": "2324",
+   "aliases": [
+    "Compal"
+   ],
+   "industry": "電子代工"
+  },
+  {
+   "name": "英業達",
+   "code": "2356",
+   "aliases": [
+    "Inventec"
+   ],
+   "industry": "電子代工"
+  },
+  {
+   "name": "華碩",
+   "code": "2357",
+   "aliases": [
+    "ASUS"
+   ],
+   "industry": "電腦品牌"
+  },
+  {
+   "name": "宏碁",
+   "code": "2353",
+   "aliases": [
+    "Acer"
+   ],
+   "industry": "電腦品牌"
+  },
+  {
+   "name": "大立光",
+   "code": "3008",
+   "aliases": [
+    "Largan"
+   ],
+   "industry": "光學"
+  },
+  {
+   "name": "台塑",
+   "code": "1301",
+   "aliases": [
+    "Formosa Plastics"
+   ],
+   "industry": "石化"
+  },
+  {
+   "name": "南亞",
+   "code": "1303",
+   "aliases": [
+    "南亞塑膠",
+    "Nan Ya Plastics"
+   ],
+   "industry": "石化",
+   "match": [
+    "南亞塑膠",
+    "Nan Ya Plastics"
+   ]
+  },
+  {
+   "name": "台化",
+   "code": "1326",
+   "aliases": [
+    "台灣化纖",
+    "Formosa Chemicals"
+   ],
+   "industry": "石化",
+   "match": [
+    "台化公司",
+    "台灣化纖",
+    "Formosa Chemicals"
+   ]
+  },
+  {
+   "name": "台塑化",
+   "code": "6505",
+   "aliases": [
+    "Formosa Petrochemical"
+   ],
+   "industry": "石化"
+  },
+  {
+   "name": "中鋼",
+   "code": "2002",
+   "aliases": [
+    "China Steel"
+   ],
+   "industry": "鋼鐵"
+  },
+  {
+   "name": "長榮",
+   "code": "2603",
+   "aliases": [
+    "長榮海運",
+    "Evergreen Marine"
+   ],
+   "industry": "航運",
+   "match": [
+    "長榮海運",
+    "Evergreen Marine"
+   ]
+  },
+  {
+   "name": "陽明",
+   "code": "2609",
+   "aliases": [
+    "陽明海運",
+    "Yang Ming"
+   ],
+   "industry": "航運",
+   "match": [
+    "陽明海運",
+    "Yang Ming Marine"
+   ]
+  },
+  {
+   "name": "萬海",
+   "code": "2615",
+   "aliases": [
+    "Wan Hai"
+   ],
+   "industry": "航運"
+  },
+  {
+   "name": "華航",
+   "code": "2610",
+   "aliases": [
+    "中華航空",
+    "China Airlines"
+   ],
+   "industry": "航空",
+   "match": [
+    "華航",
+    "中華航空",
+    "China Airlines"
+   ]
+  },
+  {
+   "name": "長榮航",
+   "code": "2618",
+   "aliases": [
+    "長榮航空",
+    "EVA Air"
+   ],
+   "industry": "航空",
+   "match": [
+    "長榮航空",
+    "EVA Air"
+   ]
+  },
+  {
+   "name": "中華電",
+   "code": "2412",
+   "aliases": [
+    "中華電信",
+    "Chunghwa Telecom"
+   ],
+   "industry": "電信"
+  },
+  {
+   "name": "台灣大",
+   "code": "3045",
+   "aliases": [
+    "台灣大哥大",
+    "Taiwan Mobile"
+   ],
+   "industry": "電信",
+   "match": [
+    "台灣大哥大",
+    "Taiwan Mobile"
+   ]
+  },
+  {
+   "name": "遠傳",
+   "code": "4904",
+   "aliases": [
+    "Far EasTone"
+   ],
+   "industry": "電信"
+  },
+  {
+   "name": "欣興",
+   "code": "3037",
+   "aliases": [
+    "Unimicron"
+   ],
+   "industry": "PCB"
+  },
+  {
+   "name": "南電",
+   "code": "8046",
+   "aliases": [
+    "南亞電路板"
+   ],
+   "industry": "PCB",
+   "match": [
+    "南亞電路板",
+    "南電(8046)"
+   ]
+  },
+  {
+   "name": "景碩",
+   "code": "3189",
+   "aliases": [
+    "Kinsus"
+   ],
+   "industry": "PCB"
+  },
+  {
+   "name": "世芯-KY",
+   "code": "3661",
+   "aliases": [
+    "世芯",
+    "Alchip"
+   ],
+   "industry": "IC設計"
+  },
+  {
+   "name": "創意",
+   "code": "3443",
+   "aliases": [
+    "創意電子",
+    "Global Unichip"
+   ],
+   "industry": "IC設計",
+   "match": [
+    "創意電子",
+    "Global Unichip"
+   ]
+  },
+  {
+   "name": "信驊",
+   "code": "5274",
+   "aliases": [
+    "Aspeed"
+   ],
+   "industry": "IC設計"
+  },
+  {
+   "name": "智邦",
+   "code": "2345",
+   "aliases": [
+    "Accton"
+   ],
+   "industry": "網通"
+  },
+  {
+   "name": "奇鋐",
+   "code": "3017",
+   "aliases": [
+    "AVC",
+    "Asia Vital Components"
+   ],
+   "industry": "散熱"
+  },
+  {
+   "name": "雙鴻",
+   "code": "3324",
+   "aliases": [
+    "Auras"
+   ],
+   "industry": "散熱"
+  },
+  {
+   "name": "研華",
+   "code": "2395",
+   "aliases": [
+    "Advantech"
+   ],
+   "industry": "工業電腦"
+  },
+  {
+   "name": "光寶科",
+   "code": "2301",
+   "aliases": [
+    "光寶",
+    "Lite-On"
+   ],
+   "industry": "電子零組件"
+  },
+  {
+   "name": "國巨",
+   "code": "2327",
+   "aliases": [
+    "Yageo"
+   ],
+   "industry": "被動元件"
+  },
+  {
+   "name": "友達",
+   "code": "2409",
+   "aliases": [
+    "AUO"
+   ],
+   "industry": "面板"
+  },
+  {
+   "name": "群創",
+   "code": "3481",
+   "aliases": [
+    "Innolux"
+   ],
+   "industry": "面板"
+  },
+  {
+   "name": "裕隆",
+   "code": "2201",
+   "aliases": [
+    "Yulon"
+   ],
+   "industry": "汽車"
+  },
+  {
+   "name": "和泰車",
+   "code": "2207",
+   "aliases": [
+    "和泰汽車",
+    "Hotai Motor"
+   ],
+   "industry": "汽車"
+  },
+  {
+   "name": "鴻華先進",
+   "code": "2258",
+   "aliases": [
+    "Foxtron"
+   ],
+   "industry": "電動車"
+  },
+  {
+   "name": "東元",
+   "code": "1504",
+   "aliases": [
+    "TECO"
+   ],
+   "industry": "機電"
+  },
+  {
+   "name": "上銀",
+   "code": "2049",
+   "aliases": [
+    "Hiwin"
+   ],
+   "industry": "機械"
+  },
+  {
+   "name": "台泥",
+   "code": "1101",
+   "aliases": [
+    "Taiwan Cement",
+    "TCC Group"
+   ],
+   "industry": "水泥"
+  },
+  {
+   "name": "台光電",
+   "code": "2383",
+   "aliases": [
+    "Elite Material"
+   ],
+   "industry": "PCB材料"
+  },
+  {
+   "name": "金像電",
+   "code": "2368",
+   "aliases": [
+    "Gold Circuit"
+   ],
+   "industry": "PCB"
+  },
+  {
+   "name": "京元電子",
+   "code": "2449",
+   "aliases": [
+    "京元電",
+    "King Yuan"
+   ],
+   "industry": "半導體測試"
+  },
+  {
+   "name": "頎邦",
+   "code": "6147",
+   "aliases": [
+    "Chipbond"
+   ],
+   "industry": "半導體封測"
+  },
+  {
+   "name": "穩懋",
+   "code": "3105",
+   "aliases": [
+    "WIN Semiconductors"
+   ],
+   "industry": "化合物半導體"
+  },
+  {
+   "name": "聯詠",
+   "code": "3034",
+   "aliases": [
+    "Novatek"
+   ],
+   "industry": "IC設計"
+  },
+  {
+   "name": "瑞昱",
+   "code": "2379",
+   "aliases": [
+    "Realtek"
+   ],
+   "industry": "IC設計"
+  },
+  {
+   "name": "譜瑞-KY",
+   "code": "4966",
+   "aliases": [
+    "譜瑞",
+    "Parade Technologies"
+   ],
+   "industry": "IC設計"
+  },
+  {
+   "name": "力成",
+   "code": "6239",
+   "aliases": [
+    "Powertech Technology"
+   ],
+   "industry": "半導體封測"
+  },
+  {
+   "name": "富邦金",
+   "code": "2881",
+   "aliases": [
+    "富邦金控",
+    "Fubon Financial"
+   ],
+   "industry": "金融"
+  },
+  {
+   "name": "國泰金",
+   "code": "2882",
+   "aliases": [
+    "國泰金控",
+    "Cathay Financial"
+   ],
+   "industry": "金融"
+  },
+  {
+   "name": "中信金",
+   "code": "2891",
+   "aliases": [
+    "中信金控",
+    "CTBC Financial"
+   ],
+   "industry": "金融"
+  }
+ ]
+}

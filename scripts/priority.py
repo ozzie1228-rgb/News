@@ -40,6 +40,47 @@ def tw_related(members) -> bool:
     return False
 
 
+_SIG_STOP = {"the", "and", "for", "with", "from", "that", "this", "into", "over", "after", "amid", "says", "said", "new",
+             "will", "its", "has", "have", "are", "was", "not", "but", "how", "why", "what", "more", "than", "news",
+             "ai", "us", "u.s.", "2026", "2027", "2025"}
+_SIG_RE = re.compile(r"[A-Za-z][A-Za-z0-9.\-]{2,}|\d+(?:\.\d+)?(?:萬|億|%|兆)")
+
+
+def signature(a) -> set:
+    """事件特徵詞：英文專有名詞與帶單位數字（如 MyData、45萬），用於辨識標題寫法不同的同一事件"""
+    return {t.lower().rstrip(".") for t in _SIG_RE.findall(a.get("title", ""))} - _SIG_STOP
+
+
+def _bigrams(title: str) -> set:
+    cjk = re.sub(r"[^\u4e00-\u9fff]", "", title or "")
+    return {cjk[i:i + 2] for i in range(len(cjk) - 1)}
+
+
+class SameEvent:
+    """判斷是否與已選事件相同（標題寫法不同的同一事件）：
+    共用 2 個以上罕見特徵詞（候選中出現少於 25 次），或共用 1 個且中文標題雙字詞重疊 ≥ 20%"""
+    def __init__(self, reps):
+        from collections import Counter
+        self.df = Counter(t for r in reps for t in signature(r))
+        self.picked = []
+
+    def _sig(self, rep):
+        return {t for t in signature(rep) if self.df[t] < 25}, _bigrams(rep.get("title", ""))
+
+    def match(self, rep):
+        sig, bg = self._sig(rep)
+        for i, (p, pbg) in enumerate(self.picked):
+            shared = len(sig & p)
+            if shared >= 2:
+                return i
+            if shared == 1 and bg and pbg and len(bg & pbg) / min(len(bg), len(pbg)) >= 0.2:
+                return i
+        return None
+
+    def add(self, rep):
+        self.picked.append(self._sig(rep))
+
+
 def credible(members):
     """A／B 級成員（未登錄來源與聚合轉載為 C 級，不可單獨支撐要聞）"""
     return [m for m in members if m.get("tier") in ("A", "B")]
@@ -182,7 +223,9 @@ def select_by_sector(articles, now, per=5, window_h=24, min_score=50, kw_info=No
     kw_info = kw_info or {}
     out = defaultdict(list)
     per_topic = defaultdict(int)
-    for rep, members in _stories(articles, now, window_h):
+    stories = _stories(articles, now, window_h)
+    same = SameEvent([r for r, _ in stories])
+    for rep, members in stories:
         sec = rep.get("sector") or "未分類"
         if rep.get("priority", 0) < min_score:
             break  # 已依分數排序，之後皆未達門檻
@@ -195,9 +238,10 @@ def select_by_sector(articles, now, per=5, window_h=24, min_score=50, kw_info=No
         if not best:
             continue
         key = (sec, _topic_key(rep, kw_info))
-        if per_topic[key] >= max_per_topic:
+        if per_topic[key] >= max_per_topic or same.match(rep) is not None:
             continue
         per_topic[key] += 1
+        same.add(rep)
         out[sec].append(_item(rep, members, best))
     return {k: v for k, v in out.items() if v}
 
@@ -207,12 +251,22 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
     picks = []
     for wh in (window_h, window_h * 1.5):
         picks, per_topic, by_topic = [], defaultdict(int), {}
-        for rep, members in _stories(articles, now, wh):
+        stories = _stories(articles, now, wh)
+        same = SameEvent([r for r, _ in stories])
+        for rep, members in stories:
             best = best_summary(members)
             if not best:
                 continue  # 十大要聞必附摘要
             if not eligible(rep, members):
                 continue  # 須為 A／B 級來源且與台灣相關
+            dup = same.match(rep)
+            if dup is not None:
+                # 標題寫法不同但為同一事件：併入已選要聞的「同一事件其他報導」
+                head = picks[dup]
+                if rep["source"] != head.get("_src") and rep["source"] not in head["otherSources"] and len(head["otherSources"]) < 8:
+                    head["otherSources"].append(rep["source"])
+                    head["storySize"] += 1
+                continue
             key = _topic_key(rep, kw_info)
             if per_topic[key] >= max_per_topic:
                 # 同主題已達上限：列為該主題首則的「相關報導」，讓十大要聞涵蓋不同議題
@@ -220,12 +274,15 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
                 if head is not None and len(head["related"]) < 5:
                     head["related"].append({"id": rep["id"], "title": rep["title"], "source": rep["source"], "url": rep["url"]})
                 continue
-            item = {**_item(rep, members, best), "related": []}
+            item = {**_item(rep, members, best), "related": [], "_src": rep["source"]}
             per_topic[key] += 1
             by_topic.setdefault(key, item)
             picks.append(item)
+            same.add(rep)
             if len(picks) == n:
                 break
         if len(picks) == n:
             break
+    for p in picks:
+        p.pop("_src", None)
     return picks

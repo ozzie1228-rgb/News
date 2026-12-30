@@ -41,6 +41,7 @@ from enrich import canonical_gn_safe, enrich_articles, finalize_summary, is_gn, 
 from sourcing import SourceRegistry, clean_title, cluster_stories, domain_of, keyword_matcher, suffix_counts  # noqa: E402
 from priority import enrich_candidates, score_articles, select_by_sector, select_top  # noqa: E402
 from localize import CJK_RE, Translator, implication  # noqa: E402
+from analytics import Analyzer, build_calendar, diff_snapshots, evaluate_forecasts, market_note, snapshot  # noqa: E402
 
 TPE = timezone(timedelta(hours=8))
 UA = "IndustryIntelBot/2.0 (+https://github.com; RSS reader for industry monitoring)"
@@ -247,6 +248,10 @@ def parse_federal_register(src: dict, content: bytes, since: str):
         title = clean_text(d.get("title", ""))
         it = base_item(src, f"[{kind}] {title}" if kind else title, d.get("html_url", ""), date)
         it["summary"], it["sumOk"] = finalize_summary(d.get("abstract") or "", title)
+        if d.get("effective_on"):
+            it["effectiveOn"] = d["effective_on"]
+        if d.get("comments_close_on"):
+            it["commentsClose"] = d["comments_close_on"]
         items.append(it)
     return items
 
@@ -619,7 +624,7 @@ def main():
 
     sources = [dict(s) for s in cfg.get("feeds", []) if s.get("enabled", True)]
     for s in sources:
-        if s.get("type") == "federal_register":
+        if s.get("type") == "federal_register" or s.get("lookbackDays"):
             s["_since"] = (now - timedelta(days=s.get("lookbackDays", 7))).strftime("%Y-%m-%d")
     gn_cfg = cfg.get("googleNews", {})
     gn = google_news_sources(keywords, gn_cfg, known_kw, args.all_queries) if gn_cfg.get("enabled", True) else []
@@ -644,6 +649,10 @@ def main():
         key = canonical_url(it["url"])
         tkey = norm_title(it["title"])
         if key in by_url or (tkey and tkey in by_title):
+            old_a = by_url.get(key) or by_url.get(by_title.get(tkey, ""))
+            for f in ("effectiveOn", "commentsClose"):  # 聯邦公報生效日／意見截止日可能後補
+                if old_a is not None and it.get(f):
+                    old_a[f] = it[f]
             continue
         text = f"{it['title']} {it['summary']}".lower()
         matched = [kw for kw, m in kw_matchers if m(text)]
@@ -666,6 +675,7 @@ def main():
             "official": it.get("official", False),
             "summary": it["summary"], "sumOk": it["sumOk"],
             "firstSeen": now.isoformat(timespec="seconds"),
+            **{f: it[f] for f in ("effectiveOn", "commentsClose") if it.get(f)},
         }
         if tkey:
             by_title[tkey] = key
@@ -784,12 +794,13 @@ def main():
     ctx = {"ref": ref, "now": now, "playbooks": playbooks, "collect_start": collect_start, "registry": registry,
            "defaults": {"heatScale": cfg.get("heatScale", 10), "heatThreshold": cfg.get("heatThreshold", 70)}}
 
-    events = []
+    events, ev_arts = [], {}
     for i, kw in enumerate(keywords):
         spec = {"id": f"TOP-{i + 1:02d}", "keywordId": kw["id"], "name": kw["name"], "group": kw.get("group", ""),
                 "sector": kw.get("sector", "未分類"), "impact": kw.get("impact", 60), "threshold": kw.get("heatThreshold"),
                 "heatScale": kw.get("heatScale"), "analysis": analysis.get(kw["id"], {})}
-        events.append(build_event(spec, [a for a in articles if kw["id"] in a["kw"]], ctx))
+        ev_arts[spec["id"]] = [a for a in articles if kw["id"] in a["kw"]]
+        events.append(build_event(spec, ev_arts[spec["id"]], ctx))
 
     # 新興議題：近 3 日高風險、但未命中任何追蹤詞的報導，依（產業 × 議題類型）聚集
     since3 = day_list(ref, 3)[0]
@@ -815,10 +826,40 @@ def main():
                 "name": short, "title": f"新興風險：{head}",
                 "group": f"新興議題・{sector}・{label}（近 3 日 {len(hot)} 則，未納入追蹤詞）", "sector": sector, "impact": 70, "emerging": True}
         pool = [x for x in articles if not x["kw"] and x["sector"] == sector and primary_issue(x) == issue]
+        ev_arts[spec["id"]] = pool
         ev = build_event(spec, pool, ctx)
         ev["riskLevel"] = max(ev["riskLevel"], "medium", key=lambda r: RISK_RANK[r])
         ev["narrativeGap"]["blindSpot"] = "此議題尚未納入追蹤關鍵字，建議評估是否新增。代表性報導：" + "；".join(a["title"][:40] for a in hot[:3])
         events.append(ev)
+
+    # 議題深化：台廠曝險、事件要素、動態產業影響、市場驗證
+    companies = load_json(root / "config/tw_companies.json", {}).get("companies", [])
+    ana = Analyzer(companies, now)
+    market_ok = ana.load_market() if cfg.get("marketData", True) else []
+    print(f"市場資料：{('、'.join(market_ok)) or '無'}（{len(ana.market)} 檔）")
+    for ev in events:
+        arts_e = ev_arts.get(ev["id"], [])
+        recent = [a for a in arts_e if a["date"] >= since3] or arts_e[:10]
+        exp = ana.exposure(recent)
+        el = ana.elements(recent)
+        base = ev["impactScore"]
+        dyn, why = ana.dynamic_impact(base, recent, exp, ev["credibility"]["level"])
+        ev.update({"exposure": exp, "elements": el, "impactBase": base, "impactScore": dyn, "impactWhy": why})
+        mn = market_note(exp, ev["riskLevel"])
+        if mn:
+            ev["market"] = mn
+        # 依事件要素產生具體的第一步因應（取代純範本）
+        parts = []
+        if el["countries"]:
+            parts.append("涉及" + "、".join(el["countries"][:3]))
+        if exp:
+            parts.append("提及台廠" + "、".join(e["name"] for e in exp[:4]))
+        if el["dates"]:
+            parts.append("時程：" + "；".join(d["text"] for d in el["dates"][:2]))
+        if el["official"]:
+            parts.append("官方文件：" + el["official"][0]["title"][:40])
+        if parts and ev["playbook"]["source"] != "analyst":
+            ev["playbook"]["actions"].insert(0, {"phase": "24 小時內", "owner": "研析幕僚", "task": "確認本案要素並評估對台影響（" + "；".join(parts) + "）"})
 
     # 議題標題中的外文代表報導譯為中文（原文保留於 titleOrig）
     for ev in events:
@@ -829,8 +870,17 @@ def main():
                 ev["titleOrig"], ev["title"] = ev["title"], f"{name}：{zh}"
     print(f"翻譯合計：呼叫 {tr.calls} 次、失敗 {tr.fails} 次")
 
+    # 與上次更新相比、預測驗證、行事曆
+    by_id_all = {a["id"]: a for a in pub_arts}
+    cur_snap = snapshot(events, top10, by_id_all, now.isoformat(timespec="seconds"))
+    changes = diff_snapshots(archive.get("snapshot"), cur_snap)
+    fc_log, fc_skill = evaluate_forecasts(archive.get("fcLog") or {}, events, now)
+    calendar = build_calendar(load_json(root / "config/calendar.json", {}).get("events", []), pub_arts, now, events=events)
+    chg_txt = "首次執行" if not changes else "新進十大 %d、風險升級 %d" % (len(changes["newTop"]), len(changes["riskUp"]))
+    print(f"變化摘要：{chg_txt}；預測驗證：{fc_skill or '累積中'}；行事曆 {len(calendar)} 項")
+
     save_json(root / "data/archive.json", {"updatedAt": now.isoformat(timespec="seconds"),
-               "tcache": tr.prune(keep_since),
+               "tcache": tr.prune(keep_since), "snapshot": cur_snap, "fcLog": fc_log,
                "articles": [{k: v for k, v in a.items() if k not in ("_t", "_age", "_reasons")} for a in all_articles]}, pretty=False)
 
     pub_arts = [a for a in pub_arts if not a.get("dupOf")]
@@ -875,6 +925,10 @@ def main():
             "stories": n_stories,
             "top10": top10,
             "sectorTop": sector_top,
+            "changes": changes,
+            "forecastSkill": fc_skill,
+            "calendar": calendar,
+            "marketSources": market_ok,
             "sectorTopRule": {"perSector": int(sec_cfg.get("perSector", 5)), "windowHours": float(sec_cfg.get("windowHours", 24)),
                               "minScore": float(sec_cfg.get("minScore", 50))},
             "tierCounts": dict(Counter(a.get("tier", "B") for a in pub_arts)),
