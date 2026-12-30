@@ -29,11 +29,12 @@
     {
       "match": [
         "中央社",
-        "CNA",
         "經濟日報",
         "工商時報",
         "DIGITIMES",
-        "公視"
+        "公視",
+        "Focus Taiwan",
+        "中央通訊社"
       ],
       "region": "domestic",
       "tier": "A"
@@ -658,6 +659,16 @@
       ],
       "region": "keep",
       "tier": "C"
+    },
+    {
+      "match": [
+        "CNA",
+        "CNA938",
+        "Channel NewsAsia",
+        "CNA Lifestyle"
+      ],
+      "region": "intl",
+      "tier": "B"
     }
   ],
   "byDomain": [
