@@ -52,6 +52,9 @@ def signature(a) -> set:
     return {t.lower().rstrip(".") for t in _SIG_RE.findall(text)} - _SIG_STOP
 
 
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+
+
 def _bigrams(title: str) -> set:
     cjk = re.sub(r"[^\u4e00-\u9fff]", "", title or "")
     return {cjk[i:i + 2] for i in range(len(cjk) - 1)}
@@ -264,7 +267,14 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
             if dup is not None:
                 # 標題寫法不同但為同一事件：併入已選要聞的「同一事件其他報導」
                 head = picks[dup]
-                if rep["source"] != head.get("_src") and rep["source"] not in head["otherSources"] and len(head["otherSources"]) < 8:
+                if _CJK.search(rep["title"]) and not _CJK.search(head.get("_title", "")) and best:
+                    # 同一事件已選的是外文報導、此則為中文報導：改以中文報導呈現，避免機器翻譯失真
+                    keep = {k: head[k] for k in ("score", "related")}
+                    others = [x for x in head["otherSources"] if x != rep["source"]] + [head.get("_src")]
+                    head.update(_item(rep, members, best), **keep, _src=rep["source"], _title=rep["title"])
+                    head["otherSources"] = sorted({x for x in others + head["otherSources"] if x and x != rep["source"]})[:8]
+                    head["storySize"] = len(head["otherSources"]) + 1
+                elif rep["source"] != head.get("_src") and rep["source"] not in head["otherSources"] and len(head["otherSources"]) < 8:
                     head["otherSources"].append(rep["source"])
                     head["storySize"] += 1
                 continue
@@ -275,7 +285,7 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
                 if head is not None and len(head["related"]) < 5:
                     head["related"].append({"id": rep["id"], "title": rep["title"], "source": rep["source"], "url": rep["url"]})
                 continue
-            item = {**_item(rep, members, best), "related": [], "_src": rep["source"]}
+            item = {**_item(rep, members, best), "related": [], "_src": rep["source"], "_title": rep["title"]}
             per_topic[key] += 1
             by_topic.setdefault(key, item)
             picks.append(item)
@@ -286,4 +296,5 @@ def select_top(articles, now, n=10, window_h=48, kw_info=None, max_per_topic=2):
             break
     for p in picks:
         p.pop("_src", None)
+        p.pop("_title", None)
     return picks

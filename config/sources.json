@@ -140,7 +140,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Amoea.gov.tw+when%3A7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "經濟部國際貿易署（官方）",
@@ -151,7 +151,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Atrade.gov.tw+when%3A7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "行政院（官方）",
@@ -162,7 +162,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Aey.gov.tw+%E7%B6%93%E6%BF%9F+OR+%E7%94%A2%E6%A5%AD+OR+%E9%97%9C%E7%A8%85+OR+%E8%83%BD%E6%BA%90+when%3A7d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "中國商務部（官方）",
@@ -173,7 +173,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Amofcom.gov.cn+when%3A7d&hl=zh-CN&gl=CN&ceid=CN:zh-Hans",
       "lookbackDays": 7,
       "sectorHint": "兩岸產經",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "歐盟執委會貿易（官方）",
@@ -184,7 +184,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Apolicy.trade.ec.europa.eu+OR+site%3Atrade.ec.europa.eu+when%3A7d&hl=en-US&gl=US&ceid=US:en",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "日本經濟產業省（官方）",
@@ -195,7 +195,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Ameti.go.jp+when%3A7d&hl=ja&gl=JP&ceid=JP:ja",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "美國商務部 BIS（官方）",
@@ -206,7 +206,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Abis.gov+OR+site%3Abis.doc.gov+when%3A7d&hl=en-US&gl=US&ceid=US:en",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     },
     {
       "name": "美國貿易代表署 USTR（官方）",
@@ -217,7 +217,7 @@
       "url": "https://news.google.com/rss/search?q=site%3Austr.gov+when%3A7d&hl=en-US&gl=US&ceid=US:en",
       "lookbackDays": 7,
       "sectorHint": "產經政策",
-      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement"
+      "excludeTitle": "徵才|職缺|招募|甄選|約聘|約用|聘用|招標|標案|採購|經貿檔|講習|說明會報名|活動報名|實習|人員|求才|Vacanc|Recruit|Job|Career|Tender|Procurement|全球商機資訊|portal|首頁|^Home"
     }
   ],
   "top": {

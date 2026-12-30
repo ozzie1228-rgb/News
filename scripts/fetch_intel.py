@@ -215,8 +215,9 @@ def parse_feed(src: dict, content: bytes, since: str):
                 if title.endswith(suffix):
                     it["title"] = title[: -len(suffix)]
             it["summary"], it["sumOk"] = "", False  # Google News 不提供摘要，之後解碼原文補抓
-        if src.get("excludeTitle") and re.search(src["excludeTitle"], it["title"], re.I):
-            continue  # 官方網站的徵才、招標、國家簡介等非政策內容
+        if src.get("excludeTitle") and (re.search(src["excludeTitle"], it["title"], re.I)
+                                        or len(it["title"]) < 8 or it["title"].strip(" -") == it["source"]):
+            continue  # 官方網站的徵才、招標、國家簡介、首頁等非政策內容
         if it["title"] and it["url"]:
             items.append(it)
     return items
@@ -344,6 +345,18 @@ class Classifier:
         if self.high(text):
             return "high"
         return "low" if stance == "bullish" else "medium"
+
+    def article_risk(self, title, summary, stance, official=False, issues=()):
+        """單則風險：標題出現衝擊用詞才列高風險／警戒；僅摘要提及者降一級，避免市場綜述因順帶提到「出口管制」而列高風險"""
+        t, full = title.lower(), f"{title} {summary}".lower()
+        rt, rf = self.risk(t, stance), self.risk(full, stance)
+        rank = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+        if rank[rf] > rank[rt]:
+            rf = {"critical": "high", "high": "medium"}.get(rf, rf)
+            rf = rf if rank[rf] >= rank[rt] else rt
+        if official and rank[rf] < 3 and set(issues) & {"export_control", "tariff", "regulation"}:
+            rf = "high"
+        return rf
 
     def issues(self, text):
         scored = sorted(((k, count_hits(t, text)) for k, t in self.issue_tests.items()), key=lambda x: -x[1])
@@ -663,11 +676,9 @@ def main():
             continue
         stance = clf.stance(text)
         issues = clf.issues(text)
-        risk = clf.risk(text, stance)
+        risk = clf.article_risk(it["title"], it["summary"], stance, it.get("official"), issues)
         if not issues and risk in ("critical", "high"):
             issues = ["general"]  # 高風險但無法歸類者，套用一般監測範本，確保每則重點新聞都有因應建議
-        if it.get("official") and RISK_RANK[risk] < 3 and set(issues) & {"export_control", "tariff", "regulation"}:
-            risk = "high"
         by_url[key] = {
             "id": "ART-" + hashlib.sha1(key.encode()).hexdigest()[:10],
             "urlKey": key, "title": it["title"], "url": it["url"], "source": it["source"],
@@ -687,7 +698,8 @@ def main():
     # 先前已收錄的官方網站非政策內容（徵才、招標、國家簡介）一併移除
     excl = next((f.get("excludeTitle") for f in cfg.get("feeds", []) if f.get("excludeTitle")), None)
     if excl:
-        articles = [a for a in articles if not (a.get("official") and re.search(excl, a["title"], re.I))]
+        articles = [a for a in articles if not (a.get("official") and (re.search(excl, a["title"], re.I) or len(a["title"]) < 8
+                                                                      or a["title"].strip(" -") == a["source"] or a["title"].strip(" -") == "經濟部"))]
 
     # 舊資料轉換：移除先前版本加上的「…」截斷，標記待補全
     for a in articles:
@@ -720,6 +732,7 @@ def main():
             if "issues" not in a:
                 a["issues"] = clf.issues(text) or (["general"] if a.get("riskLevel") in ("critical", "high") else [])
             a.setdefault("official", False)
+            a["riskLevel"] = clf.article_risk(a["title"], a.get("summary", ""), a.get("stance", "neutral"), a["official"], a.get("issues", []))
             a["kw"] = [kw["id"] for kw, m in kw_matchers if m(text)]
             # 產業歸屬：詞典證據薄弱（僅 1 個詞命中）時，改依影響最高之追蹤議題的產業
             if a["kw"] and not a.get("sectorFixed"):
