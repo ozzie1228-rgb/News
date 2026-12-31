@@ -1362,7 +1362,17 @@ function updateDataStatus() {
     : fullState === "loading" ? `近 ${af.coreHours} 小時（7 日載入中…）`
     : fullState === "error" ? `近 ${af.coreHours} 小時（7 日載入失敗）` : `近 ${af.coreHours} 小時`;
   const nx = nextScheduledUpdate();
-  document.getElementById("sb-next").textContent = nx ? fmtTPE(nx).slice(5) : "—";
+  // 下次更新：以「現在」推算下一個排程時段；若本時段應更新而資料尚未更新，標示延遲
+  const sbNext = document.getElementById("sb-next");
+  if (!syncDate) sbNext.textContent = "—";
+  else {
+    const now = new Date();
+    const overdue = nx && now.getTime() > nx.getTime() + 20 * 60000;
+    const upcoming = nextScheduledUpdate(now);
+    sbNext.innerHTML = overdue
+      ? `<span class="text-[#B45309]" title="排程時段已過但資料尚未更新，系統將於備援時間補抓">${esc(fmtTPE(nx).slice(5))} 時段延遲中</span>`
+      : esc(fmtTPE(upcoming).slice(5));
+  }
   document.getElementById("last-sync-time").textContent = syncDate ? `${fmtTPE(syncDate)}（台北）` : "—";
 
   const badge = document.getElementById("data-mode-badge");
